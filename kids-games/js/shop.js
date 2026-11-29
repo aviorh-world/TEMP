@@ -11,15 +11,28 @@ const SHOP = (() => {
     ['🍋', ['לימון אחד', 'שני לימונים', 'שלושה לימונים', 'ארבעה לימונים', 'חמישה לימונים']]
   ];
   const NUMS = ['אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע', 'עשר'];
-  const lines = () => ['החנות פתוחה!', 'אני רוצה', 'וגם', ...ITEMS.flatMap(i => i[1]), 'זה יותר מדי, תוציאי אחד', 'לא הזמנתי את זה', 'בדיוק!', 'ביפ!', 'תודה רבה! להתראות!', 'הלקוח הבא!', 'את מוכרת מצוינת!', 'גררי את הפריטים לסל', ...NUMS];
-  return { ITEMS, NUMS, lines };
+  const BAKERY = [
+    ['🍞', 'לחם'], ['🥐', 'קרואסון'], ['🍪', 'עוגייה'], ['🧁', 'קאפקייק'], ['🥨', 'בייגלה'], ['🍩', 'סופגנייה']
+  ];
+  const FLOWERS = [
+    ['🌷', 'צבעוני'], ['🌻', 'חמנייה'], ['🌹', 'ורד'], ['🌼', 'חרצית'], ['🌺', 'היביסקוס'], ['🌸', 'פריחה']
+  ];
+  const STALLS = [
+    { id: 'market', pack: 'core', e: '🛒', name: 'השוק', items: ITEMS, phrases: true },
+    { id: 'bakery', pack: 'stall-bakery', e: '🧁', name: 'המאפייה', items: BAKERY, phrases: false },
+    { id: 'flowers', pack: 'stall-flowers', e: '🌷', name: 'הפרחים', items: FLOWERS, phrases: false }
+  ];
+  const lines = () => ['החנות פתוחה!', 'אני רוצה', 'וגם', 'איזה דוכן?', ...ITEMS.flatMap(i => i[1]), ...BAKERY.map(i => i[1]), ...FLOWERS.map(i => i[1]), 'זה יותר מדי, תוציאי אחד', 'לא הזמנתי את זה', 'בדיוק!', 'ביפ!', 'תודה רבה! להתראות!', 'הלקוח הבא!', 'את מוכרת מצוינת!', 'גררי את הפריטים לסל', ...NUMS];
+  return { ITEMS, NUMS, STALLS, lines };
 })();
 
 registerGame({
   id: 'shop', name: 'החנות', emoji: '🛒', color: '#f9844a', say: 'החנות פתוחה!',
   lines: SHOP.lines,
   mount(root, s) {
-    const { ITEMS, NUMS } = SHOP;
+    const { NUMS } = SHOP;
+    let stall = SHOP.STALLS.filter(s => packOpen(s.pack))[0];
+    let ITEMS = stall.items;
     const CUSTOMERS = ['🐻', '🐰', '🐼', '🦊', '🐸', '🐷', '🐨', '🐵'];
     const PER = 5;
     let served = 0, order = [], basket = {}, busy = true;
@@ -46,8 +59,9 @@ registerGame({
       order = shuffle(ITEMS.map((_, i) => i)).slice(0, types).map(i => [i, randi(1, max)]);
       an.textContent = pick(CUSTOMERS); an.parentNode.classList.remove('bye'); an.parentNode.classList.add('enter');
       paintOrder();
-      const say = ['אני רוצה', ITEMS[order[0][0]][1][order[0][1] - 1]];
-      if (order[1]) say.push('וגם', ITEMS[order[1][0]][1][order[1][1] - 1]);
+      const phrase = (i, n) => stall.phrases ? ITEMS[i][1][n - 1] : ITEMS[i][1];
+      const say = ['אני רוצה', phrase(order[0][0], order[0][1]), NUMS[order[0][1] - 1]];
+      if (order[1]) say.push('וגם', phrase(order[1][0], order[1][1]), NUMS[order[1][1] - 1]);
       s.later(() => { Voice.say(served === 0 ? say.concat('גררי את הפריטים לסל') : say); busy = false; }, 700);
     }
     function add(i, from) {
@@ -82,11 +96,23 @@ registerGame({
         else { Voice.say('הלקוח הבא!'); s.later(nextCustomer, 900); }
       }, 4300);
     }
-    $$('.sp-item', root).forEach(it => draggable(it, {
-      onTap: () => add(+it.dataset.i, it),
-      onDrop: (x, y) => { if (!hit(bk, x, y, 40)) return false; it.style.transition = 'none'; it.style.transform = ''; add(+it.dataset.i, it); return true; }
-    }));
+    function paintShelf() {
+      $('.sp-shelf', root).innerHTML = ITEMS.map(([e], i) => `<div class="food sp-item" data-i="${i}">${e}</div>`).join('');
+      $$('.sp-item', root).forEach(it => draggable(it, {
+        onTap: () => add(+it.dataset.i, it),
+        onDrop: (x, y) => { if (!hit(bk, x, y, 40)) return false; it.style.transition = 'none'; it.style.transform = ''; add(+it.dataset.i, it); return true; }
+      }));
+    }
+    paintShelf();
     $('.sp', root)._dbg = () => ({ order, basket, busy, served });  // לבדיקות אוטומטיות
+    const stalls = SHOP.STALLS.filter(st => packOpen(st.pack));
+    const bar = el('div', 'sp-stalls', stalls.map((st, i) => `<button data-i="${i}" class="${st.id === stall.id ? 'on' : ''}">${st.e}</button>`).join(''));
+    $('.sp', root).insertAdjacentElement('afterbegin', bar);
+    $$('button', bar).forEach(b => b.onclick = () => {
+      Sound.pop(); stall = stalls[+b.dataset.i]; ITEMS = stall.items; paintShelf();
+      $$('button', bar).forEach(x => x.classList.toggle('on', x === b));
+      served = 0; nextCustomer();
+    });
     Voice.say('החנות פתוחה!');
     s.later(nextCustomer, 1300);
   }
