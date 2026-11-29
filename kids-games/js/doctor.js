@@ -18,8 +18,14 @@ registerGame({
   id: 'doctor', name: 'רופאה לחיות', emoji: '🩺', color: '#4cc9f0', say: 'ברוכה הבאה למרפאה!',
   lines: DOCTOR.lines,
   mount(root, s) {
-    const { TOOLS, CASES } = DOCTOR;
-    const ANIMALS = ['bear', 'cat', 'bunny', 'panda'];
+    const { TOOLS } = DOCTOR;
+    const EMO = { cow: '🐄', pig: '🐷', sheep: '🐑', duck: '🦆', fish: '🐠', crab: '🦀', whale: '🐳', octopus: '🐙' };
+    const GROUPS = [
+      { id: 'pets', pack: 'core', e: '🧸', name: 'המרפאה', animals: ['bear', 'cat', 'bunny', 'panda'], cases: DOCTOR.CASES },
+      { id: 'farm', pack: 'clinic-farm', e: '🐄', name: 'החווה', animals: ['cow', 'pig', 'sheep', 'duck'], cases: DOCTOR.CASES },
+      { id: 'sea', pack: 'clinic-sea', e: '🐠', name: 'הים', animals: ['fish', 'crab', 'whale', 'octopus'], cases: DOCTOR.CASES }
+    ].filter(g => packOpen(g.pack));
+    let CASES = DOCTOR.CASES, ANIMALS = GROUPS[0].animals;
     const PER = 4;
     let n = 0, cur = null, step = 0, busy = true, wrongs = 0;
     root.innerHTML = `<div class="dc"><div class="dc-top">${'<i>❤️</i>'.repeat(PER)}</div>
@@ -39,7 +45,8 @@ registerGame({
 
     function nextPatient() {
       busy = true; cur = pick(CASES.filter(c => !cur || c.k !== cur.k)); step = 0;
-      an.innerHTML = animalSVG(pick(ANIMALS)); looks(cur.look);
+      const kind = pick(ANIMALS);
+      an.innerHTML = EMO[kind] ? `<div class="dc-emoji">${EMO[kind]}</div>` : animalSVG(kind); looks(cur.look);
       pat.classList.add('enter');
       s.later(() => {
         talk(cur.say, [cur.say, cur.steps[0][1]]);
@@ -99,6 +106,12 @@ registerGame({
       onTap: () => use(t.dataset.k, t),
       onDrop: (x, y) => { if (!hit(an, x, y, 20)) return false; t.style.transition = 'none'; t.style.transform = ''; use(t.dataset.k, t); return true; }
     }));
+    $('.dc', root).insertAdjacentHTML('afterbegin', `<div class="dc-wards">${GROUPS.map((g, i) => `<button data-i="${i}" class="${i === 0 ? 'on' : ''}">${g.e}</button>`).join('')}</div>`);
+    $$('.dc-wards button', root).forEach(b => b.onclick = () => {
+      Sound.pop(); const g = GROUPS[+b.dataset.i]; CASES = g.cases; ANIMALS = g.animals;
+      $$('.dc-wards button', root).forEach(x => x.classList.toggle('on', x === b));
+      n = 0; hearts.forEach(h => h.classList.remove('on')); nextPatient();
+    });
     Voice.say('ברוכה הבאה למרפאה!');
     s.later(nextPatient, 1500);
   }

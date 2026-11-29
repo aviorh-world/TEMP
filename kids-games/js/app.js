@@ -5,7 +5,7 @@ const CATS = [
   { id: 'pretend', emoji: '🧸', label: 'משחקי דמיון', ids: ['restaurant', 'shop', 'treats', 'salad', 'dog', 'doctor', 'tidy', 'princess', 'feelings'] },
   { id: 'move', emoji: '🏎️', label: 'משחקי תנועה', ids: ['cars', 'tower', 'adventure', 'snake', 'maze', 'balloons'] },
   { id: 'think', emoji: '🧠', label: 'משחקי חשיבה', ids: ['memory', 'shapes', 'simon', 'diff', 'hide', 'puzzle', 'dots', 'letters'] },
-  { id: 'make', emoji: '🎨', label: 'משחקי יצירה', ids: ['coloring', 'paint', 'music', 'story'] }
+  { id: 'make', emoji: '🎨', label: 'משחקי יצירה', ids: ['coloring', 'paint', 'music', 'story', 'garden', 'laundry'] }
 ];
 
 const App = {

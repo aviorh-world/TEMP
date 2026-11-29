@@ -4,7 +4,9 @@ const MUSIC = (() => {
   // שירי עם ישנים (נחלת הכלל) – רק המנגינה
   const SONGS = [
     { n: 'יונתן הקטן', e: '🌳', notes: [4, 2, 2, 3, 1, 1, 0, 1, 2, 3, 4, 4, 4, 4, 2, 2, 3, 1, 1, 0, 2, 4, 4, 0] },
-    { n: 'כוכב קטן', e: '⭐', notes: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0, 4, 4, 3, 3, 2, 2, 1, 4, 4, 3, 3, 2, 2, 1, 0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] }
+    { n: 'כוכב קטן', e: '⭐', notes: [0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0, 4, 4, 3, 3, 2, 2, 1, 4, 4, 3, 3, 2, 2, 1, 0, 0, 4, 4, 5, 5, 4, 3, 3, 2, 2, 1, 1, 0] },
+    { n: 'לכבשה קטנה', pack: 'song-book', e: '🐑', notes: [2, 1, 0, 1, 2, 2, 2, 1, 1, 1, 2, 4, 4, 2, 1, 0, 1, 2, 2, 2, 2, 1, 1, 2, 1, 0] },
+    { n: 'אח יעקב', pack: 'song-book', e: '🔔', notes: [0, 1, 2, 0, 0, 1, 2, 0, 2, 3, 4, 2, 3, 4, 4, 5, 4, 3, 2, 0, 4, 5, 4, 3, 2, 0, 0, 4, 0, 0, 4, 0] }
   ];
   const lines = () => ['פסנתר!', 'תופים!', 'שירים!', 'לחצי על הקליד שמנצנץ', 'איזה יופי ניגנת!', 'את מוזיקאית אמיתית!', 'בחרי שיר',
     ...SONGS.map(s => `בואי ננגן את ${s.n}!`), 'כמעט! הקליד שמנצנץ', 'חצי שיר! ממשיכים'];
@@ -63,8 +65,9 @@ registerGame({
     }
 
     function songs() {
-      stage.innerHTML = `<div class="opts mu-songs">${MUSIC.SONGS.map((sg, i) => `<button class="opt" data-i="${i}" style="--c:#f15bb5;--i:${i}"><span class="oe">${sg.e}</span>${sg.n}</button>`).join('')}</div>`;
-      $$('.opt', stage).forEach(b => b.onclick = () => { Sound.pop(); startSong(MUSIC.SONGS[+b.dataset.i]); });
+      const songs = MUSIC.SONGS.filter(sg => !sg.pack || packOpen(sg.pack));
+      stage.innerHTML = `<div class="opts mu-songs">${songs.map((sg, i) => `<button class="opt" data-i="${i}" style="--c:#f15bb5;--i:${i}"><span class="oe">${sg.e}</span>${sg.n}</button>`).join('')}</div>`;
+      $$('.opt', stage).forEach(b => b.onclick = () => { Sound.pop(); startSong(songs[+b.dataset.i]); });
       Voice.say('בחרי שיר');
     }
     function startSong(sg) {

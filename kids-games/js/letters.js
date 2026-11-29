@@ -72,15 +72,17 @@ registerGame({
     /* ---------- מסך בחירה ---------- */
     function chooser() {
       root.innerHTML = `<div class="picker"><h3>🦉 מה נלמד היום?</h3><div class="opts">
-        <button class="opt" data-k="abc" style="--c:#7b61ff;--i:0"><span class="oe" style="color:#7b61ff;font-weight:bold">${pack.mark}</span>אותיות</button>
-        <button class="opt" data-k="words" style="--c:#2ec27e;--i:1"><span class="oe">🎈</span>מילים</button>
-        <button class="opt" data-k="name" style="--c:#ff70a6;--i:2"><span class="oe">👧</span><span class="nm"></span></button></div>
+        <button class="opt" data-k="one" style="--c:#ffb703;--i:0"><span class="oe">${pack.mark}</span>אות אחת</button>
+        <button class="opt" data-k="abc" style="--c:#7b61ff;--i:1"><span class="oe" style="color:#7b61ff;font-weight:bold">${pack.mark}</span>אותיות</button>
+        <button class="opt" data-k="words" style="--c:#2ec27e;--i:2"><span class="oe">🎈</span>מילים</button>
+        <button class="opt" data-k="name" style="--c:#ff70a6;--i:3"><span class="oe">👧</span><span class="nm"></span></button></div>
         <button class="lt-rename">✏️ לשנות שם</button></div>`;
       $('.nm', root).textContent = kidName;
       $$('.opt', root).forEach(b => b.onclick = () => {
         Sound.pop();
         const k = b.dataset.k;
-        if (k === 'abc') play(shuffle(L.map(x => x[0])).slice(0, ROUND).map(ch => ({ kind: 'letter', ch })), 'abc');
+        if (k === 'one') letterPicker();
+        else if (k === 'abc') play(shuffle(L.map(x => x[0])).slice(0, ROUND).map(ch => ({ kind: 'letter', ch })), 'abc');
         else if (k === 'words') wordPicker();
         else play([...kidName.replace(/\s/g, '')].map(ch => ({ kind: 'letter', ch }))
           .concat(GUIDES.map((g, i) => ({ kind: 'word', ch: kidName, guide: g, need: WORD_NEED[i], pass: i }))), 'name');
@@ -93,6 +95,18 @@ registerGame({
         }
       };
       Voice.say('מה נלמד היום?');
+    }
+
+    function letterPicker() {
+      root.innerHTML = `<div class="picker lt-abc"><h3>✏️ ${I18n.t('בחרי אות')}</h3><div class="lt-abc-grid">
+        ${L.map((x, i) => `<button class="lt-let" data-i="${i}" style="--i:${i}">${x[0]}</button>`).join('')}
+      </div></div>`;
+      $$('.lt-let', root).forEach(b => b.onclick = () => { Sound.pop(); play([{ kind: 'letter', ch: L[+b.dataset.i][0] }], 'one'); });
+      Voice.say('בחרי אות');
+    }
+    function examplesFor(ch) {
+      const packW = (typeof LETTER_WORDS !== 'undefined' && LETTER_WORDS[I18n.lang]) || {};
+      return packW[ch] || [];
     }
 
     /* ---------- בחירת מילה ---------- */
@@ -129,6 +143,7 @@ registerGame({
         ${isName ? `<div class="lt-name">${[...kidName.replace(/\s/g, '')].map((c, i) => `<span data-i="${i}">${c}</span>`).join('')}</div>` : ''}
         ${mode === 'abc' ? `<div class="sh-dots">${seq.map(() => '<i></i>').join('')}</div>` : `<div class="lt-pass">${seq.filter(x => x.kind === 'word').map(() => '<i>✏️</i>').join('')}</div>`}
         <div class="lt-board"><canvas class="lt-bg"></canvas><canvas class="lt-ink"></canvas><div class="lt-pic"></div><div class="lt-word"></div></div>
+        ${mode === 'one' ? '<div class="lt-ex"></div>' : ''}
         <div class="lt-ctrl"><button class="lt-say" aria-label="שוב">🔊</button><button class="lt-clear" aria-label="מחק">🧽</button><button class="lt-next" aria-label="הבא">⏭️</button></div>
       </div>`;
       const board = $('.lt-board', root), bg = $('.lt-bg', root), ink = $('.lt-ink', root), wordEl = $('.lt-word', root), picEl = $('.lt-pic', root);
@@ -242,6 +257,15 @@ registerGame({
           $$('.lt-name span', root).forEach((e, i) => e.classList.toggle('cur', i === idx));
           if (idx === 0) talk(`בואי נכתוב את השם ${kidName}! האות הראשונה: ${cur.show}`, [`בואי נכתוב את השם ${kidName}!`, `האות ${cur.name}`]);
           else talk(`עכשיו האות ${cur.show}`, `עכשיו האות ${cur.name}`);
+        } else if (mode === 'one') {
+          const ex = examplesFor(cur.ch);
+          const box = $('.lt-ex', root);
+          if (box) {
+            box.innerHTML = ex.map(([w, e], i) => `<button data-i="${i}"><span>${e}</span><b>${w}</b></button>`).join('');
+            $$('button', box).forEach(b => b.onclick = () => { Sound.pop(); Voice.say(ex[+b.dataset.i][0]); });
+          }
+          const sayBits = I18n.lang === 'he' ? [cur.name, ex[0] && ex[0][0]] : [cur.ch, ex[0] && ex[0][0]];
+          talk(`${cur.ch} ${ex.map(x => x[1]).join('')}`, sayBits.filter(Boolean));
         } else if (latin) {
           const line = I18n.lang === 'es' ? `${cur.ch} de ${cur.word}` : `${cur.ch} for ${cur.word}`;
           const tip = I18n.lang === 'es' ? 'Dibuja la letra con el dedo' : 'Trace the letter with your finger';
@@ -287,6 +311,10 @@ registerGame({
       }
 
       function next() {
+        if (mode === 'one') {
+          celebrate({ emoji: cur.ch, title: 'יופי של אות!', stars: 2, again: letterPicker });
+          return;
+        }
         idx++;
         if (idx < seq.length) { start(); return; }
         if (isName) {

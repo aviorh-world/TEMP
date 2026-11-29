@@ -83,7 +83,14 @@ const Voice = {
   /* קודם מנגנים קטע קול מוקלט מראש (audio/manifest.js), ורק אם אין – קול המכשיר */
   el: null, token: 0, fix: {}, he: null, loaded: false, missing: new Set(),
   key(t) { return String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}]/gu, '').replace(/\s+/g, ' ').trim(); },
-  clip(t) { const m = window.VOICE_MANIFEST; return m ? m[this.key(t)] : null; },
+  clip(t) {
+    const k = this.key(t);
+    const lang = (typeof I18n !== 'undefined' && I18n.lang) || 'he';
+    const pack = window.VOICE_LANG && window.VOICE_LANG[lang];
+    if (pack && pack[k]) return pack[k];
+    if (lang === 'he' && window.VOICE_MANIFEST) return window.VOICE_MANIFEST[k] || null;
+    return null;
+  },
   unlock() {
     // בטאבלטים צריך "לפתוח" נגן אחד בלחיצה הראשונה, ואז אפשר לנגן בו כל הזמן
     if (this.el) return;
@@ -110,10 +117,9 @@ const Voice = {
     if (!Sound.on) { this.stop(); return; }
     parts = [].concat(parts).filter(Boolean).map(p => (typeof I18n !== 'undefined' ? I18n.t(p) : Gender.t(p)));
     this.stop(); const tok = this.token;
-    const he = typeof I18n === 'undefined' || I18n.lang === 'he';
     const next = i => {
       if (tok !== this.token || i >= parts.length) return;
-      const f = he ? this.clip(parts[i]) : null, go = () => next(i + 1);
+      const f = this.clip(parts[i]), go = () => next(i + 1);
       if (f && this.el) {
         this.el.onended = () => setTimeout(go, 120); this.el.onerror = () => this.tts(parts[i], go, tok);
         this.el.src = 'audio/' + f; this.el.play().catch(() => this.tts(parts[i], go, tok));

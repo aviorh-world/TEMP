@@ -39,11 +39,31 @@ const STORY = (() => {
       6: ['sladder', 'נוני הביאה סולם ארוך, ועלתה איתו גבוה גבוה.', 7],
       7: ['smoon', 'הירח חייך ואמר: תודה שהחזרת לנו את הכוכב!', 8],
       8: ['send', 'הכוכב חזר למקום שלו ונצץ חזק מכולם. לילה טוב, נוני. הסוף.', 0]
+    } },
+    { id: 'moon', pack: 'stories-more', name: 'פיקניק על הירח', e: '🌙', P: {
+      1: ['moon1', 'נוני ראתה ירח גדול וחייכה.', 2],
+      2: ['moon2', 'היא ארזה סל עם עוגיות ומיץ.', 3],
+      3: ['moonq', 'איך נגיע לירח?', [['🎈', 'עם בלונים', 4], ['🚀', 'עם טיל', 5]]],
+      4: ['moonb', 'הבלונים הרימו את נוני לאט לאט אל הירח.', 6],
+      5: ['moonr', 'הטיל עשה וווש, ונוני צחקה כל הדרך.', 6],
+      6: ['moonp', 'על הירח הן פרשו שמיכה ואכלו עוגיות.', 7],
+      7: ['moone', 'הירח אמר לילה טוב. הסוף.', 0]
+    } },
+    { id: 'kitten', pack: 'stories-more', name: 'החתלתול בגשם', e: '🐱', P: {
+      1: ['kit1', 'ירד גשם, וחתלתול קטן ישב מתחת לשיח.', 2],
+      2: ['kitq', 'מה נוני תעשה?', [['☂️', 'לתת מטרייה', 3], ['🏠', 'להזמין הביתה', 4]]],
+      3: ['kitu', 'נוני פתחה מטרייה גדולה מעל החתלתול.', 5],
+      4: ['kith', 'נוני לקחה את החתלתול הביתה למגבת חמה.', 5],
+      5: ['kite', 'החתלתול גרגר ואמר תודה. הסוף.', 0]
     } }
   ];
+  const PICS = {
+    moon1: ['🌙', '⭐'], moon2: ['🧺', '🍪'], moonq: ['🌙', '❓'], moonb: ['🎈', '🌙'], moonr: ['🚀', '🌙'], moonp: ['🍪', '🌙'], moone: ['🌙', '💤'],
+    kit1: ['🌧️', '🐱'], kitq: ['🐱', '❓'], kitu: ['☂️', '🐱'], kith: ['🏠', '🐱'], kite: ['🐱', '💖']
+  };
   const lines = () => [...STORIES.flatMap(st => Object.values(st.P).flatMap(p => [p[1], ...(Array.isArray(p[2]) ? p[2].map(c => c[1]) : [])])),
     'או', 'בחרי סיפור', 'בואי נקרא סיפור!', 'עוד פעם את הסיפור?', ...STORIES.map(st => st.name)];
-  return { STORIES, lines };
+  return { STORIES, PICS, lines };
 })();
 
 /* ===== ציורים לסיפורים ===== */
@@ -245,6 +265,15 @@ registerGame({
     // ===== ציור סצנה לפי שם =====
     function drawScene(c, W, H, sc, t, pt) {
       const G = H * .52, S = Math.min(W, H);
+      const pics = STORY.PICS && STORY.PICS[sc];
+      if (pics) {
+        SD.sky(c, W, H, '#1b2a6b', '#8fd3ff');
+        SD.hills(c, W, H, G, '#9be15d', '#7dd87a');
+        c.textAlign = 'center'; c.textBaseline = 'middle';
+        pics.forEach((e, i) => { c.font = `${S * .22}px serif`; c.fillText(e, W * (.3 + i * .25), H * .32 + Math.sin(t * 2 + i) * 8); });
+        drawNoni(c, W * .5, G + H * .18, S * .2, { t, happy: true });
+        return;
+      }
       const day = () => { SD.sky(c, W, H, '#8fd3ff', '#e6f7ff'); SD.sun(c, W * .84, H * .16, S * .07, t); SD.clouds(c, W, H, t); SD.hills(c, W, H, G, '#9be15d', '#7dd87a'); };
       const noni = (x, y, sz, opt = {}) => drawNoni(c, x, y, sz, Object.assign({ t, dir: 1 }, opt));
       const ground = (y) => { c.fillStyle = '#7dd87a'; c.fillRect(0, y, W, H); };
@@ -347,8 +376,8 @@ registerGame({
       story = null;
       root.innerHTML = `<div class="picker lt-words"><h3>📖 בחרי סיפור</h3><div class="lt-wgrid st-pick"></div></div>`;
       const grid = $('.st-pick', root);
-      const FIRST = { duck: 'park', bday: 'bhome', star: 'snight' };
-      STORIES.forEach((st, i) => {
+      const FIRST = { duck: 'park', bday: 'bhome', star: 'snight', moon: 'moon1', kitten: 'kit1' };
+      STORIES.filter(st => !st.pack || packOpen(st.pack)).forEach((st, i) => {
         const b = el('button', 'lt-wc st-card'); b.style.setProperty('--i', i);
         const pc = document.createElement('canvas'); pc.width = 320; pc.height = 220; const x = pc.getContext('2d');
         drawScene(x, 320, 220, FIRST[st.id], 1.2, 9);

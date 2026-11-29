@@ -13,10 +13,14 @@ const PR = (() => {
     { n: 'מנטה', shape: 'aline', c1: '#dcfff2', c2: '#3fcf9b', pat: 'flowers', sleeve: 'none', belt: '#ff9ecf', shoe: '#3fcf9b' },
     { n: 'קשת', shape: 'ball', rainbow: true, c1: '#fff', c2: '#c77dff', pat: 'stars', sleeve: 'puff', belt: '#fff', shoe: '#c77dff' },
     { n: 'אדומה', shape: 'aline', c1: '#ffd6d6', c2: '#ff4d6d', pat: 'dots', sleeve: 'puff', belt: '#ffd23f', shoe: '#ff4d6d' },
-    { n: 'לילה', shape: 'ball', c1: '#b8c4ff', c2: '#3b3fb8', pat: 'stars', sleeve: 'none', belt: '#ffd23f', shoe: '#3b3fb8' }
+    { n: 'לילה', shape: 'ball', c1: '#b8c4ff', c2: '#3b3fb8', pat: 'stars', sleeve: 'none', belt: '#ffd23f', shoe: '#3b3fb8' },
+    { n: 'שמלת גן', pack: 'dress-up', shape: 'aline', c1: '#e8ffd6', c2: '#7bc96f', pat: 'flowers', sleeve: 'puff', belt: '#ffd23f', shoe: '#7bc96f' },
+    { n: 'שמלת ים', pack: 'dress-up', shape: 'aline', c1: '#d7f6ff', c2: '#3aa0d8', pat: 'dots', sleeve: 'none', belt: '#fff', shoe: '#3aa0d8' },
+    { n: 'שמלת ממתק', pack: 'dress-up', shape: 'ball', c1: '#ffe0f0', c2: '#ff6b9d', pat: 'hearts', sleeve: 'puff', belt: '#fff', shoe: '#ff6b9d' },
+    { n: 'שמלת יער', pack: 'dress-up', shape: 'aline', c1: '#e7ffe8', c2: '#2f8f4e', pat: 'flowers', sleeve: 'sheer', belt: '#c9843a', shoe: '#2f8f4e' }
   ];
   const HAIRS = ['braid', 'long', 'bun', 'curls', 'pigtails', 'bob'];
-  const CROWNS = 7, ACCS = ['', 'wand', 'flake', 'bouquet', 'balloon', '🐰', '🦄', '🐱'];
+  const CROWNS = 7, ACCS = ['', 'wand', 'flake', 'bouquet', 'balloon', '🐰', '🦄', '🐱', '🌸', '🍓', '⭐'];
   const BGS = [{ c: 'bg-ice', e: '🏰', d: ['❄️', '❄️', '⛄', '❄️', '🏔️', '✨'] }, { c: 'bg-garden', e: '🌷', d: ['🌸', '🌷', '🦋', '🌼', '🌸', '🐦'] },
     { c: 'bg-ball', e: '🎶', d: ['✨', '⭐', '🎶', '✨', '💫', '🕯️'] }, { c: 'bg-sea', e: '🏖️', d: ['🐚', '🌊', '⭐', '🐬', '🐚', '☀️'] }];
 
@@ -184,7 +188,7 @@ registerGame({
     }
     function paintOpts() {
       opts.innerHTML = '';
-      if (tab === 'dress') PR.DRESSES.forEach((d, i) => opt(PR.svg(Object.assign({}, st, { dress: i, acc: 0 }), '30 180 240 330', ''), st.dress === i, () => { st.dress = i; Voice.say(PR_DRESS_SAY(d)); }, i));
+      if (tab === 'dress') PR.DRESSES.forEach((d, i) => { if (d.pack && !packOpen(d.pack)) return; opt(PR.svg(Object.assign({}, st, { dress: i, acc: 0 }), '30 180 240 330', ''), st.dress === i, () => { st.dress = i; Voice.say(PR_DRESS_SAY(d)); }, i); });
       if (tab === 'hair') {
         PR.HAIRS.forEach((h, i) => opt(PR.svg(Object.assign({}, st, { hair: i, crown: 0 }), '50 0 200 240', ''), st.hair === i, () => st.hair = i, i));
         opts.appendChild(el('div', 'lbl', '🎨'));
@@ -192,8 +196,8 @@ registerGame({
       }
       if (tab === 'crown') for (let i = 0; i < PR.CROWNS; i++) opt(i ? PR.svg(Object.assign({}, st, { crown: i }), '80 0 140 140', '') : '🚫', st.crown === i, () => st.crown = i, i);
       if (tab === 'acc') {
-        const icons = ['🚫', '🪄', '❄️', '💐', '🎈', '🐰', '🦄', '🐱'];
-        PR.ACCS.forEach((a, i) => opt(icons[i], st.acc === i, () => st.acc = i, i));
+        const icons = ['🚫', '🪄', '❄️', '💐', '🎈', '🐰', '🦄', '🐱', '🌸', '🍓', '⭐'];
+        PR.ACCS.forEach((a, i) => { if (i >= 8 && !packOpen('dress-up')) return; opt(icons[i] || a, st.acc === i, () => st.acc = i, i); });
       }
       if (tab === 'face') {
         PR.SKINS.forEach((c, i) => opt('', st.skin === i, () => st.skin = i, i, 'dot').style.background = c);
