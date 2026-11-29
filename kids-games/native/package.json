@@ -1,0 +1,22 @@
+{
+  "name": "my-games",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Native shell for kids-games. Change app id in app.json.",
+  "scripts": {
+    "copy-www": "node scripts/copy-www.mjs",
+    "localize": "node scripts/localize-name.mjs",
+    "sync": "node scripts/copy-www.mjs && npx cap sync && node scripts/localize-name.mjs"
+  },
+  "dependencies": {
+    "@capacitor-community/text-to-speech": "^6.1.0",
+    "@capacitor/android": "^7.4.2",
+    "@capacitor/core": "^7.4.2",
+    "@capacitor/ios": "^7.4.2",
+    "cordova-plugin-purchase": "^13.12.1"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.2",
+    "typescript": "^5.9.2"
+  }
+}

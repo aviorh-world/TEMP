@@ -22,9 +22,11 @@ const App = {
     list.forEach((g, i) => {
       const got = prog[g.id] || 0;
       const badge = got ? `<span class="tstars" aria-label="${got}">⭐${got > 99 ? '99+' : got}</span>` : '';
-      const b = el('button', 'tile', `<span class="te">${g.emoji}</span><span class="tn">${g.name}</span>${badge}`);
+      const locked = !Access.canPlay(g.id);
+      const lock = locked ? '<span class="tlock" aria-hidden="true">🔒</span>' : '';
+      const b = el('button', 'tile' + (locked ? ' is-locked' : ''), `<span class="te">${g.emoji}</span><span class="tn">${g.name}</span>${badge}${lock}`);
       b.style.setProperty('--c', g.color); b.style.setProperty('--i', i);
-      b.onclick = () => { Sound.init(); Sound.pop(); this.open(g); };
+      b.onclick = () => { Sound.init(); Sound.pop(); if (locked) askGrownup(g); else this.open(g); };
       t.appendChild(b);
     });
     Stars.render();
@@ -41,6 +43,7 @@ const App = {
     });
   },
   open(g) {
+    if (g && !Access.canPlay(g.id)) { askGrownup(g); return; }
     this.stop();
     this.cur = g;
     $('#game').style.setProperty('--gc', g.color);
@@ -108,6 +111,9 @@ const App = {
   };
   const langBtn = $('#lang');
   if (langBtn) langBtn.onclick = () => { Sound.init(); Sound.tap(); openLanguage(); };
+  const tv = $('#tv');
+  if (tv && Billing.isNative()) tv.hidden = true;
+  Billing.boot();
   // מעבר לטלוויזיה רק אחרי תרגיל חשבון להורים
   $('#tv').onclick = () => { Sound.init(); Sound.tap(); parentGate(() => { location.href = '../kids-tv/'; }); };
   // הגדרות להורים: בן או בת (הקריינות והטקסטים מותאמים)
@@ -167,7 +173,8 @@ function openSettings() {
     <h3>⚙️ ${I18n.t('הגדרות')}</h3>
     <p>${I18n.t('בחרי שפה')}</p>
     <div class="set-opts lang-opts">${I18n.LANGS.map(l => `<button data-l="${l.id}"><span>${l.flag}</span>${l.label}</button>`).join('')}</div>
-    ${who}</div>`;
+    ${who}
+    <button class="grown-link" type="button">${I18n.t('להורים')}</button></div>`;
   document.body.appendChild(o);
   const paint = () => {
     $$('.set-opts button[data-g]', o).forEach(b => b.classList.toggle('on', (b.dataset.g === 'boy') === Gender.boy));
@@ -183,9 +190,65 @@ function openSettings() {
     Sound.pop();
     if (b.dataset.l !== I18n.lang) I18n.set(b.dataset.l);
   });
+  $('.grown-link', o).onclick = () => { Sound.tap(); o.remove(); parentGate(openParentArea); };
   const close = () => o.remove();
   $('.gate-x', o).onclick = close;
   o.addEventListener('pointerdown', e => { if (e.target === o) close(); });
+}
+
+/* הילד רואה רק מנעול. המחיר והחנות נפתחים אחרי שער ההורים. */
+function askGrownup(g) {
+  const o = el('div', 'gate');
+  o.innerHTML = `<div class="gate-box set-box"><button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>
+    <div class="lock-emoji">${g ? g.emoji : '🔒'}</div>
+    <h3>🔒</h3>
+    <p>${I18n.t('בקשי ממבוגר')}</p>
+    <button class="grown-go" type="button">👨‍👩‍👧</button></div>`;
+  document.body.appendChild(o);
+  const close = () => o.remove();
+  $('.gate-x', o).onclick = close;
+  $('.grown-go', o).onclick = () => { Sound.tap(); close(); parentGate(openParentArea); };
+  o.addEventListener('pointerdown', e => { if (e.target === o) close(); });
+}
+
+function openParentArea() {
+  const o = el('div', 'gate');
+  const openNow = Billing.allowsPremium();
+  const status = !Billing.isNative() && !Billing.previewLocks()
+    ? I18n.t('באתר הכול פתוח')
+    : (openNow ? I18n.t('המשחקים פתוחים') : I18n.t('אפשר לפתוח את כל המשחקים פעם אחת'));
+  o.innerHTML = `<div class="gate-box set-box parent-box"><button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>
+    <h3>👨‍👩‍👧 ${I18n.t('להורים')}</h3>
+    <p>${status}</p>
+    ${openNow ? '' : `<button class="buy-once" type="button">${I18n.t('פתיחה חד פעמית')} · ${Billing.priceLabel()}</button>`}
+    <button class="restore" type="button">${I18n.t('שחזור רכישה')}</button>
+    <a class="privacy-link" href="privacy.html">${I18n.t('מדיניות פרטיות')}</a>
+    ${Billing.isNative() ? '' : `<label class="preview-lock"><input type="checkbox" ${Billing.previewLocks() ? 'checked' : ''}/> ${I18n.t('תצוגת חנות')}</label>`}
+    <p class="set-note" id="bill-msg"></p></div>`;
+  document.body.appendChild(o);
+  const msg = $('#bill-msg', o);
+  const close = () => { o.remove(); if ($('#menu').classList.contains('on')) App.menu(); };
+  $('.gate-x', o).onclick = close;
+  o.addEventListener('pointerdown', e => { if (e.target === o) close(); });
+  const buy = $('.buy-once', o);
+  if (buy) buy.onclick = async () => {
+    Sound.tap(); msg.textContent = '';
+    try {
+      await Billing.purchase();
+      msg.textContent = Billing.owned || !Billing.isNative() ? I18n.t('המשחקים פתוחים') : '';
+      if (Billing.owned || !Billing.isNative()) setTimeout(close, 600);
+    } catch (e) { msg.textContent = I18n.t('החנות לא נפתחה'); }
+  };
+  $('.restore', o).onclick = async () => {
+    Sound.tap();
+    try {
+      await Billing.restore();
+      msg.textContent = Billing.owned ? I18n.t('המשחקים פתוחים') : I18n.t('לא נמצאה רכישה');
+      if (Billing.owned) setTimeout(close, 600);
+    } catch (e) { msg.textContent = I18n.t('החנות לא נפתחה'); }
+  };
+  const prev = $('input', o);
+  if (prev) prev.onchange = () => { Store.set('previewLocks', prev.checked); if (!prev.checked) Store.set('devUnlock', false); };
 }
 
 function openLanguage() {

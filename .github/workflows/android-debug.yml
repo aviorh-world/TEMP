@@ -1,0 +1,39 @@
+name: Android debug
+
+on:
+  push:
+    paths:
+      - 'kids-games/**'
+      - '.github/workflows/android-debug.yml'
+  pull_request:
+    paths:
+      - 'kids-games/**'
+      - '.github/workflows/android-debug.yml'
+
+jobs:
+  assemble-debug:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: kids-games/native/package-lock.json
+      - name: Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Sync and assembleDebug
+        working-directory: kids-games/native
+        run: |
+          npm ci
+          npm run sync
+          cd android
+          ./gradlew assembleDebug --no-daemon
+      - uses: actions/upload-artifact@v4
+        with:
+          name: app-debug
+          path: kids-games/native/android/app/build/outputs/apk/debug/app-debug.apk

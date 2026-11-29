@@ -81,6 +81,14 @@ svg{display:block}
 .tile .te{font-size:clamp(54px,13vmin,104px);line-height:1;filter:drop-shadow(0 6px 0 rgba(0,0,0,.12));animation:idle 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.4s)}
 .tile .tn{font-size:clamp(18px,3.4vmin,28px);text-shadow:0 2px 0 rgba(0,0,0,.18);text-align:center;padding:0 8px}
 .tile .tstars{position:absolute;top:8px;inset-inline-start:8px;background:#fff;color:#3b2f4a;border-radius:999px;padding:2px 8px;font-size:clamp(14px,2.6vmin,18px);box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.tile .tlock{position:absolute;top:8px;inset-inline-end:8px;background:#fff;border-radius:999px;padding:2px 8px;font-size:22px;box-shadow:0 3px 0 rgba(0,0,0,.12)}
+.tile.is-locked{filter:saturate(.85)}
+.lock-emoji{font-size:72px;line-height:1}
+.grown-go,.buy-once,.restore,.grown-link{min-height:64px;border-radius:18px;background:#fff;box-shadow:0 5px 0 rgba(59,47,74,.12);font-size:22px;padding:10px 16px;margin-top:8px}
+.buy-once{background:#e8fff1}
+.grown-link,.privacy-link{display:block;width:100%;text-align:center;text-decoration:none;color:inherit}
+.preview-lock{display:flex;gap:10px;align-items:center;justify-content:center;font-size:18px;margin-top:10px}
+.parent-box{max-width:440px}
 .tile:active{transform:translateY(6px) scale(.97);box-shadow:0 3px 0 color-mix(in srgb,var(--c) 70%,#000)}
 @keyframes tileIn{from{transform:scale(.2) rotate(-12deg);opacity:0}}
 @keyframes idle{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg) scale(1.06)}}

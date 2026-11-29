@@ -531,7 +531,18 @@ const I18n = {
     ['טעים מאוד! תודה רבה!', 'So yummy! Thank you!', '¡Muy rico! ¡Muchas gracias!'],
     ['אממ, טעים!', 'Mmm, yummy!', '¡Mmm, rico!'],
     ['יאמי! אני כל כך רעב!', 'Yum! I am so hungry!', '¡Ñam! ¡Tengo mucha hambre!'],
-    ['יאמי! תודה!', 'Yum! Thank you!', '¡Ñam! ¡Gracias!']
+    ['יאמי! תודה!', 'Yum! Thank you!', '¡Ñam! ¡Gracias!'],
+    ['בקשי ממבוגר', 'Ask a grown-up', 'Pide a un adulto'],
+    ['להורים', 'For grown-ups', 'Para adultos'],
+    ['פתיחה חד פעמית', 'Unlock once', 'Abrir una vez'],
+    ['שחזור רכישה', 'Restore purchase', 'Restaurar compra'],
+    ['מדיניות פרטיות', 'Privacy policy', 'Privacidad'],
+    ['המשחקים פתוחים', 'The games are open', 'Los juegos están abiertos'],
+    ['אפשר לפתוח את כל המשחקים פעם אחת', 'You can open every game with one purchase', 'Puedes abrir todos los juegos con una compra'],
+    ['באתר הכול פתוח', 'On the website everything is open', 'En la web está todo abierto'],
+    ['תצוגת חנות', 'Store preview', 'Vista de tienda'],
+    ['לא נמצאה רכישה', 'No purchase found', 'No hay ninguna compra'],
+    ['החנות לא נפתחה', 'The store did not open', 'La tienda no se abrió']
   ],
   phrases: { en: {}, es: {} },
 

@@ -104,7 +104,12 @@ const Voice = {
     this.he = vs.find(v => /natural|neural|online|premium|enhanced/i.test(v.name)) || vs.find(v => /google|carmit/i.test(v.name)) || vs[0] || null;
     return this.he;
   },
-  stop() { this.token++; if (this.el) { try { this.el.pause(); } catch (e) {} } try { speechSynthesis.cancel(); } catch (e) {} },
+  stop() {
+    this.token++;
+    if (this.el) { try { this.el.pause(); } catch (e) {} }
+    try { speechSynthesis.cancel(); } catch (e) {}
+    try { if (window.NativeTTS) window.NativeTTS.stop(); } catch (e) {}
+  },
   // say('טקסט') או say(['חלק 1', 'חלק 2']) – החלקים מנוגנים ברצף
   say(parts) {
     if (!Sound.on) { this.stop(); return; }
@@ -123,22 +128,27 @@ const Voice = {
   },
   tts(t, done, tok) {
     if (tok !== this.token) return;
-    if (!('speechSynthesis' in window)) return done && done();
     const lang = typeof I18n !== 'undefined' ? I18n.lang : 'he';
     const code = typeof I18n !== 'undefined' ? I18n.voiceLang() : 'he-IL';
+    let txt = this.key(t); Object.entries(this.fix || {}).forEach(([a, b]) => { txt = txt.split(a).join(b); });
+    const finish = () => { if (tok === this.token && done) done(); };
+    if (window.NativeTTS && window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) {
+      window.NativeTTS.speak({ text: txt, lang: code, rate: 0.9, pitch: 1.05, category: 'ambient' }).then(finish).catch(finish);
+      return;
+    }
+    if (!('speechSynthesis' in window)) return finish();
     const re = lang === 'es' ? /^es/i : lang === 'en' ? /^en/i : /^(he|iw)/i;
     const voices = speechSynthesis.getVoices();
     this.loaded = voices.length > 0;
     const mine = voices.filter(v => re.test(v.lang));
     const voice = mine.find(v => /natural|neural|online|premium|enhanced/i.test(v.name)) || mine[0] || null;
     if (lang === 'he') this.he = voice;
-    if (lang === 'he' && this.loaded && !voice) return done && done(); // אין קול עברי – לא מקריאים בקול זר
+    if (lang === 'he' && this.loaded && !voice) return finish();
     try {
-      let txt = this.key(t); Object.entries(this.fix || {}).forEach(([a, b]) => { txt = txt.split(a).join(b); });
       const u = new SpeechSynthesisUtterance(txt); u.lang = code; if (voice) u.voice = voice;
-      u.rate = lang === 'he' ? .92 : .95; u.pitch = 1.05; u.onend = () => done && done();
+      u.rate = lang === 'he' ? .92 : .95; u.pitch = 1.05; u.onend = finish;
       speechSynthesis.speak(u);
-    } catch (e) { done && done(); }
+    } catch (e) { finish(); }
   }
 };
 if ('speechSynthesis' in window) { Voice.find(); speechSynthesis.onvoiceschanged = () => Voice.find(); }
