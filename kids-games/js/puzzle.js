@@ -119,9 +119,20 @@ registerGame({
       let left = N * N;
       const order = shuffle(Array.from({ length: N * N }, (_, i) => i));
       // גודל החלקים מחושב לפי המקום במגש, כך שכולם נכנסים בלי לגלוש מעל הלוח
-      const tr = tray.getBoundingClientRect(), GAP = 10;
-      let ts = Math.min(cs, land ? 120 : 100);
-      while (ts > 28) { const per = Math.max(1, Math.floor((tr.width - 12 + GAP) / (ts + GAP))); if (Math.ceil(N * N / per) * (ts + GAP) <= tr.height - 12) break; ts -= 2; }
+      const GAP = 10;
+      let ts = Math.min(cs * .72, land ? 96 : 78);
+      const fitTray = () => {
+        const tr = tray.getBoundingClientRect();
+        if (tr.width < 40 || tr.height < 40) return;
+        let next = Math.min(cs, land ? 120 : 100);
+        while (next > 28) {
+          const per = Math.max(1, Math.floor((tr.width - 12 + GAP) / (next + GAP)));
+          if (Math.ceil(N * N / per) * (next + GAP) <= tr.height - 12) break;
+          next -= 2;
+        }
+        ts = next;
+        $$('.pz-piece', tray).forEach(p => { p.style.width = p.style.height = ts + 'px'; });
+      };
       order.forEach((k, j) => {
         const pc = document.createElement('canvas'), q = full.width / N;
         pc.width = pc.height = cs * 2; pc.getContext('2d').drawImage(full, (k % N) * q, Math.floor(k / N) * q, q, q, 0, 0, cs * 2, cs * 2);
@@ -154,6 +165,7 @@ registerGame({
           }
         });
       });
+      requestAnimationFrame(() => requestAnimationFrame(fitTray));
       Voice.say('גררי כל חלק למקום שלו');
     }
     chooseSize();

@@ -1,18 +1,44 @@
 'use strict';
+/* קבוצות בתפריט. משחק חדש: מוסיפים את ה-id שלו לאחת הרשימות. */
+const CATS = [
+  { id: 'all', emoji: '✨', label: 'כל המשחקים' },
+  { id: 'pretend', emoji: '🧸', label: 'משחקי דמיון', ids: ['restaurant', 'shop', 'treats', 'salad', 'dog', 'doctor', 'tidy', 'princess', 'feelings'] },
+  { id: 'move', emoji: '🏎️', label: 'משחקי תנועה', ids: ['cars', 'tower', 'adventure', 'snake', 'maze', 'balloons'] },
+  { id: 'think', emoji: '🧠', label: 'משחקי חשיבה', ids: ['memory', 'shapes', 'simon', 'diff', 'hide', 'puzzle', 'dots', 'letters'] },
+  { id: 'make', emoji: '🎨', label: 'משחקי יצירה', ids: ['coloring', 'paint', 'music', 'story'] }
+];
+
 const App = {
-  scope: null, overlay: null, cur: null,
+  scope: null, overlay: null, cur: null, paused: false, pauseEl: null, cat: Store.get('cat', 'all'),
   show(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); },
   menu() {
     this.stop();
     this.show('menu');
+    this.paintCats();
     const t = $('#tiles'); t.innerHTML = '';
-    GAMES.forEach((g, i) => {
-      const b = el('button', 'tile', `<span class="te">${g.emoji}</span><span class="tn">${g.name}</span>`);
+    const cat = CATS.find(c => c.id === this.cat) || CATS[0];
+    const list = GAMES.filter(g => !cat.ids || cat.ids.includes(g.id));
+    const prog = Store.get('progress', {});
+    list.forEach((g, i) => {
+      const got = prog[g.id] || 0;
+      const badge = got ? `<span class="tstars" aria-label="${got}">⭐${got > 99 ? '99+' : got}</span>` : '';
+      const b = el('button', 'tile', `<span class="te">${g.emoji}</span><span class="tn">${g.name}</span>${badge}`);
       b.style.setProperty('--c', g.color); b.style.setProperty('--i', i);
       b.onclick = () => { Sound.init(); Sound.pop(); this.open(g); };
       t.appendChild(b);
     });
     Stars.render();
+    I18n.touch(t);
+    I18n.touch($('#cats'));
+  },
+  paintCats() {
+    const row = $('#cats'); if (!row) return;
+    row.innerHTML = '';
+    CATS.forEach(c => {
+      const b = el('button', 'cat' + (c.id === this.cat ? ' on' : ''), `<span>${c.emoji}</span><b>${c.label}</b>`);
+      b.onclick = () => { Sound.tap(); this.cat = c.id; Store.set('cat', c.id); this.menu(); };
+      row.appendChild(b);
+    });
   },
   open(g) {
     this.stop();
@@ -24,21 +50,43 @@ const App = {
     this.scope = makeScope();
     Voice.say(g.say || g.name);
     g.mount(root, this.scope);
+    I18n.touch(root);
   },
   stop() {
+    this.paused = false;
+    if (this.pauseEl) { this.pauseEl.remove(); this.pauseEl = null; }
+    const p = $('#pause'); if (p) { p.textContent = '⏸️'; p.classList.remove('on'); }
     if (this.overlay) { this.overlay.remove(); this.overlay = null; }
     if (this.scope) { this.scope.dispose(); this.scope = null; }
     if (this.cur && this.cur.unmount) this.cur.unmount();
     this.cur = null;
     $('#groot').innerHTML = '';
   },
-  restart() { if (this.cur) this.open(this.cur); }
+  restart() { if (this.cur) { Sound.tap(); this.open(this.cur); } },
+  togglePause() {
+    if (!this.scope || !this.cur) return;
+    this.paused = !this.paused;
+    this.scope.paused = this.paused;
+    const btn = $('#pause');
+    if (btn) { btn.textContent = this.paused ? '▶️' : '⏸️'; btn.classList.toggle('on', this.paused); }
+    if (this.paused) {
+      Voice.stop();
+      const o = el('div', 'pause-overlay', `<button class="pause-go" aria-label="${I18n.t('המשך')}">▶️</button><p>${I18n.t('הפסקה')}</p>`);
+      document.body.appendChild(o);
+      this.pauseEl = o;
+      $('.pause-go', o).onclick = () => { Sound.init(); Sound.tap(); this.togglePause(); };
+    } else if (this.pauseEl) {
+      this.pauseEl.remove(); this.pauseEl = null;
+      const q = this.scope.hold.splice(0);
+      q.forEach(fn => { if (this.scope && this.scope.alive) fn(); });
+    }
+  }
 };
 
 (function boot() {
   FX.init();
   // כותרת עם אותיות קופצות
-  const word = 'המשחקים שלי', cs = ['#ff4d8d', '#ff8c1a', '#ffc300', '#2ec27e', '#3a86ff', '#9b5de5'];
+  const word = I18n.t('המשחקים שלי'), cs = ['#ff4d8d', '#ff8c1a', '#ffc300', '#2ec27e', '#3a86ff', '#9b5de5'];
   $('#title').innerHTML = [...word].map((ch, i) => ch === ' ' ? '<span class="sp"> </span>' : `<span style="--i:${i};--c:${cs[i % cs.length]}">${ch}</span>`).join('');
 
   $('#go').onclick = () => {
@@ -48,10 +96,18 @@ const App = {
     setTimeout(() => App.menu(), 550);
   };
   $('#home').onclick = () => { Sound.tap(); App.menu(); };
+  const pause = $('#pause'), restart = $('#restart');
+  if (pause) pause.onclick = () => { Sound.init(); Sound.tap(); App.togglePause(); };
+  if (restart) restart.onclick = () => App.restart();
   const snd = $('#snd');
   const paint = () => snd.textContent = Sound.on ? '🔊' : '🔇';
   paint();
-  snd.onclick = () => { Sound.on = !Sound.on; Store.set('sound', Sound.on); paint(); Sound.init(); Sound.tap(); };
+  snd.onclick = () => {
+    Sound.on = !Sound.on; Store.set('sound', Sound.on); paint();
+    if (!Sound.on) Voice.stop(); else { Sound.init(); Sound.tap(); }
+  };
+  const langBtn = $('#lang');
+  if (langBtn) langBtn.onclick = () => { Sound.init(); Sound.tap(); openLanguage(); };
   // מעבר לטלוויזיה רק אחרי תרגיל חשבון להורים
   $('#tv').onclick = () => { Sound.init(); Sound.tap(); parentGate(() => { location.href = '../kids-tv/'; }); };
   // הגדרות להורים: בן או בת (הקריינות והטקסטים מותאמים)
@@ -75,8 +131,8 @@ const App = {
 function parentGate(onPass) {
   let a, b, typed = '';
   const o = el('div', 'gate');
-  o.innerHTML = `<div class="gate-box"><button class="gate-x" aria-label="סגור">✕</button>
-    <h3>🔒 להורים בלבד</h3><p>כמה זה?</p><div class="gate-q"></div><div class="gate-a"></div>
+  o.innerHTML = `<div class="gate-box"><button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>
+    <h3>🔒 ${I18n.t('להורים בלבד')}</h3><p>${I18n.t('כמה זה?')}</p><div class="gate-q"></div><div class="gate-a"></div>
     <div class="gate-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok">✓</button></div></div>`;
   document.body.appendChild(o);
   const q = $('.gate-q', o), ans = $('.gate-a', o), box = $('.gate-box', o);
@@ -104,17 +160,43 @@ function parentGate(onPass) {
 /* ===== הגדרות ===== */
 function openSettings() {
   const o = el('div', 'gate');
-  o.innerHTML = `<div class="gate-box set-box"><button class="gate-x" aria-label="סגור">✕</button>
-    <h3>⚙️ הגדרות</h3><p>מי משחק?</p>
-    <div class="set-opts"><button data-g="girl"><span>👧</span>בת</button><button data-g="boy"><span>👦</span>בן</button></div>
-    <p class="set-note">הקריינות והטקסטים יפנו בלשון המתאימה</p></div>`;
+  const who = I18n.lang === 'he'
+    ? `<p>${I18n.t('מי משחק?')}</p><div class="set-opts"><button data-g="girl"><span>👧</span>${I18n.t('בת')}</button><button data-g="boy"><span>👦</span>${I18n.t('בן')}</button></div><p class="set-note">${I18n.t('הקריינות והטקסטים יפנו בלשון המתאימה')}</p>`
+    : '';
+  o.innerHTML = `<div class="gate-box set-box"><button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>
+    <h3>⚙️ ${I18n.t('הגדרות')}</h3>
+    <p>${I18n.t('בחרי שפה')}</p>
+    <div class="set-opts lang-opts">${I18n.LANGS.map(l => `<button data-l="${l.id}"><span>${l.flag}</span>${l.label}</button>`).join('')}</div>
+    ${who}</div>`;
   document.body.appendChild(o);
-  const paint = () => $$('.set-opts button', o).forEach(b => b.classList.toggle('on', (b.dataset.g === 'boy') === Gender.boy));
+  const paint = () => {
+    $$('.set-opts button[data-g]', o).forEach(b => b.classList.toggle('on', (b.dataset.g === 'boy') === Gender.boy));
+    $$('.lang-opts button', o).forEach(b => b.classList.toggle('on', b.dataset.l === I18n.lang));
+  };
   paint();
-  $$('.set-opts button', o).forEach(b => b.onclick = () => {
+  $$('.set-opts button[data-g]', o).forEach(b => b.onclick = () => {
     Sound.pop(); const boy = b.dataset.g === 'boy';
     if (boy !== Gender.boy) { Gender.set(boy); location.reload(); return; }
     paint();
+  });
+  $$('.lang-opts button', o).forEach(b => b.onclick = () => {
+    Sound.pop();
+    if (b.dataset.l !== I18n.lang) I18n.set(b.dataset.l);
+  });
+  const close = () => o.remove();
+  $('.gate-x', o).onclick = close;
+  o.addEventListener('pointerdown', e => { if (e.target === o) close(); });
+}
+
+function openLanguage() {
+  const o = el('div', 'gate');
+  o.innerHTML = `<div class="gate-box set-box"><button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>
+    <h3>${I18n.t('בחרי שפה')}</h3>
+    <div class="set-opts lang-opts">${I18n.LANGS.map(l => `<button data-l="${l.id}"><span>${l.flag}</span>${l.label}</button>`).join('')}</div></div>`;
+  document.body.appendChild(o);
+  $$('.lang-opts button', o).forEach(b => {
+    b.classList.toggle('on', b.dataset.l === I18n.lang);
+    b.onclick = () => { Sound.pop(); if (b.dataset.l !== I18n.lang) I18n.set(b.dataset.l); else o.remove(); };
   });
   const close = () => o.remove();
   $('.gate-x', o).onclick = close;

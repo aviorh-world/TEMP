@@ -35,7 +35,11 @@ registerGame({
       // במסך נמוך (טלפון לרוחב) – רשת מסודרת של 4 טורים ו־2 שורות
       const short = !tall && scene.clientHeight < 320;
       const SHORT = [[12, 28], [37, 74], [37, 28], [63, 28], [88, 74], [12, 74], [63, 74], [88, 28]];
-      scene.innerHTML = SPOTS.map(([e, x0, y0], i) => { const [x, y] = tall ? PORTRAIT[i] : short ? SHORT[i] : [x0, y0]; return `<button class="hd-spot" data-i="${i}" style="left:${x}%;top:${y}%;--wd:${rand(0, 3).toFixed(1)}s"><span class="hd-an">${hid[i] ? hid[i][2] : ''}</span><span class="hd-cover">${e}</span></button>`; }).join('');
+      scene.innerHTML = SPOTS.map(([e, x0, y0], i) => {
+        const [x, y] = tall ? PORTRAIT[i] : short ? SHORT[i] : [x0, y0];
+        const peek = hid[i] ? ' has pk-' + ['top', 'left', 'right'][i % 3] : '';
+        return `<button class="hd-spot${peek}" data-i="${i}" style="left:${x}%;top:${y}%;--wd:${rand(0, 3).toFixed(1)}s"><span class="hd-an">${hid[i] ? hid[i][2] : ''}</span><span class="hd-cover">${e}</span></button>`;
+      }).join('');
       ask.innerHTML = `<span class="who">${target[2]}</span> איפה?`;
       $$('.sh-dots i', root).forEach((d, i) => d.classList.toggle('on', i < round));
       // החיות רצות להתחבא

@@ -107,12 +107,13 @@ const Voice = {
   stop() { this.token++; if (this.el) { try { this.el.pause(); } catch (e) {} } try { speechSynthesis.cancel(); } catch (e) {} },
   // say('טקסט') או say(['חלק 1', 'חלק 2']) – החלקים מנוגנים ברצף
   say(parts) {
-    if (!Sound.on) return;
-    parts = [].concat(parts).filter(Boolean).map(p => Gender.t(p));
+    if (!Sound.on) { this.stop(); return; }
+    parts = [].concat(parts).filter(Boolean).map(p => (typeof I18n !== 'undefined' ? I18n.t(p) : Gender.t(p)));
     this.stop(); const tok = this.token;
+    const he = typeof I18n === 'undefined' || I18n.lang === 'he';
     const next = i => {
       if (tok !== this.token || i >= parts.length) return;
-      const f = this.clip(parts[i]), go = () => next(i + 1);
+      const f = he ? this.clip(parts[i]) : null, go = () => next(i + 1);
       if (f && this.el) {
         this.el.onended = () => setTimeout(go, 120); this.el.onerror = () => this.tts(parts[i], go, tok);
         this.el.src = 'audio/' + f; this.el.play().catch(() => this.tts(parts[i], go, tok));
@@ -123,12 +124,19 @@ const Voice = {
   tts(t, done, tok) {
     if (tok !== this.token) return;
     if (!('speechSynthesis' in window)) return done && done();
-    if (!this.he) this.find();
-    if (this.loaded && !this.he) return done && done(); // אין קול עברי – לא מקריאים בקול זר
+    const lang = typeof I18n !== 'undefined' ? I18n.lang : 'he';
+    const code = typeof I18n !== 'undefined' ? I18n.voiceLang() : 'he-IL';
+    const re = lang === 'es' ? /^es/i : lang === 'en' ? /^en/i : /^(he|iw)/i;
+    const voices = speechSynthesis.getVoices();
+    this.loaded = voices.length > 0;
+    const mine = voices.filter(v => re.test(v.lang));
+    const voice = mine.find(v => /natural|neural|online|premium|enhanced/i.test(v.name)) || mine[0] || null;
+    if (lang === 'he') this.he = voice;
+    if (lang === 'he' && this.loaded && !voice) return done && done(); // אין קול עברי – לא מקריאים בקול זר
     try {
       let txt = this.key(t); Object.entries(this.fix || {}).forEach(([a, b]) => { txt = txt.split(a).join(b); });
-      const u = new SpeechSynthesisUtterance(txt); u.lang = 'he-IL'; if (this.he) u.voice = this.he;
-      u.rate = .92; u.pitch = 1.05; u.onend = () => done && done();
+      const u = new SpeechSynthesisUtterance(txt); u.lang = code; if (voice) u.voice = voice;
+      u.rate = lang === 'he' ? .92 : .95; u.pitch = 1.05; u.onend = () => done && done();
       speechSynthesis.speak(u);
     } catch (e) { done && done(); }
   }
@@ -173,9 +181,13 @@ const Gender = {
     let n; while ((n = w.nextNode())) { const v = this.m(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
   },
   watch() {
-    new MutationObserver(ms => { if (!this.boy) return; ms.forEach(m => { if (m.type === 'characterData') this.sweep(m.target.parentNode); m.addedNodes.forEach(a => a.nodeType === 3 ? this.sweep(a.parentNode) : this.sweep(a)); }); })
-      .observe(document.body, { childList: true, subtree: true, characterData: true });
-    this.sweep(document.body);
+    new MutationObserver(ms => {
+      ms.forEach(m => {
+        if (m.type === 'characterData') I18n.touch(m.target.parentNode || m.target);
+        m.addedNodes.forEach(a => I18n.touch(a.nodeType === 3 ? a.parentNode : a));
+      });
+    }).observe(document.body, { childList: true, subtree: true, characterData: true });
+    I18n.touch(document.body);
   }
 };
 
@@ -225,6 +237,11 @@ const Stars = {
         requestAnimationFrame(() => requestAnimationFrame(() => { const c = center(target); s.style.left = c.x + 'px'; s.style.top = c.y + 'px'; s.style.fontSize = '24px'; }));
         setTimeout(() => {
           s.remove(); this.n++; Store.set('stars', this.n); this.render();
+          if (typeof App !== 'undefined' && App.cur && App.cur.id) {
+            const p = Store.get('progress', {});
+            p[App.cur.id] = (p[App.cur.id] || 0) + 1;
+            Store.set('progress', p);
+          }
           target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump'); Sound.coin();
         }, 820);
       }, i * 180);
@@ -262,19 +279,31 @@ function draggable(node, { onDrop, onTap, onStart } = {}) {
 
 /* ===== "מרחב" של משחק: טיימרים שנעצרים ביציאה ===== */
 function makeScope() {
-  const s = { alive: true, timers: new Set(), cleanups: [], raf: 0 };
-  s.later = (fn, ms) => { const t = setTimeout(() => { s.timers.delete(t); if (s.alive) fn(); }, ms); s.timers.add(t); return t; };
-  s.every = (fn, ms) => { const t = setInterval(() => { if (s.alive) fn(); }, ms); s.timers.add(t); return t; };
+  const s = { alive: true, paused: false, hold: [], timers: new Set(), cleanups: [], raf: 0 };
+  s.later = (fn, ms) => {
+    const t = setTimeout(() => {
+      s.timers.delete(t);
+      if (!s.alive) return;
+      if (s.paused) { s.hold.push(fn); return; }
+      fn();
+    }, ms);
+    s.timers.add(t); return t;
+  };
+  s.every = (fn, ms) => { const t = setInterval(() => { if (s.alive && !s.paused) fn(); }, ms); s.timers.add(t); return t; };
   s.wait = ms => new Promise(r => s.later(r, ms));
   s.onFrame = fn => {
     let last = performance.now();
-    const loop = now => { if (!s.alive) return; const dt = Math.min(.05, (now - last) / 1000); last = now; fn(dt, now); s.raf = requestAnimationFrame(loop); };
+    const loop = now => {
+      if (!s.alive) return;
+      if (s.paused) { last = now; s.raf = requestAnimationFrame(loop); return; }
+      const dt = Math.min(.05, (now - last) / 1000); last = now; fn(dt, now); s.raf = requestAnimationFrame(loop);
+    };
     s.raf = requestAnimationFrame(loop);
   };
   s.on = (t, ev, fn, opt) => { t.addEventListener(ev, fn, opt); s.cleanups.push(() => t.removeEventListener(ev, fn, opt)); };
   s.dispose = () => {
-    s.alive = false; s.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); cancelAnimationFrame(s.raf);
-    s.cleanups.forEach(f => f()); try { speechSynthesis.cancel(); } catch (e) {}
+    s.alive = false; s.hold = []; s.timers.forEach(t => { clearTimeout(t); clearInterval(t); }); cancelAnimationFrame(s.raf);
+    s.cleanups.forEach(f => f()); try { Voice.stop(); } catch (e) {}
   };
   return s;
 }
@@ -283,9 +312,10 @@ function makeScope() {
 function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3, again, color = '#ffd23f' } = {}) {
   const o = el('div', 'celebrate');
   o.style.setProperty('--c', color);
-  o.innerHTML = `<div class="ce">${emoji}</div><h2>${title}</h2>
+  const shown = typeof I18n !== 'undefined' ? I18n.t(title) : title;
+  o.innerHTML = `<div class="ce">${emoji}</div><h2>${shown}</h2>
     <div class="cstars">${Array.from({ length: stars }, (_, i) => `<span style="--i:${i}">⭐</span>`).join('')}</div>
-    <div class="cbtns"><button class="again" aria-label="עוד פעם">🔁</button><button class="tohome" aria-label="לתפריט">🏠</button></div>`;
+    <div class="cbtns"><button class="again" aria-label="${typeof I18n !== 'undefined' ? I18n.t('עוד פעם') : 'עוד פעם'}">🔁</button><button class="tohome" aria-label="${typeof I18n !== 'undefined' ? I18n.t('לתפריט') : 'לתפריט'}">🏠</button></div>`;
   document.body.appendChild(o);
   Sound.tada(); Voice.say(say || title);
   FX.confetti(innerWidth / 2, innerHeight * .35, 90);
@@ -309,7 +339,7 @@ let lastPraise = '';
 function praise(x, y, extra) {
   let p; do { p = pick(PRAISE); } while (p === lastPraise); lastPraise = p;
   Voice.say(extra ? [p].concat(extra) : p);
-  if (x != null) { FX.burst(x, y, ['⭐', '✨', '💖'], 9, 32); FX.text(x, y - 40, p, pick(['#ff4d8d', '#9b5de5', '#2ec27e', '#ff8c1a'])); }
+  if (x != null) { FX.burst(x, y, ['⭐', '✨', '💖'], 9, 32); FX.text(x, y - 40, typeof I18n !== 'undefined' ? I18n.t(p) : p, pick(['#ff4d8d', '#9b5de5', '#2ec27e', '#ff8c1a'])); }
   return p;
 }
 const CORE_LINES = ['בואי נשחק!', ...PRAISE, ...TRY_AGAIN];

@@ -17,7 +17,7 @@ registerGame({
     const { NUM, OF } = DIFF;
     const PAGES = shuffle(COLORING.PAGES).slice(0, 6), COUNTS = [3, 3, 4, 4, 5, 5];
     const COLS = PALETTE.map(p => p[1]).filter(c => c !== '#3b2f4a');
-    let round = 0;
+    let round = 0, diffTries = 0;
     root.innerHTML = `<div class="df"><div class="df-top"><div class="sh-dots">${PAGES.map(() => '<i></i>').join('')}</div><div class="df-found"></div></div>
       <div class="df-panels"><div class="df-p a"></div><div class="df-p b"></div></div></div>`;
     const wrap = $('.df', root), pa = $('.df-p.a', root), pb = $('.df-p.b', root), foundEl = $('.df-found', root);
@@ -47,9 +47,21 @@ registerGame({
       // מיקום כל אזור במסך (כולל הזזות transform), מתורגם לקואורדינטות 0-400 של הציור
       const sr = $('svg', pa).getBoundingClientRect(), sc = 400 / sr.width;
       const regs = $$('.r', pa).map((r, k) => { const q = r.getBoundingClientRect(); const b = { x: (q.left - sr.left) * sc, y: (q.top - sr.top) * sc, width: q.width * sc, height: q.height * sc }; return { k, b, area: b.width * b.height }; });
-      const cand = shuffle(regs.filter(r => r.area > 500 && r.area < 40000));
+      let cand = shuffle(regs.filter(r => r.area > 500 && r.area < 40000));
+      if (cand.length < n) cand = shuffle(regs.filter(r => r.area > 80));
       const chosen = [];
-      for (const r of cand) { if (chosen.length >= n) break; const cx = r.b.x + r.b.width / 2, cy = r.b.y + r.b.height / 2; if (chosen.every(q => Math.hypot(q.x - cx, q.y - cy) > 60)) chosen.push({ k: r.k, x: cx, y: cy, rad: Math.max(34, Math.sqrt(r.area) / 2 + 14), area: r.area }); }
+      const take = (r, spaced) => {
+        const cx = r.b.x + r.b.width / 2, cy = r.b.y + r.b.height / 2;
+        if (spaced && chosen.some(q => Math.hypot(q.x - cx, q.y - cy) < 60)) return;
+        chosen.push({ k: r.k, x: cx, y: cy, rad: Math.max(34, Math.sqrt(r.area) / 2 + 14), area: r.area });
+      };
+      for (const r of cand) { if (chosen.length >= n) break; take(r, true); }
+      if (chosen.length < n) for (const r of regs.slice().sort((a, b) => b.area - a.area)) { if (chosen.length >= n) break; if (!chosen.some(q => q.k === r.k)) take(r, false); }
+      if (!chosen.length) {
+        if (++diffTries > PAGES.length) { diffTries = 0; busy = false; return; }
+        round = (round + 1) % PAGES.length; s.later(start, 30); return;
+      }
+      diffTries = 0;
       const fillsB = fills.slice(), hidden = new Set();
       chosen.forEach((d, j) => {
         if (j % 2 === 1 && d.area < 12000) { hidden.add(d.k); d.kind = 'gone'; }

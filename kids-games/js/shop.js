@@ -11,7 +11,7 @@ const SHOP = (() => {
     ['🍋', ['לימון אחד', 'שני לימונים', 'שלושה לימונים', 'ארבעה לימונים', 'חמישה לימונים']]
   ];
   const NUMS = ['אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע', 'עשר'];
-  const lines = () => ['החנות פתוחה!', 'אני רוצה', 'וגם', ...ITEMS.flatMap(i => i[1]), 'זה יותר מדי, תוציאי אחד', 'בדיוק!', 'ביפ!', 'תודה רבה! להתראות!', 'הלקוח הבא!', 'את מוכרת מצוינת!', 'גררי את הפריטים לסל', ...NUMS];
+  const lines = () => ['החנות פתוחה!', 'אני רוצה', 'וגם', ...ITEMS.flatMap(i => i[1]), 'זה יותר מדי, תוציאי אחד', 'לא הזמנתי את זה', 'בדיוק!', 'ביפ!', 'תודה רבה! להתראות!', 'הלקוח הבא!', 'את מוכרת מצוינת!', 'גררי את הפריטים לסל', ...NUMS];
   return { ITEMS, NUMS, lines };
 })();
 
@@ -32,7 +32,10 @@ registerGame({
     const count = i => basket[i] || 0;
     function paintBasket() {
       inEl.innerHTML = Object.entries(basket).flatMap(([i, n]) => Array.from({ length: n }, () => `<span data-i="${i}">${ITEMS[i][0]}</span>`)).join('');
-      $$('span', inEl).forEach(sp => sp.onclick = () => { Sound.tap(); const i = +sp.dataset.i; basket[i]--; if (!basket[i]) delete basket[i]; paintBasket(); paintOrder(); });
+      $$('span', inEl).forEach(sp => sp.onclick = () => {
+        if (busy) return;
+        Sound.tap(); const i = +sp.dataset.i; basket[i]--; if (!basket[i]) delete basket[i]; paintBasket(); paintOrder();
+      });
     }
     function paintOrder() {
       bubble.innerHTML = order.map(([i, n]) => `<span class="${count(i) === n ? 'ok' : ''}">${ITEMS[i][0].repeat(n)}<b>${count(i)}/${n}</b></span>`).join('');
@@ -50,6 +53,10 @@ registerGame({
     function add(i, from) {
       if (busy) return false;
       const want = (order.find(o => o[0] === i) || [])[1] || 0;
+      if (!want) {
+        Sound.wrong(); bk.classList.remove('shake'); void bk.offsetWidth; bk.classList.add('shake');
+        Voice.say('לא הזמנתי את זה'); return false;
+      }
       if (count(i) >= want) {
         Sound.wrong(); bk.classList.remove('shake'); void bk.offsetWidth; bk.classList.add('shake');
         Voice.say('זה יותר מדי, תוציאי אחד'); return false;

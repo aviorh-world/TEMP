@@ -37,7 +37,7 @@ registerGame({
       goal = n; count = 0; paused = false;
       root.innerHTML = `<div class="bl">
         <div class="cl" style="top:8%;animation-duration:44s;animation-delay:-12s"></div>
-        <div class="cl" style="top:28%;animation-duration:60s;animation-delay:-40s;scale:.7"></div>
+        <div class="cl tiny" style="top:28%;animation-duration:60s;animation-delay:-40s"></div>
         ${goal > 10 ? `<div class="bl-goal"><div class="bl-bar"><i></i></div><b class="bl-of">0 / ${goal}</b></div>` : ''}
         <div class="bl-num"></div></div>`;
       area = $('.bl', root); bar = $('.bl-bar i', root); big0 = $('.bl-of', root);
