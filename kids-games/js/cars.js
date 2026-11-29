@@ -99,7 +99,9 @@ registerGame({
       wrap.appendChild(p);
     }
 
+    let raceGen = 0;
     function begin() {
+      const gen = ++raceGen;
       dist = 0; speed = 0; lane = 1; px = laneX(1); stopped = false; turbo = false; boostT = 0;
       lights = [.34, .68].map(f => ({ d: TRACK() * f, state: 'green', t: 0, wait: 0, triggered: false }));
       // הקו: אורי מתחילה אחרונה, כדי שיהיה את מי לעקוף
@@ -110,18 +112,25 @@ registerGame({
       gems = []; parts = []; finished = 0; place = 6; done = false; saidHalf = saidNear = false;
       gemCount = 0; streak = 0; gemsEl.querySelector('b').textContent = 0; nextGem = H * 1.2;
       running = true; started = false;
-      countdown();
+      countdown(gen, 0);
     }
 
-    function countdown() {
+    function countdown(gen, i) {
+      if (gen !== raceGen) return;
       const steps = ['3', '2', '1', 'צאו לדרך! 🏁'];
-      steps.forEach((txt, i) => s.later(() => {
-        countEl.textContent = txt; countEl.classList.remove('on'); void countEl.offsetWidth; countEl.classList.add('on');
-        if (i < 3) { Voice.say(L.count[i]); Sound.tone(520, .2, { type: 'square', vol: .08 }); }
-        else { Voice.say(L.go); Sound.tone(1040, .4, { type: 'square', vol: .1 }); Sound.vroom(); started = true; goBtn.classList.add('hint'); }
-      }, i * 1000));
-      s.later(() => { countEl.classList.remove('on'); msg('החזיקי 🚀 כדי לנסוע מהר!', 2600); }, 4200);
-      s.later(() => { if (running && !done) Voice.say(L.start); }, 4400);
+      if (i >= steps.length) {
+        s.later(() => {
+          if (gen !== raceGen) return;
+          countEl.classList.remove('on'); msg('החזיקי 🚀 כדי לנסוע מהר!', 2600);
+          if (running && !done) Voice.say(L.start);
+        }, 400);
+        return;
+      }
+      const txt = steps[i];
+      countEl.textContent = txt; countEl.classList.remove('on'); void countEl.offsetWidth; countEl.classList.add('on');
+      if (i < 3) { Voice.say(L.count[i]); Sound.tone(520, .2, { type: 'square', vol: .08 }); }
+      else { Voice.say(L.go); Sound.tone(1040, .4, { type: 'square', vol: .1 }); Sound.vroom(); started = true; goBtn.classList.add('hint'); }
+      s.later(() => countdown(gen, i + 1), 1000);
     }
 
     // ===== שליטה =====
@@ -332,6 +341,7 @@ registerGame({
     function finishRace() {
       done = true; turbo = false;
       const myPlace = finished + 1;
+      place = myPlace; placeEl.querySelector('b').textContent = place;
       const medal = ['🥇', '🥈', '🥉'][myPlace - 1] || '🏁';
       const line = L.places[Math.min(myPlace, 4) - 1];
       Sound.tada(); const c = center(wrap); FX.confetti(c.x, c.y * .6, 70);

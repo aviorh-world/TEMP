@@ -109,7 +109,7 @@ const SD = {
   },
   heart(c, x, y, s, col = '#ff4d8d') { c.fillStyle = col; c.beginPath(); c.moveTo(x, y + s * .35); c.bezierCurveTo(x - s * .6, y - s * .1, x - s * .3, y - s * .6, x, y - s * .25); c.bezierCurveTo(x + s * .3, y - s * .6, x + s * .6, y - s * .1, x, y + s * .35); c.fill(); },
   hearts(c, W, H, t, x0, y0) { for (let i = 0; i < 6; i++) { const p = (t * .5 + i / 6) % 1; SD.heart(c, x0 + Math.sin(p * 9 + i) * W * .05, y0 - p * H * .35, H * (.035 + i % 2 * .015), ['#ff4d8d', '#ff70a6', '#ff99c8'][i % 3]); } },
-  bubble(c, x, y, txt, s) { c.font = `bold ${s}px "Varela Round", sans-serif`; const w = c.measureText(txt).width + s; c.fillStyle = '#fff'; c.beginPath(); rrect(c, x - w / 2, y - s, w, s * 1.6, s * .6); c.fill(); c.beginPath(); c.moveTo(x - s * .3, y + s * .55); c.lineTo(x, y + s * 1.1); c.lineTo(x + s * .3, y + s * .55); c.fill(); c.fillStyle = '#3b2f4a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x, y - s * .2); c.textBaseline = 'alphabetic'; },
+  bubble(c, x, y, txt, s) { txt = typeof I18n !== 'undefined' ? I18n.t(txt) : txt; c.font = `bold ${s}px "Varela Round", sans-serif`; const w = c.measureText(txt).width + s; c.fillStyle = '#fff'; c.beginPath(); rrect(c, x - w / 2, y - s, w, s * 1.6, s * .6); c.fill(); c.beginPath(); c.moveTo(x - s * .3, y + s * .55); c.lineTo(x, y + s * 1.1); c.lineTo(x + s * .3, y + s * .55); c.fill(); c.fillStyle = '#3b2f4a'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x, y - s * .2); c.textBaseline = 'alphabetic'; },
   pond(c, x, y, w, h, t) {
     c.fillStyle = '#5bc0eb'; c.beginPath(); c.ellipse(x, y, w, h, 0, 0, 7); c.fill();
     c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 3; for (let i = 0; i < 4; i++) { const r = ((t * 30 + i * 40) % 160); c.globalAlpha = 1 - r / 160; c.beginPath(); c.ellipse(x - w * .3 + i * w * .2, y, r * .6, r * .18, 0, 0, 7); c.stroke(); } c.globalAlpha = 1;
@@ -146,7 +146,7 @@ const SD = {
     c.fillStyle = '#8b5a2b'; c.fillRect(x - s * .04, y - s, s * .08, s);
     [[-1, '#5bc0eb', 'אגם', -.85], [1, '#2a8f47', 'יער', -.62]].forEach(([d, col, txt, yy]) => {
       c.fillStyle = col; c.beginPath(); c.moveTo(x, y + yy * s - s * .09); c.lineTo(x + d * s * .42, y + yy * s - s * .09); c.lineTo(x + d * s * .52, y + yy * s); c.lineTo(x + d * s * .42, y + yy * s + s * .09); c.lineTo(x, y + yy * s + s * .09); c.fill();
-      c.fillStyle = '#fff'; c.font = `bold ${s * .1}px "Varela Round", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(txt, x + d * s * .24, y + yy * s); c.textBaseline = 'alphabetic';
+      c.fillStyle = '#fff'; c.font = `bold ${s * .1}px "Varela Round", sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(typeof I18n !== 'undefined' ? I18n.t(txt) : txt, x + d * s * .24, y + yy * s); c.textBaseline = 'alphabetic';
     });
   },
   // ===== תוספות לסיפורים נוספים =====

@@ -41,7 +41,8 @@ registerGame({
     function start() {
       busy = true;
       const [sc, sent, feel, fem] = order[round], f = F[feel];
-      scene.innerHTML = [...sc].filter(ch => ch.trim()).length ? sc.match(/\p{Extended_Pictographic}(️)?/gu).map((e, i) => `<span style="--i:${i}">${e}</span>`).join('') : sc;
+      const glyphs = sc.match(/\p{Extended_Pictographic}\uFE0F?/gu);
+      scene.innerHTML = glyphs && glyphs.length ? glyphs.map((e, i) => `<span style="--i:${i}">${e}</span>`).join('') : sc;
       text.textContent = sent; q.textContent = fem ? 'איך היא מרגישה?' : 'איך הוא מרגיש?'; tip.textContent = ''; tip.classList.remove('on');
       const choices = shuffle([feel, ...shuffle(Object.keys(F).filter(k => k !== feel)).slice(0, 2)]);
       opts.innerHTML = choices.map(k => `<button class="fl-o" data-k="${k}"><span>${F[k][1]}</span>${fem ? F[k][3].replace('היא ', '') : F[k][0]}</button>`).join('');

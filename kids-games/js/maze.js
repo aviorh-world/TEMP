@@ -13,6 +13,10 @@ registerGame({
   lines: MAZE.lines,
   mount(root, s) {
     const { LEVELS, HEROES } = MAZE;
+    let winOff = [];
+    const clearWin = () => { winOff.forEach(f => f()); winOff = []; };
+    s.cleanups.push(clearWin);
+    const onWin = (ev, fn) => { window.addEventListener(ev, fn); winOff.push(() => window.removeEventListener(ev, fn)); };
 
     function chooser() {
       root.innerHTML = `<div class="picker"><h3>🌀 מבוך – בחרי שלב</h3><div class="opts">
@@ -36,6 +40,7 @@ registerGame({
     }
 
     function play(lv) {
+      clearWin();
       const { n, name } = LEVELS[lv], [hero, goalE, intro] = HEROES[lv];
       const walls = gen(n), goal = n * n - 1;
       let pos = 0, busy = false, saidHalf = false, saidNear = false, visited = new Set([0]);
@@ -68,7 +73,7 @@ registerGame({
         heroEl.style.left = (sr.left - br.left + (pos % n + .5) * cell) + 'px';
         heroEl.style.top = (sr.top - br.top + (((pos / n) | 0) + .5) * cell) + 'px';
       }
-      draw(); s.on(window, 'resize', draw);
+      draw(); onWin('resize', draw);
       board._maze = () => ({ walls, n, pos });  // לבדיקות אוטומטיות
 
       function moveTo(k) {
@@ -117,7 +122,7 @@ registerGame({
         sw = null;
       }));
       $$('.mz-pad button', root).forEach(b => b.addEventListener('pointerdown', e => { e.preventDefault(); step(+b.dataset.d); }));
-      s.on(window, 'keydown', e => { const d = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key]; if (d != null) step(d); });
+      onWin('keydown', e => { const d = { ArrowUp: 0, ArrowRight: 1, ArrowDown: 2, ArrowLeft: 3 }[e.key]; if (d != null) step(d); });
 
       function win() {
         busy = true; Sound.tada();

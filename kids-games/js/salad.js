@@ -19,7 +19,7 @@ registerGame({
     function resize() { DPR = Math.min(2, window.devicePixelRatio || 1); W = wrap.clientWidth; H = wrap.clientHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); }
     resize(); s.on(window, 'resize', resize);
 
-    let items = [], halves = [], drops = [], trail = [], got = {}, t = 0, nextLaunch = .6, done = false, said = {};
+    let items = [], halves = [], drops = [], trail = [], got = {}, t = 0, nextLaunch = .6, done = false, said = {}, phase = 'play', eatCtx = null, eatT = 0;
     const need = () => VEG.filter(v => (got[v[0]] || 0) < v[2]);
     const paintNeed = () => { needEl.innerHTML = VEG.map(([e, , n]) => `<span class="${(got[e] || 0) >= n ? 'ok' : ''}">${e}<b>${Math.min(got[e] || 0, n)}/${n}</b></span>`).join(''); };
     paintNeed();
@@ -75,8 +75,8 @@ registerGame({
       s.later(() => {
         const eat = el('div', 'sl-eat', '<canvas width="260" height="260"></canvas><div class="sl-bubble">יאמי! תודה על הסלט הטעים! 😋</div>');
         wrap.appendChild(eat);
-        const ec = $('canvas', eat).getContext('2d'); let tt = 0, bites = 0;
-        s.onFrame(dt => { tt += dt; ec.clearRect(0, 0, 260, 260); drawNoni(ec, 130, 235, 150, { t: tt, squash: 1 + Math.sin(tt * 10) * .04, happy: tt > 2.8 }); });
+        eatCtx = $('canvas', eat).getContext('2d'); eatT = 0; phase = 'eat';
+        let bites = 0;
         const chew = () => { if (bites++ < 5 && bowlIn.lastChild) { bowlIn.lastChild.remove(); Sound.munch(); s.later(chew, 420); } };
         s.later(chew, 500);
         s.later(() => Voice.say('יאמי! תודה על הסלט הטעים!'), 2900);
@@ -109,7 +109,15 @@ registerGame({
         ctx.beginPath(); trail.forEach((q, i) => i ? ctx.lineTo(...q.p) : ctx.moveTo(...q.p)); ctx.stroke(); ctx.shadowBlur = 0; }
       ctx.textBaseline = 'alphabetic';
     }
-    s.onFrame(dt => { update(dt); draw(); });
+    s.onFrame(dt => {
+      if (phase === 'eat') {
+        if (!eatCtx) return;
+        eatT += dt; eatCtx.clearRect(0, 0, 260, 260);
+        drawNoni(eatCtx, 130, 235, 150, { t: eatT, squash: 1 + Math.sin(eatT * 10) * .04, happy: eatT > 2.8 });
+        return;
+      }
+      update(dt); draw();
+    });
     wrap._dbg = () => ({ items: items.map(it => ({ x: it.x, y: it.y, veg: !!it.veg })), got, done, need: need().length });  // לבדיקות אוטומטיות
     Voice.say(['בואי נכין סלט ירקות!', 'חתכי את הירקות עם האצבע', 'צריך עגבניות, מלפפונים, פלפלים, בצל וגזר']);
   }

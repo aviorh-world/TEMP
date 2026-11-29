@@ -48,6 +48,7 @@ registerGame({
       const a = center(fromEl), m = center(head());
       const fly = el('span', 'ballfly', emo); fly.style.transition = 'all .6s cubic-bezier(.3,.2,.6,1)'; fly.style.left = (a.x - 30) + 'px'; fly.style.top = (a.y - 30) + 'px'; fly.style.position = 'fixed';
       document.body.appendChild(fly);
+      s.cleanups.push(() => fly.remove());
       requestAnimationFrame(() => requestAnimationFrame(() => { fly.style.left = (m.x - 30) + 'px'; fly.style.top = (m.y + 10) + 'px'; fly.style.transform = 'scale(.6)'; }));
       dog.classList.add('open');
       s.later(() => {

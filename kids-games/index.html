@@ -19,8 +19,8 @@
   <div class="rainbow"></div>
   <div class="sun"></div>
   <div class="cloud" style="top:12vh;animation-duration:38s;animation-delay:-10s"></div>
-  <div class="cloud" style="top:30vh;animation-duration:52s;animation-delay:-30s;scale:.7"></div>
-  <div class="cloud" style="top:6vh;animation-duration:46s;animation-delay:-2s;scale:.55"></div>
+  <div class="cloud c2" style="top:30vh;animation-duration:52s;animation-delay:-30s"></div>
+  <div class="cloud c3" style="top:6vh;animation-duration:46s;animation-delay:-2s"></div>
   <span class="balloon-deco" style="left:8%;animation-duration:11s">🎈</span>
   <span class="balloon-deco" style="left:82%;animation-duration:14s;animation-delay:-6s">🎈</span>
   <span class="balloon-deco" style="left:30%;animation-duration:16s;animation-delay:-11s">🦋</span>
@@ -36,10 +36,12 @@
     <button class="icon-btn" id="snd" aria-label="צליל">🔊</button>
     <button class="icon-btn" id="fs" aria-label="מסך מלא">⛶</button>
     <h1>המשחקים שלי <span>🎈</span></h1>
+    <button class="icon-btn" id="lang" aria-label="שפה">🇮🇱</button>
     <button class="icon-btn" id="tv" aria-label="הטלוויזיה שלי">📺</button>
     <button class="icon-btn" id="settings" aria-label="הגדרות">⚙️</button>
     <div class="pill" id="mstars">⭐ <b>0</b></div>
   </div>
+  <div class="cats" id="cats"></div>
   <div class="tiles" id="tiles"></div>
 </div>
 
@@ -47,13 +49,16 @@
 <div id="game" class="screen">
   <div class="gbar">
     <button class="icon-btn" id="home" aria-label="חזרה">🏠</button>
+    <button class="icon-btn" id="restart" aria-label="עוד פעם">🔁</button>
     <div class="gtitle" id="gtitle"></div>
+    <button class="icon-btn" id="pause" aria-label="הפסקה">⏸️</button>
     <div class="pill" id="gstars">⭐ <b>0</b></div>
   </div>
   <div id="groot"></div>
 </div>
 
 <script src="audio/manifest.js"></script>
+<script src="js/i18n.js"></script>
 <script src="js/core.js"></script>
 <script src="js/restaurant.js"></script>
 <script src="js/shapes.js"></script>

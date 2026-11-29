@@ -77,7 +77,21 @@ registerGame({
       cam = 0; won = false; trophies = 0; starsN = 0; said = {}; starsEl.textContent = 0;
       trophEl.innerHTML = Array.from({ length: N / TROPHY_EVERY }, () => '<i>🏆</i>').join('');
     }
-    function rebuildOnResize() { resize(); if (!won) build(); }
+    function rebuildOnResize() {
+      const prevW = W, prevH = H;
+      resize();
+      if (won || !hero) { if (!hero) build(); return; }
+      if (Math.abs(W - prevW) < 48 && Math.abs(H - prevH) < 90) return;
+      const floorI = hero.last ? hero.last.i : 0;
+      const keepT = trophies, keepS = starsN, keepSaid = said;
+      build();
+      trophies = keepT; starsN = keepS; said = keepSaid;
+      starsEl.textContent = starsN;
+      $$('i', trophEl).forEach((el, idx) => el.classList.toggle('on', idx < trophies));
+      const p = plats.find(pl => pl.i === floorI) || plats[0];
+      hero.x = p.x + p.w / 2; hero.y = p.y; hero.vy = V0() * .25; hero.last = p;
+      cam = Math.max(0, p.y - H * .42);
+    }
     s.on(window, 'resize', rebuildOnResize);
 
     // שליטה: כפתורים, נגיעה בחצי המסך, מקלדת

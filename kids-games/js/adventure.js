@@ -17,6 +17,10 @@ registerGame({
     const { LEVELS } = ADV;
     const ROWS = 9, GR = 7;            // שורות; שורת הקרקע העליונה
     let gen = 0;   // כל שלב חדש מקבל מספר; לולאות של שלבים קודמים נעצרות
+    let winOff = [];
+    const clearWin = () => { winOff.forEach(f => f()); winOff = []; };
+    s.cleanups.push(clearWin);
+    const onWin = (ev, fn) => { window.addEventListener(ev, fn); winOff.push(() => window.removeEventListener(ev, fn)); };
 
     function chooser() {
       gen++;
@@ -65,6 +69,7 @@ registerGame({
     }
 
     function play(lv) {
+      clearWin();
       const my = ++gen;
       const LV = LEVELS[lv], M = genLevel(lv);
       root.innerHTML = `<div class="ad"><canvas></canvas>
@@ -80,7 +85,7 @@ registerGame({
         cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
         T = Math.min(H / ROWS, W / 10); OY = (H - ROWS * T) * .55;   // במסך צר: אריחים קטנים יותר, העולם בתחתית ושמיים מעליו
       }
-      resize(); s.on(window, 'resize', resize);
+      resize(); onWin('resize', resize);
 
       const hero = { x: 2, y: GR, vx: 0, vy: 0, w: .7, h: .9, on: true, dir: 1, squash: 1, safe: 2 };
       const fails = {};
@@ -121,11 +126,11 @@ registerGame({
         if (quick && !q.jumped) doJump();
         recomputeDir();
       }));
-      s.on(window, 'keydown', e => {
+      onWin('keydown', e => {
         if (e.key === 'ArrowLeft') dir = -1; else if (e.key === 'ArrowRight') dir = 1;
-        else if ((e.key === 'ArrowUp' || e.key === ' ') && !e.repeat) { jumpQueued = true; jumpHeld = true; }
+        else if ((e.key === 'ArrowUp' || e.key === ' ') && !e.repeat) { jumpQueued = true; jumpHeld = true; fullJump = true; }
       });
-      s.on(window, 'keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') dir = 0; if (e.key === 'ArrowUp' || e.key === ' ') jumpHeld = false; });
+      onWin('keyup', e => { if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') dir = 0; if (e.key === 'ArrowUp' || e.key === ' ') jumpHeld = false; });
 
       const solid = (c, r) => c < 0 || (r >= 0 && r < ROWS && c < M.L && M.g[r][c] > 0);
       const scr = (x, y) => { const r = cv.getBoundingClientRect(); return [r.left + (x - cam) * T, r.top + OY + y * T]; };
@@ -196,7 +201,7 @@ registerGame({
               sn.hid = 2.5; hero.vy = -10; hero.on = false; Sound.tone(500, .15, { to: 900, vol: .12 });
               const [px, py] = scr(sn.x, sn.y - .5); FX.burst(px, py, ['⭐', '💖'], 8, 28);
               if (!said.stomp) { said.stomp = 1; Voice.say('קפצת על החילזון!'); } else if (Math.random() < .4) praise(px, py);
-            } else if (!sn.hid && Math.abs(hero.vx) > .2 || Math.abs(dx) < .5) {
+            } else if (!sn.hid && (Math.abs(hero.vx) > .2 || Math.abs(dx) < .5)) {
               hero.vx = Math.sign(dx || -sn.dir) * 4; hero.x += Math.sign(dx || -sn.dir) * .05; if (t - (sn.bumpT || 0) > 1) { sn.bumpT = t; Sound.boing(); }
             }
           }

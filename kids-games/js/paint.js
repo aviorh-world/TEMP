@@ -19,12 +19,16 @@ registerGame({
     const stage = $('.pt-stage', root), cv = $('canvas', root), ctx = cv.getContext('2d'), pt = $('.pt', root);
     let W = 0, H = 0, DPR = 1, tool = 'pen', color = PALETTE[0][1], size = 1, sticker = '⭐', hue = 0, last = null, id = null, hist = [];
 
+    let oldW = 0, oldH = 0;
     function resize() {
+      const prevW = cv.width, prevH = cv.height;
       const old = W ? cv.toDataURL() : null;
       const r = stage.getBoundingClientRect(); W = Math.floor(r.width); H = Math.floor(r.height);
       DPR = Math.min(2, window.devicePixelRatio || 1);
       cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
+      oldW = prevW; oldH = prevH;
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+      if (cv.width !== oldW || cv.height !== oldH) hist = [];
       if (old) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, W, H); im.src = old; }
     }
     resize(); s.on(window, 'resize', resize);
@@ -51,7 +55,13 @@ registerGame({
     setTool('pen');
 
     const snap = () => { try { hist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 15) hist.shift(); } catch (e) {} };
-    $('.undo', root).onclick = () => { Sound.tap(); const im = hist.pop(); if (im) { ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.putImageData(im, 0, 0); ctx.restore(); } };
+    $('.undo', root).onclick = () => {
+      Sound.tap(); const im = hist.pop(); if (!im) return;
+      try {
+        if (im.width !== cv.width || im.height !== cv.height) return;
+        ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.putImageData(im, 0, 0); ctx.restore();
+      } catch (e) {}
+    };
     $('.trash', root).onclick = () => { Sound.whoosh(); snap(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); Voice.say('דף חדש'); };
     $('.save', root).onclick = () => {
       Sound.coin(); Voice.say('איזה ציור יפה!');

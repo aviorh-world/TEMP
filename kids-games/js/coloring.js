@@ -132,7 +132,9 @@ registerGame({
         r.setAttribute('fill', c); r.classList.remove('popf'); void r.getBBox(); r.classList.add('popf');
       }
       function checkDone() {
-        if (won || !regs.every(r => r.getAttribute('fill') !== '#ffffff')) return;
+        const full = regs.every(r => r.getAttribute('fill') !== '#ffffff');
+        if (!full) { won = false; return; }
+        if (won) return;
         won = true;
         s.later(() => {
           const c = center(svg); FX.confetti(c.x, c.y, 60); Sound.tada();

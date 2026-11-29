@@ -4,6 +4,10 @@ registerGame({
   lines: ['יופי!', 'מצאת!', 'כל הכבוד!', 'מצאת את כולם!'],
   id: 'memory', name: 'משחק הזיכרון', emoji: '🧠', color: '#9b5de5', say: 'משחק הזיכרון! כמה קלפים?',
   mount(root, s) {
+    let winOff = [];
+    const clearWin = () => { winOff.forEach(f => f()); winOff = []; };
+    s.cleanups.push(clearWin);
+    const onWin = (ev, fn) => { window.addEventListener(ev, fn); winOff.push(() => window.removeEventListener(ev, fn)); };
     const FACES = ['🦄', '🐶', '🐱', '🐰', '🦋', '🌈', '🍓', '🍦', '🐸', '🐼', '🌻', '🚗', '🐠', '🍉', '🐞', '🎈', '🐥', '🍭'];
     const FC = ['#ffe3f1', '#e1f3ff', '#fff4c7', '#e3fbe0', '#efe4ff', '#ffe6d5'];
     const BC = ['#ff70a6', '#4cc9f0', '#ffc300', '#2ec27e', '#9b5de5', '#ff8c1a'];
@@ -16,6 +20,7 @@ registerGame({
     }
 
     function play(n) {
+      clearWin();
       root.innerHTML = '<div class="mem"><div class="mem-grid"></div></div>';
       const grid = $('.mem-grid', root), wrap = $('.mem', root);
       const faces = shuffle(FACES).slice(0, n / 2);
@@ -30,7 +35,7 @@ registerGame({
         grid.style.gridTemplateColumns = `repeat(${cols},${cs}px)`;
         grid.style.setProperty('--cs', cs + 'px'); grid.style.setProperty('--gap', gap + 'px');
       }
-      layout(); s.on(window, 'resize', layout);
+      layout(); onWin('resize', layout);
 
       deck.forEach((d, i) => {
         const c = el('button', 'card3d', `<div class="in"><div class="b"></div><div class="f">${d.f}</div></div>`);
