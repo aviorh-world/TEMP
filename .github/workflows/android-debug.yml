@@ -24,14 +24,19 @@ jobs:
           node-version: '22'
           cache: npm
           cache-dependency-path: kids-games/native/package-lock.json
-      - name: Android SDK
-        uses: android-actions/setup-android@v3
       - name: Sync and assembleDebug
         working-directory: kids-games/native
+        env:
+          ANDROID_HOME: /usr/local/lib/android/sdk
         run: |
+          test -d "$ANDROID_HOME"
+          SDKMANAGER=$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager | head -1)
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-35" "build-tools;35.0.0"
           npm ci
           npm run sync
           cd android
+          echo "sdk.dir=$ANDROID_HOME" > local.properties
           ./gradlew assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
