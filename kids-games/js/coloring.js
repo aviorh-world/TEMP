@@ -90,7 +90,23 @@ const COLORING = (() => {
       ${band(200, 300, 155, 178)}${band(200, 300, 132, 155)}${band(200, 300, 109, 132)}${band(200, 300, 86, 109)}${band(200, 300, 63, 86)}${band(200, 300, 40, 63)}
       ${cloud(10, 300, 1.15)}${cloud(268, 300, 1.15)}
       ${heart(200, 360, 1.6)}${heart(60, 80, 1.2)}${heart(130, 40, .9)}
-      <path class="r" d="M0,400 V370 Q100,350 200,385 T400,370 V400Z"/>` }
+      <path class="r" d="M0,400 V370 Q100,350 200,385 T400,370 V400Z"/>` },
+    { id: 'snowman', pack: 'album-seasons', name: 'איש שלג', emo: '⛄', svg: `
+      ${cloud(30, 70, 1)}${cloud(250, 50, .8)}
+      <circle class="r" cx="200" cy="300" r="70"/><circle class="r" cx="200" cy="190" r="52"/><circle class="r" cx="200" cy="112" r="38"/>
+      ${eye(186, 104, 5)}${eye(214, 104, 5)}<path class="ln" d="M190,122 Q200,132 210,122"/>
+      <path class="r" d="M160,78 L200,40 L240,78 Z"/><rect class="r" x="168" y="74" width="64" height="12"/>
+      <circle class="r" cx="200" cy="175" r="6"/><circle class="r" cx="200" cy="200" r="6"/><circle class="r" cx="200" cy="225" r="6"/>
+      <path class="ln" d="M148,190 L90,160 M252,190 L310,160"/>
+      <rect class="r" x="0" y="350" width="400" height="50"/>` },
+    { id: 'spring', pack: 'album-seasons', name: 'אביב', emo: '🌸', svg: `
+      ${sun(60, 60, 28)}${cloud(280, 70, 1)}
+      <rect class="r" x="0" y="300" width="400" height="100"/>
+      ${petals(90, 230, 28, 16, 28, 6)}<circle class="r" cx="90" cy="230" r="12"/>
+      ${petals(200, 210, 34, 18, 32, 6)}<circle class="r" cx="200" cy="210" r="14"/>
+      ${petals(310, 240, 26, 14, 24, 6)}<circle class="r" cx="310" cy="240" r="11"/>
+      <rect class="r" x="84" y="250" width="12" height="70"/><rect class="r" x="194" y="236" width="12" height="80"/><rect class="r" x="304" y="258" width="12" height="60"/>
+      ${heart(40, 120, .8)}${heart(360, 140, .7)}` }
   ];
   return { PAGES };
 })();
@@ -99,7 +115,7 @@ registerGame({
   id: 'coloring', name: 'דפי צביעה', emoji: '🖍️', color: '#ff9f1c', say: 'דפי צביעה! בחרי ציור',
   lines: () => [...PALETTE.map(p => p[0]), 'בחרי צבע ונגעי בציור', 'איזה ציור צבעוני!', 'קסם!', 'איזה יופי!', 'בחרי ציור'],
   mount(root, s) {
-    const { PAGES } = COLORING;
+    const PAGES = COLORING.PAGES.filter(p => !p.pack || packOpen(p.pack));
     const saved = Store.get('coloring', {});
     const svgOf = (pg, fills, cls = '') => {
       let i = 0;
