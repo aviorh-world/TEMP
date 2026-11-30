@@ -42,6 +42,12 @@ const LT = (() => {
 
 registerGame({
   id: 'letters', name: 'אותיות ומילים', emoji: '✏️', color: '#7b61ff', say: 'בואי נלמד אותיות!',
+  levels: [
+    { name: 'אות', emoji: '✏️' },
+    { name: 'מצאי', emoji: '👀' },
+    { name: 'דומה', emoji: '🔤' },
+    { name: 'מילה', emoji: '📖' }
+  ],
   lines: LT.lines,
   mount(root, s) {
     const pack = LT.pack();
@@ -57,7 +63,7 @@ registerGame({
       const f = FINAL[ch]; return { ch, name: f ? f[0] : ch, show: f ? f[1] : ch, word: '', emo: '' };
     };
     const FONT = '"Varela Round", "Arial Hebrew", Arial, sans-serif';
-    const ROUND = 5, NEED = .7;
+    const ROUND = 5, NEED = (s.level || 0) === 0 ? .5 : .64;
     const plain = t => t.replace(/[֑-ׇ]/g, '');
 
     // השם מוצג ומוקלט בלי ניקוד; לקול של המכשיר (גיבוי) שומרים גרסה עם ניקוד: אוֹרִי = Ori
@@ -382,6 +388,31 @@ registerGame({
       const ready = document.fonts && document.fonts.load ? document.fonts.load(`100px ${FONT}`, 'אבג') : Promise.resolve();
       ready.catch(() => {}).then(() => { if (s.alive) requestAnimationFrame(start); });
     }
-    chooser();
+    const lv = s.level || 0;
+    function same(a, b) { return String(a).toLowerCase() === String(b).toLowerCase(); }
+    function findLetter(hard) {
+      const groups = I18n.lang === 'he'
+        ? (hard ? [['ב', 'כ', 'פ', 'ד'], ['מ', 'ס', 'נ', 'ע'], ['ר', 'ד', 'ו', 'ז']] : [['א', 'ש', 'מ', 'ת'], ['ב', 'ל', 'ק', 'ס'], ['ג', 'פ', 'צ', 'ה']])
+        : (hard ? [['B', 'D', 'P', 'Q'], ['M', 'N', 'U', 'H'], ['C', 'G', 'O', 'Q']] : [['A', 'M', 'S', 'T'], ['B', 'K', 'R', 'Y'], ['E', 'H', 'L', 'P']]);
+      const group = pick(groups);
+      const real = L.find(x => same(x[0], group[0])) || L[0];
+      const opts = shuffle(group.map(ch => L.find(x => same(x[0], ch)) || [ch, ch, ch]));
+      let misses = 0;
+      root.innerHTML = `<div class="picker"><h3>✏️ ${I18n.t('מצאי')}</h3><div class="lt-abc-grid lv-find"></div></div>`;
+      Voice.say(info(real[0]).name || real[0]);
+      opts.forEach((x, i) => {
+        const b = el('button', 'lt-let', x[0]);
+        b.style.setProperty('--i', i);
+        b.onclick = () => {
+          if (x[0] === real[0]) { Sound.chime(); play([{ kind: 'letter', ch: real[0] }], 'one'); return; }
+          misses++; Sound.wrong(); Voice.say('כמעט! נסי שוב');
+          if (misses >= 2) { const good = $$('.lt-let', root).find(el => el.textContent === real[0]); if (good) good.classList.add('lv-hint'); }
+        };
+        $('.lv-find', root).appendChild(b);
+      });
+    }
+    if (lv === 0) play([{ kind: 'letter', ch: pick(L)[0] }], 'one');
+    else if (lv === 3) { const w = WORDS[(s.level || 0) % WORDS.length]; playWord(w[0], w[1]); }
+    else findLetter(lv === 2);
   }
 });

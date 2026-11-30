@@ -5,9 +5,15 @@ const DOG_YUCK = ['איכס! אני לא אוהב את זה', 'פו! לא רוצ
 registerGame({
   lines: [...DOG_YUM, ...DOG_YUCK, 'הכלב שבע! תודה!', 'הוא רוצה לשחק! תזרקי לו את הכדור', 'הב הב! הבאתי את הכדור!', 'הכלב שוב רעב!', 'הכלב מאושר!'],
   id: 'dog', name: 'הכלב שלי', emoji: '🐶', color: '#f4a259', say: 'הכלב שלי רעב! בואי נביא לו אוכל',
+  levels: [
+    { name: 'רעב', emoji: '🦴' },
+    { name: 'שבע', emoji: '🍖' },
+    { name: 'כדור', emoji: '🎾' },
+    { name: 'חבר', emoji: '🐶' }
+  ],
   mount(root, s) {
     const FOODS = [['🦴', 1, 'עצם'], ['🍖', 1, 'בשר'], ['🥩', 1, 'סטייק'], ['🍗', 1, 'עוף'], ['🥕', 1, 'גזר'], ['🍎', 1, 'תפוח'], ['🧀', 1, 'גבינה'], ['🥦', 0, 'ברוקולי'], ['🍋', 0, 'לימון']];
-    const FULL = 5;
+    const FULL = [3, 4, 5, 6][s.level || 0];
     const B = '#e8b77a', L = '#fff1dc', E = '#a8683a';
     const dogSVG = `<svg viewBox="0 0 300 330" xmlns="http://www.w3.org/2000/svg">
       <g class="tail"><path d="M200,256 Q250,240 254,186" stroke="${B}" stroke-width="20" fill="none" stroke-linecap="round"/><circle cx="254" cy="184" r="11" fill="${L}"/></g>

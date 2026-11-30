@@ -154,12 +154,17 @@ const PR_WOW = ['וואו! איזו נסיכה יפה!', 'קסם!', 'נסיכה 
 registerGame({
   lines: () => [...PR.DRESSES.map(PR_DRESS_SAY), ...PR_WOW],
   id: 'princess', name: 'הנסיכה שלי', emoji: '👸', color: '#ff70a6', say: 'הנסיכה שלי! בואי נלביש את הנסיכה',
+  levels: [
+    { name: 'שמלה', emoji: '👗' },
+    { name: 'כמו התמונה', emoji: '🖼️' },
+    { name: 'נסיכה', emoji: '👸' }
+  ],
   mount(root, s) {
     const def = { dress: 0, hair: 0, hairColor: 0, crown: 1, acc: 2, skin: 0, eyes: 0, bg: 0 };
     const st = Object.assign({}, def, Store.get('princess', {}));
     root.innerHTML = `<div class="pr"><div class="pr-stage"></div><div class="pr-panel">
       <div class="pr-tabs"></div><div class="pr-opts"></div>
-      <div class="pr-actions"><button class="rand">🎲</button><button class="magic">✨ קסם</button></div></div></div>`;
+      <div class="pr-actions"><button class="rand">🎲</button><button class="magic">✨ קסם</button><button class="done" aria-label="סיימתי">✅</button></div></div></div>`;
     const stage = $('.pr-stage', root), opts = $('.pr-opts', root), tabsEl = $('.pr-tabs', root);
     let tab = 'dress';
 
@@ -220,6 +225,18 @@ registerGame({
       st.dress = randi(0, PR.DRESSES.length - 1); st.hair = randi(0, PR.HAIRS.length - 1); st.hairColor = randi(0, PR.HAIR_COLORS.length - 1);
       st.crown = randi(1, PR.CROWNS - 1); st.acc = randi(0, PR.ACCS.length - 1);
       paintStage(true); paintOpts();
+    };
+    const lv = s.level || 0;
+    const goal = [null, { dress: 1, hair: 1 }, { dress: 2, hair: 2, crown: 2 }][lv];
+    let tries = 0;
+    $('.done', root).onclick = () => {
+      const ok = !goal || Object.entries(goal).every(([k, v]) => st[k] === v);
+      if (!ok) {
+        tries++;
+        if (tries < 2) { Sound.wrong(); Voice.say('כמעט! נסי שוב'); tab = 'dress'; paintTabs(); paintOpts(); return; }
+        Object.assign(st, goal); paintStage(true);
+      }
+      celebrate({ emoji: '👸', title: 'וואו! איזו נסיכה יפה!', stars: 3, again: () => App.restart() });
     };
     paintTabs(); paintOpts(); paintStage();
   }

@@ -3,10 +3,18 @@
    ומותר לעבור על עצמו. שליטה בהחלקה על המסך, בחצים או במקלדת. */
 registerGame({
   id: 'snake', name: 'הנחש הרעב', emoji: '🐍', color: '#38b000', say: 'הנחש הרעב! תאכלי עשרים תפוחים כדי שהנחש יגדל',
+  levels: [
+    { name: 'שמונה', emoji: '🍎' },
+    { name: 'שתים עשרה', emoji: '🍎' },
+    { name: 'שש עשרה', emoji: '🍏' },
+    { name: 'עשרים', emoji: '⭐' }
+  ],
   lines: ['הנחש הרעב! תאכלי עשרים תפוחים כדי שהנחש יגדל', 'החליקי לכיוון שאת רוצה', 'חמישה תפוחים!', 'עשרה תפוחים! חצי דרך', 'חמישה עשר תפוחים! עוד קצת', 'עוד תפוח אחד!',
     'הנחש גדול מספיק! ניצחת!', 'יאמי!', 'קראנץ׳!'],
   mount(root, s) {
-    const GOAL = 20;
+    const lv = s.level || 0;
+    const GOAL = [8, 12, 16, 20][lv];
+    const pace0 = [.46, .4, .34, .3][lv];
     root.innerHTML = `<div class="sn"><div class="sn-hud"><span>🍎 <b>0</b>/${GOAL}</span></div><canvas></canvas>
       <div class="mz-pad sn-pad"><button data-d="0">⬆️</button><div><button data-d="3">⬅️</button><button data-d="2">⬇️</button><button data-d="1">➡️</button></div></div></div>`;
     const wrap = $('.sn', root), cv = $('canvas', root), ctx = cv.getContext('2d'), cnt = $('.sn-hud b', root);
@@ -77,7 +85,7 @@ registerGame({
     function win(px, py) {
       done = true; Sound.tada(); FX.confetti(px, py, 80); FX.rain(['🍎', '⭐', '💚'], 30, 2.2);
       Voice.say('הנחש גדול מספיק! ניצחת!'); Stars.add(px, py, 3);
-      s.later(() => celebrate({ emoji: '🐍', title: 'הנחש גדול מספיק! ניצחת!', stars: 3, again: reset }), 2600);
+      s.later(() => celebrate({ emoji: '🐍', title: 'הנחש גדול מספיק! ניצחת!', stars: 3, again: () => App.restart() }), 2600);
     }
 
     function draw() {
@@ -113,7 +121,7 @@ registerGame({
     s.onFrame(dt => {
       t += dt; chew = Math.max(0, chew - dt);
       parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 500 * dt; p.life -= dt; }); parts = parts.filter(p => p.life > 0);
-      if (!done) { acc += dt; const every = Math.max(.2, .36 - eaten * .006); while (acc > every) { acc -= every; step(); if (done) break; } }
+      if (!done) { acc += dt; const every = Math.max(.18, pace0 - eaten * .004); while (acc > every) { acc -= every; step(); if (done) break; } }
       draw();
     });
     reset();

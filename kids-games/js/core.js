@@ -88,7 +88,8 @@ const Voice = {
     const lang = (typeof I18n !== 'undefined' && I18n.lang) || 'he';
     const pack = window.VOICE_LANG && window.VOICE_LANG[lang];
     if (pack && pack[k]) return pack[k];
-    if (lang === 'he' && window.VOICE_MANIFEST) return window.VOICE_MANIFEST[k] || null;
+    // רק הקלטה של אותו ניסוח. אין נפילה לניסוח של המגדר השני.
+    if (lang === 'he' && window.VOICE_MANIFEST && window.VOICE_MANIFEST[k]) return window.VOICE_MANIFEST[k];
     return null;
   },
   unlock() {
@@ -162,7 +163,8 @@ if ('speechSynthesis' in window) { Voice.find(); speechSynthesis.onvoiceschanged
 
 /* ===== בן או בת: כל הטקסטים והקריינות נכתבים בלשון נקבה, ובמצב "בן" מומרים ללשון זכר ===== */
 const Gender = {
-  boy: Store.get('gender', 'girl') === 'boy',
+  boy: Store.get('gender', '') === 'boy',
+  chosen: Store.get('gender', '') === 'boy' || Store.get('gender', '') === 'girl',
   // צירופים שלמים קודם (כי "את" יכולה להיות גם מילת יחס), ואחר כך מילים בודדות
   PHRASES: [
     ['את אלופה של', 'אתה אלוף של'], ['את אלופה', 'אתה אלוף'], ['את גאונה', 'אתה גאון'], ['את יכולה', 'אתה יכול'],
@@ -189,7 +191,7 @@ const Gender = {
     return t.replace(this.re, (_, pre, vav, w) => pre + vav + this.WORDS[w]);
   },
   t(s) { return this.boy ? this.m(s) : s; },
-  set(boy) { this.boy = boy; Store.set('gender', boy ? 'boy' : 'girl'); this.sweep(document.body); },
+  set(boy) { this.boy = !!boy; this.chosen = true; Store.set('gender', this.boy ? 'boy' : 'girl'); if (typeof I18n !== 'undefined') I18n.touch(document.body); else this.sweep(document.body); },
   // מעבר על הטקסט שמוצג במסך – כך גם הודעות ובועות עוברות ללשון זכר בלי לגעת בכל משחק
   sweep(node) {
     if (!this.boy || !node) return;
@@ -329,19 +331,36 @@ function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3,
   const o = el('div', 'celebrate');
   o.style.setProperty('--c', color);
   const shown = typeof I18n !== 'undefined' ? I18n.t(title) : title;
+  const g = App.cur, lv = App.level;
+  let next = null;
+  if (g && lv != null && g.levels && typeof Levels !== 'undefined') {
+    Levels.complete(g.id, lv, stars);
+    if (lv + 1 < g.levels.length && Levels.unlocked(g, lv + 1)) next = lv + 1;
+  }
+  const last = !!(g && g.levels && next == null);
+  if (last) o.classList.add('finale');
+  const backLabel = typeof I18n !== 'undefined' ? I18n.t('לשלבים') : 'לשלבים';
   o.innerHTML = `<div class="ce">${emoji}</div><h2>${shown}</h2>
-    <div class="cstars">${Array.from({ length: stars }, (_, i) => `<span style="--i:${i}">⭐</span>`).join('')}</div>
-    <div class="cbtns"><button class="again" aria-label="${typeof I18n !== 'undefined' ? I18n.t('עוד פעם') : 'עוד פעם'}">🔁</button><button class="tohome" aria-label="${typeof I18n !== 'undefined' ? I18n.t('לתפריט') : 'לתפריט'}">🏠</button></div>`;
+    <div class="cstars">${Array.from({ length: Math.min(3, stars) }, (_, i) => `<span style="--i:${i}">⭐</span>`).join('')}</div>
+    <button class="tostages" aria-label="${backLabel}">🗺️</button>`;
   document.body.appendChild(o);
   Sound.tada(); Voice.say(say || title);
-  FX.confetti(innerWidth / 2, innerHeight * .35, 90);
+  FX.confetti(innerWidth / 2, innerHeight * .35, last ? 120 : 70);
   setTimeout(() => FX.confetti(innerWidth * .2, innerHeight * .3, 40), 400);
-  setTimeout(() => FX.confetti(innerWidth * .8, innerHeight * .3, 40), 700);
-  setTimeout(() => { const c = center($('.cstars', o)); Stars.add(c.x, c.y, stars); }, 900);
-  const close = () => o.remove();
-  $('.again', o).onclick = () => { Sound.tap(); close(); again && again(); };
-  $('.tohome', o).onclick = () => { Sound.tap(); close(); App.menu(); };
+  setTimeout(() => { const c = center($('.cstars', o)); if (c) Stars.add(c.x, c.y, Math.min(3, stars)); }, 700);
+  const go = () => {
+    if (!o.isConnected) return;
+    clearTimeout(o._timer);
+    o.remove();
+    if (App.overlay === o) App.overlay = null;
+    if (next != null) App.play(g, next);
+    else if (g && g.levels) App.open(g);
+    else App.menu();
+  };
+  o._timer = setTimeout(go, 2600);
+  $('.tostages', o).onclick = () => { Sound.tap(); clearTimeout(o._timer); o.remove(); if (App.overlay === o) App.overlay = null; if (g) App.open(g); else App.menu(); };
   App.overlay = o;
+  if (again) o._again = again;
 }
 
 /* ===== רישום משחקים ===== */

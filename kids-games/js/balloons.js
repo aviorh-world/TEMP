@@ -19,6 +19,12 @@ const BALLOONS = (() => {
 
 registerGame({
   id: 'balloons', name: 'בלונים', emoji: '🎈', color: '#ff5d8f', say: 'בלונים! פוצצי בלונים ונספור יחד',
+  levels: [
+    { name: 'חמש', emoji: '🎈' },
+    { name: 'עשר', emoji: '🎈' },
+    { name: 'עשרים', emoji: '🎈' },
+    { name: 'הרבה', emoji: '🎉' }
+  ],
   lines: BALLOONS.lines,
   mount(root, s) {
     const { he, GOALS } = BALLOONS;
@@ -86,13 +92,12 @@ registerGame({
       Voice.say(he(count));
       if (count === goal) {
         paused = true;
-        const g = GOALS.find(q => q[0] === goal);
-        s.later(() => celebrate({ emoji: '🎈', title: `ספרת עד ${goal}!`, say: `ספרת עד ${g[1]}!`, stars: goal === 100 ? 5 : goal === 20 ? 4 : 3, again: chooser }), 1100);
+        s.later(() => celebrate({ emoji: '🎈', title: 'כל הכבוד!', say: String(goal), stars: 3, again: () => App.restart() }), 1100);
       } else if (count % 10 === 0) {   // כל עשרה – חגיגה קטנה
         FX.confetti(x, y, 40); Sound.chime(); Stars.add(x, y, 1);
       }
     }
     s.every(spawn, 700);
-    chooser();
+    start([5, 10, 20, 30][s.level || 0] || 5);
   }
 });

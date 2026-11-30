@@ -3,6 +3,12 @@
 registerGame({
   lines: ['יופי!', 'מצאת!', 'כל הכבוד!', 'מצאת את כולם!'],
   id: 'memory', name: 'משחק הזיכרון', emoji: '🧠', color: '#9b5de5', say: 'משחק הזיכרון! כמה קלפים?',
+  levels: [
+    { name: 'קל', emoji: '🟦' },
+    { name: 'עוד קצת', emoji: '🟪' },
+    { name: 'דומה', emoji: '🐶' },
+    { name: 'אלוף', emoji: '⭐' }
+  ],
   mount(root, s) {
     let winOff = [];
     const clearWin = () => { winOff.forEach(f => f()); winOff = []; };
@@ -23,13 +29,14 @@ registerGame({
       clearWin();
       root.innerHTML = '<div class="mem"><div class="mem-grid"></div></div>';
       const grid = $('.mem-grid', root), wrap = $('.mem', root);
-      const faces = shuffle(FACES).slice(0, n / 2);
+      const similar = ['🐶', '🐱', '🐰', '🐻', '🐼', '🐹', '🐭', '🦊', '🐨', '🐷', '🐸', '🐵'];
+      const faces = shuffle((s.level || 0) >= 2 ? similar : FACES).slice(0, n / 2);
       const deck = shuffle(faces.flatMap((f, i) => [{ f, fc: FC[i % FC.length] }, { f, fc: FC[i % FC.length] }]));
       let open = [], lock = false, found = 0;
 
       function layout() {
         const W = wrap.clientWidth - 24, H = wrap.clientHeight - 24, land = W >= H;
-        let cols = n === 16 ? 4 : (land ? 6 : 4), rows = n / cols;
+        let cols = n <= 6 ? 3 : n <= 12 ? 4 : (land ? 5 : 4), rows = Math.ceil(n / cols);
         const gap = Math.max(8, Math.min(W, H) * .022);
         const cs = Math.floor(Math.min((W - gap * (cols - 1)) / cols, (H - gap * (rows - 1)) / rows, 170));
         grid.style.gridTemplateColumns = `repeat(${cols},${cs}px)`;
@@ -57,13 +64,14 @@ registerGame({
             const p = center(b); FX.burst(p.x, p.y, ['✨', '⭐', '💖'], 10, 30);
             found++; lock = false;
             if (found % 3 === 0 && found < n / 2) Voice.say(pick(['יופי!', 'מצאת!', 'כל הכבוד!']));
-            if (found === n / 2) s.later(() => celebrate({ emoji: '🧠', title: 'מצאת את כולם!', stars: n === 24 ? 4 : 3, again: chooser }), 700);
+            if (found === n / 2) s.later(() => celebrate({ emoji: '🧠', title: 'מצאת את כולם!', stars: 3, again: () => App.restart() }), 700);
           }, 380);
         } else {
           s.later(() => { a.classList.remove('up'); b.classList.remove('up'); lock = false; }, 1000);
         }
       }
     }
-    chooser();
+    const pairs = [3, 6, 8, 10][s.level || 0] || 3;
+    play(pairs * 2);
   }
 });

@@ -12,10 +12,20 @@ const DIFF = (() => {
 
 registerGame({
   id: 'diff', name: 'מצאי את ההבדלים', emoji: '🔍', color: '#ef476f', say: 'מצאי את ההבדלים בין שתי התמונות!',
+  levels: [
+    { name: 'שלוש', emoji: '🔍' },
+    { name: 'ארבע', emoji: '👀' },
+    { name: 'עדין', emoji: '🎨' },
+    { name: 'חמישה', emoji: '⭐' }
+  ],
   lines: DIFF.lines,
   mount(root, s) {
     const { NUM, OF } = DIFF;
-    const PAGES = shuffle(COLORING.PAGES).slice(0, 6), COUNTS = [3, 3, 4, 4, 5, 5];
+    const lv = s.level || 0;
+    const PAGES = [COLORING.PAGES[lv % COLORING.PAGES.length]], COUNTS = [[3, 4, 4, 5][lv]];
+    const shift = lv >= 2 ? 1 : 4;
+    const hintAfter = [10000, 14000, 18000, 22000][lv];
+    let wrongs = 0;
     const COLS = PALETTE.map(p => p[1]).filter(c => c !== '#3b2f4a');
     let round = 0, diffTries = 0;
     root.innerHTML = `<div class="df"><div class="df-top"><div class="sh-dots">${PAGES.map(() => '<i></i>').join('')}</div><div class="df-found"></div></div>
@@ -65,7 +75,7 @@ registerGame({
       const fillsB = fills.slice(), hidden = new Set();
       chosen.forEach((d, j) => {
         if (j % 2 === 1 && d.area < 12000) { hidden.add(d.k); d.kind = 'gone'; }
-        else { const cur = fills[d.k]; fillsB[d.k] = COLS.find((c, q) => c !== cur && q === (COLS.indexOf(cur) + 4) % COLS.length) || '#fff'; d.kind = 'color'; }
+        else { const cur = fills[d.k]; fillsB[d.k] = COLS[(COLS.indexOf(cur) + shift) % COLS.length] || '#fff'; d.kind = 'color'; }
       });
       pb.innerHTML = svgOf(pg, fillsB, hidden);
       diffs = chosen.map(d => Object.assign(d, { found: false })); left = diffs.length;
@@ -82,7 +92,7 @@ registerGame({
     }
     function resetIdle() {
       clearTimeout(idleT);
-      idleT = s.later(() => { const d = diffs.find(q => !q.found); if (!d) return; Voice.say('רמז! תסתכלי על מה שמנצנץ'); mark('df-hint', d, 4000); resetIdle(); }, 35000);
+      idleT = s.later(() => { const d = diffs.find(q => !q.found); if (!d) return; Voice.say('רמז! תסתכלי על מה שמנצנץ'); mark('df-hint', d, 4000); resetIdle(); }, hintAfter);
     }
     function tap(e, panel) {
       if (busy) return; Sound.init();
@@ -97,10 +107,12 @@ registerGame({
           busy = true; clearTimeout(idleT);
           FX.burst(e.clientX, e.clientY, ['⭐', '✨', '💖'], 12, 36); Sound.chime(); Voice.say('מצאת את כל ההבדלים!');
           const c = center(pb); Stars.add(c.x, c.y, 1); FX.confetti(c.x, c.y, 50);
-          s.later(() => { round++; if (round < PAGES.length) start(); else celebrate({ emoji: '🕵️‍♀️', title: 'את בלשית אמיתית!', stars: 3, again: () => { round = 0; start(); } }); }, 2600);
+          s.later(() => celebrate({ emoji: '🕵️‍♀️', title: 'את בלשית אמיתית!', stars: 3, again: () => App.restart() }), 2600);
         }
       } else {
         Sound.boing(); panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake');
+        wrongs++;
+        if (wrongs >= 2) { const d0 = diffs.find(q => !q.found); if (d0) mark('df-hint', d0, 2500); wrongs = 0; }
         if (Date.now() - lastWrong > 6000) { lastWrong = Date.now(); Voice.say('פה זה אותו דבר, נסי במקום אחר'); }
       }
     }

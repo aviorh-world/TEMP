@@ -15,6 +15,12 @@ const MUSIC = (() => {
 
 registerGame({
   id: 'music', name: 'מוזיקה', emoji: '🎹', color: '#f15bb5', say: 'מוזיקה! בואי ננגן',
+  levels: [
+    { name: 'תווים', emoji: '🎵' },
+    { name: 'שיר קצר', emoji: '🎹' },
+    { name: 'שיר', emoji: '🎶' },
+    { name: 'עוד שיר', emoji: '⭐' }
+  ],
   lines: MUSIC.lines,
   mount(root, s) {
     const NOTES = [523.25, 587.33, 659.25, 698.46, 783.99, 880, 987.77, 1046.5];
@@ -81,13 +87,20 @@ registerGame({
     }
     let wrongs = 0;
     function songTap(i, k, ev) {
-      if (i !== song.notes[pos]) { if (++wrongs % 4 === 0) Voice.say('כמעט! הקליד שמנצנץ'); return; }
+      if (i !== song.notes[pos]) {
+        wrongs++;
+        const good = $$('.key', stage)[song.notes[pos]];
+        if (good) good.classList.add('lv-hint');
+        Voice.say('כמעט! הקליד שמנצנץ');
+        if (wrongs >= 3) { wrongs = 0; songTap(song.notes[pos], good, ev); }
+        return;
+      }
       pos++; mark();
       if (pos === Math.floor(song.notes.length / 2)) Voice.say('חצי שיר! ממשיכים');
       if (pos >= song.notes.length) {
         const c = center(stage); FX.confetti(c.x, c.y, 60); Sound.tada();
         const sg = song; song = null; mark(); notesEl.innerHTML = '';
-        s.later(() => celebrate({ emoji: '🎶', title: pick(['איזה יופי ניגנת!', 'את מוזיקאית אמיתית!']), stars: 2, again: () => startSong(sg) }), 900);
+        s.later(() => celebrate({ emoji: '🎶', title: pick(['איזה יופי ניגנת!', 'את מוזיקאית אמיתית!']), stars: 2, again: () => App.restart() }), 900);
       }
     }
 
@@ -96,6 +109,11 @@ registerGame({
       $$('.mu-tabs button', root).forEach(x => x.classList.toggle('on', x === b));
       if (mode === 'piano') { piano(); Voice.say('פסנתר!'); } else if (mode === 'drums') { drums(); Voice.say('תופים!'); } else { songs(); }
     });
+    const pool = MUSIC.SONGS.filter(sg => !sg.pack || packOpen(sg.pack));
+    const lv = s.level || 0;
+    const base = pool[lv >= 3 ? Math.min(1, pool.length - 1) : 0];
+    const notes = lv === 0 ? base.notes.slice(0, 4) : lv === 1 ? base.notes.slice(0, Math.max(6, Math.ceil(base.notes.length / 2))) : base.notes;
     piano();
+    startSong(Object.assign({}, base, { notes }));
   }
 });

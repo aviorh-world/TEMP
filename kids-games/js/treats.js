@@ -37,6 +37,11 @@ registerGame({
   lines: [...TREAT_HUNGRY, 'תות', 'שוקולד', 'וניל', 'מנטה', 'אוכמניות', 'מנגו', 'בננה', 'מסטיק', 'זיתים', 'פטריות', 'תירס', 'פלפל', 'עגבניות', 'אננס', 'בזיליקום',
     'וואו, זה מספיק גבוה!', 'קודם כדור גלידה!', 'רוטב עגבניות', 'גבינה!', 'אופים בתנור!', 'דינג! הפיצה מוכנה!', 'מי יאכל?', 'אממממ...', 'אופס! סליחה! היה טעים מאוד!', 'היה טעים!'],
   id: 'treats', name: 'גלידה ופיצה', emoji: '🍦', color: '#ff9ec4', say: 'מה נכין היום? גלידה או פיצה?',
+  levels: [
+    { name: 'גלידה', emoji: '🍦' },
+    { name: 'פיצה', emoji: '🍕' },
+    { name: 'חגיגה', emoji: '🎉' }
+  ],
   mount(root, s) {
     const hash = i => { const x = Math.sin(i * 91.7 + 13.3) * 43758.5453; return x - Math.floor(x); };
 
@@ -49,7 +54,13 @@ registerGame({
 
     function shell(cls) {
       root.innerHTML = `<div class="tr ${cls}"><div class="tr-stage"></div><div class="tr-tray"><div class="tr-row r1"></div><div class="tr-row r2"></div></div></div>`;
-      return { stage: $('.tr-stage', root), r1: $('.r1', root), r2: $('.r2', root) };
+      const stage = $('.tr-stage', root);
+      const done = el('button', 'tb', '✅');
+      done.setAttribute('aria-label', I18n.t('סיימתי'));
+      done.style.cssText = 'min-width:72px;min-height:56px;border-radius:18px;background:#fff;font-size:28px;margin:8px auto';
+      done.onclick = () => feed(stage.innerHTML || '🍦', cls === 'pizza' ? 'pizza' : 'ice');
+      $('.tr', root).appendChild(done);
+      return { stage, r1: $('.r1', root), r2: $('.r2', root) };
     }
     function btn(row, html, c, fn, cls = '') {
       const b = el('button', 'tb ' + cls, html); b.style.setProperty('--c', c);
@@ -179,10 +190,13 @@ registerGame({
             const c = center(an); FX.burst(c.x, c.y - 40, ['💨', '🫧', '💖'], 10, 40);
           }, 1700);
           s.later(() => { an.classList.remove('open'); Voice.say('אופס! סליחה! היה טעים מאוד!'); FX.burst(center(an).x, center(an).y, ['💖', '😋', '⭐'], 12, 36); }, 2800);
-          s.later(() => celebrate({ emoji: '😋', title: 'היה טעים!', stars: 2, again: chooser }), 4800);
+          s.later(() => celebrate({ emoji: '😋', title: 'היה טעים!', stars: 2, again: () => App.restart() }), 4800);
         }
       }
     }
-    chooser();
+    const lv = s.level || 0;
+    if (lv === 0) ice();
+    else if (lv === 1) pizza();
+    else chooser();
   }
 });

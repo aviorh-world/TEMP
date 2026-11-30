@@ -26,8 +26,22 @@ function shapeSVG(k, fill, face = true) {
 registerGame({
   lines: () => [...Object.values(SHAPES).map(x => x.n), ...COLORS.map(c => c.n), 'כל הכבוד!', 'מעולה!', 'יופי!', 'איזה יופי!', 'את אלופה של צורות וצבעים!', 'עכשיו גררי כל כדור לדלי בצבע שלו'],
   id: 'shapes', name: 'צורות וצבעים', emoji: '🔷', color: '#4cc9f0', say: 'צורות וצבעים! גררי כל צורה למקום שלה',
+  levels: [
+    { name: 'קל', emoji: '🔷' },
+    { name: 'עוד קצת', emoji: '⭐' },
+    { name: 'גוונים', emoji: '🎨' },
+    { name: 'דומה', emoji: '🔶' }
+  ],
   mount(root, s) {
-    const ROUNDS = [['shape', 3], ['color', 3], ['shape', 4], ['color', 3], ['shape', 5], ['color', 4]];
+    const lv = s.level || 0;
+    const ROUNDS = [
+      [['shape', 3], ['color', 3]],
+      [['shape', 4], ['color', 3], ['shape', 4]],
+      [['color', 3], ['color', 4]],
+      [['shape', 4], ['color', 4], ['shape', 5]]
+    ][lv];
+    const NEAR = [{ n: 'אדום', c: '#ff4d4d' }, { n: 'אדום', c: '#ff9aa2' }, { n: 'כחול', c: '#3a86ff' }, { n: 'כחול', c: '#8eb6ff' }, { n: 'ירוק', c: '#2ec27e' }, { n: 'ירוק', c: '#8ee0b4' }];
+    let misses = 0;
     root.innerHTML = `<div class="sh"><div class="sh-dots">${ROUNDS.map(() => '<i></i>').join('')}</div>
       <div class="sh-board"></div><div class="sh-tray"></div></div>`;
     const board = $('.sh-board', root), tray = $('.sh-tray', root);
@@ -60,7 +74,11 @@ registerGame({
           onDrop: (x, y) => {
             const target = $$('.sil', board).find(e => !e.dataset.done && hit(e, x, y, 30));
             if (!target) return false;
-            if (target.dataset.k !== k) { Sound.wrong(); target.classList.remove('shake'); void target.offsetWidth; target.classList.add('shake'); return false; }
+            if (target.dataset.k !== k) {
+              misses++; Sound.wrong(); target.classList.remove('shake'); void target.offsetWidth; target.classList.add('shake');
+              if (misses >= 2) { const good = $$('.sil', board).find(e => !e.dataset.done && e.dataset.k === k); if (good) good.classList.add('lv-hint'); }
+              return false;
+            }
             target.dataset.done = 1; target.innerHTML = shapeSVG(k, col.c); target.classList.add('ok');
             p.remove(); Sound.ding(left); Voice.say(SHAPES[k].n);
             const c = center(target); FX.burst(c.x, c.y, ['✨', '⭐'], 8, 30);
@@ -83,7 +101,8 @@ registerGame({
     }
 
     function colorRound(n) {
-      const cols = shuffle(COLORS).slice(0, n);
+      const pool = lv >= 2 ? NEAR : COLORS;
+      const cols = shuffle(pool).slice(0, n);
       board.innerHTML = ''; tray.innerHTML = '';
       const per = n > 3 ? 2 : 2, items = shuffle(cols.flatMap(c => Array(per).fill(c)));
       left = items.length;
@@ -96,7 +115,11 @@ registerGame({
           onDrop: (x, y) => {
             const bk = $$('.bucket', tray).find(e => hit(e, x, y, 26));
             if (!bk) return false;
-            if (bk.dataset.c !== c.c) { Sound.wrong(); bk.classList.remove('shake'); void bk.offsetWidth; bk.classList.add('shake'); return false; }
+            if (bk.dataset.c !== c.c) {
+              misses++; Sound.wrong(); bk.classList.remove('shake'); void bk.offsetWidth; bk.classList.add('shake');
+              if (misses >= 2) { const good = $$('.bucket', tray).find(e => e.dataset.c === c.c); if (good) good.classList.add('lv-hint'); }
+              return false;
+            }
             b.remove(); bk.classList.remove('ok'); void bk.offsetWidth; bk.classList.add('ok');
             Sound.ding(items.length - left); Voice.say(c.n);
             const cc = center(bk); FX.burst(cc.x, cc.y - 30, ['✨', '💖'], 7, 28);

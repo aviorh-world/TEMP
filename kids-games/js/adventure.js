@@ -12,9 +12,21 @@ const ADV = {
 
 registerGame({
   id: 'adventure', name: 'ההרפתקה של נוני', emoji: '🍄', color: '#ef8354', say: 'ההרפתקה של נוני! בחרי שלב',
+  levels: [
+    { name: 'יער', emoji: '🌳' },
+    { name: 'עוד קצת', emoji: '🌲' },
+    { name: 'שקיעה', emoji: '🌅' },
+    { name: 'ממתקים', emoji: '🍭' }
+  ],
   lines: ADV.lines,
   mount(root, s) {
-    const { LEVELS } = ADV;
+    const base = ADV.LEVELS;
+    const LEVELS = [
+      Object.assign({}, base[0], { len: 64 }),
+      base[0],
+      base[1],
+      base[2]
+    ];
     const ROWS = 9, GR = 7;            // שורות; שורת הקרקע העליונה
     let gen = 0;   // כל שלב חדש מקבל מספר; לולאות של שלבים קודמים נעצרות
     let winOff = [];
@@ -232,8 +244,7 @@ registerGame({
         const [x, y] = scr(hero.x, hero.y - 1); FX.confetti(x, y, 80); FX.rain(['🎈', '⭐', '🍓', '🍄'], 30, 2.2);
         Voice.say(['הגעת הביתה! כל הכבוד!', pick(PRAISE)]); Stars.add(x, y, lv + 1);
         s.later(() => {
-          if (lv < 2) celebrate({ emoji: '🏠', title: 'עברת שלב!', stars: 3, again: () => play(lv + 1) });
-          else celebrate({ emoji: '🏆', title: 'סיימת את כל ההרפתקה!', stars: 3, again: chooser });
+          celebrate({ emoji: '🏠', title: 'הגעת הביתה! כל הכבוד!', stars: 3, again: () => App.restart() });
         }, 2400);
       }
 
@@ -292,6 +303,6 @@ registerGame({
       Voice.say([LV.n, 'עזרי לנוני להגיע הביתה!', 'לחצי על החץ הגדול כדי לקפוץ']);
       wrap._dbg = () => ({ x: hero.x, y: hero.y, on: hero.on, L: M.L, house: M.house, won, g: M.g, mush, berry });  // לבדיקות אוטומטיות
     }
-    chooser();
+    play(Math.min(s.level || 0, LEVELS.length - 1));
   }
 });

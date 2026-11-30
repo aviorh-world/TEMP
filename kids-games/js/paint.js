@@ -2,6 +2,11 @@
 /* 🎨 ציור חופשי – מכחול, קשת, מדבקות, מחק, ביטול ושמירה */
 registerGame({
   id: 'paint', name: 'ציור', emoji: '🎨', color: '#2ec4b6', say: 'ציור! ציירי מה שבא לך',
+  levels: [
+    { name: 'חופשי', emoji: '🎨' },
+    { name: 'שלושה צבעים', emoji: '🖍️' },
+    { name: 'מדבקות', emoji: '⭐' }
+  ],
   lines: ['איזה ציור יפה!', 'קשת!', 'מדבקות!', 'דף חדש'],
   mount(root, s) {
     const STICKERS = ['⭐', '💖', '🌸', '🦋', '🐶', '🐱', '🌈', '☀️', '🍓', '🎈', '🦄', '🐠'];
@@ -14,10 +19,12 @@ registerGame({
         <div class="cp-tools">
           ${SIZES.map((z, i) => `<button class="tool size" data-i="${i}" aria-label="עובי"><i style="width:${8 + i * 8}px;height:${8 + i * 8}px"></i></button>`).join('')}
           <button class="tool stick" aria-label="מדבקות">⭐</button><button class="tool erase" aria-label="מחק">🧽</button>
-          <button class="tool undo" aria-label="בטל">↩️</button><button class="tool trash" aria-label="דף חדש">🗑️</button><button class="tool save" aria-label="שמור">💾</button>
+          <button class="tool undo" aria-label="בטל">↩️</button><button class="tool trash" aria-label="דף חדש">🗑️</button><button class="tool save" aria-label="שמור">💾</button><button class="tool done" aria-label="סיימתי">✅</button>
         </div></div></div>`;
     const stage = $('.pt-stage', root), cv = $('canvas', root), ctx = cv.getContext('2d'), pt = $('.pt', root);
     let W = 0, H = 0, DPR = 1, tool = 'pen', color = PALETTE[0][1], size = 1, sticker = '⭐', hue = 0, last = null, id = null, hist = [];
+    const used = new Set(), stuck = { n: 0 }, lv = s.level || 0;
+    let finishTries = 0;
 
     let oldW = 0, oldH = 0;
     function resize() {
@@ -63,6 +70,20 @@ registerGame({
       } catch (e) {}
     };
     $('.trash', root).onclick = () => { Sound.whoosh(); snap(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); Voice.say('דף חדש'); };
+    $('.done', root).onclick = () => {
+      finishTries++;
+      const needC = lv === 1 ? 3 : 0, needS = lv === 2 ? 2 : 0;
+      if (used.size < needC || stuck.n < needS) {
+        if (finishTries < 2) {
+          Voice.say(lv === 2 ? 'מדבקות!' : 'בחרי צבע ונגעי בציור');
+          $$('.sw', root).forEach(b => b.classList.add('lv-hint'));
+          return;
+        }
+        ctx.fillStyle = '#ff70a6'; ctx.beginPath(); ctx.arc(W * .3, H * .45, 36, 0, 7); ctx.fill();
+        used.add('#ff70a6'); stuck.n = Math.max(stuck.n, 2);
+      }
+      celebrate({ emoji: '🎨', title: 'איזה ציור יפה!', stars: 3, again: () => App.restart() });
+    };
     $('.save', root).onclick = () => {
       Sound.coin(); Voice.say('איזה ציור יפה!');
       const c = center(stage); FX.burst(c.x, c.y, ['⭐', '💖', '✨'], 10, 34);
@@ -76,7 +97,7 @@ registerGame({
       const w = SIZES[size] * (tool === 'erase' ? 1.8 : 1);
       ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = w;
       if (tool === 'rainbow') { hue = (hue + 5) % 360; ctx.strokeStyle = `hsl(${hue} 90% 58%)`; }
-      else ctx.strokeStyle = tool === 'erase' ? '#fff' : color;
+      else { ctx.strokeStyle = tool === 'erase' ? '#fff' : color; if (tool !== 'erase') used.add(color); }
       ctx.beginPath(); ctx.moveTo(a[0], a[1]); ctx.lineTo(b[0], b[1]); ctx.stroke();
     }
     cv.addEventListener('pointerdown', e => {
@@ -85,7 +106,7 @@ registerGame({
       const p = pos(e);
       if (tool === 'sticker') {
         const z = 34 + size * 22;
-        ctx.font = `${z}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sticker, p[0], p[1]);
+        ctx.font = `${z}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(sticker, p[0], p[1]); stuck.n++;
         Sound.pop(); FX.burst(e.clientX, e.clientY, ['✨'], 5, 22); return;
       }
       id = e.pointerId; try { cv.setPointerCapture(id); } catch (_) {}

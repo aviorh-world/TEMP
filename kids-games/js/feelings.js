@@ -29,10 +29,16 @@ const FEEL = (() => {
 
 registerGame({
   id: 'feelings', name: 'איך הוא מרגיש?', emoji: '😊', color: '#ffb4a2', say: 'איך הוא מרגיש?',
+  levels: [
+    { name: 'שלוש', emoji: '😊' },
+    { name: 'חמישה', emoji: '😢' },
+    { name: 'שישה', emoji: '😠' },
+    { name: 'דומה', emoji: '🤗' }
+  ],
   lines: FEEL.lines,
   mount(root, s) {
     const { F, SC } = FEEL;
-    const ROUNDS = 6;
+    const ROUNDS = [3, 5, 6, 8][s.level || 0];
     let order = shuffle(SC), round = 0, busy = true;
     root.innerHTML = `<div class="fl"><div class="sh-dots">${'<i></i>'.repeat(ROUNDS)}</div>
       <div class="fl-scene"></div><div class="fl-text"></div><div class="fl-q"></div><div class="fl-opts"></div><div class="fl-tip"></div></div>`;
@@ -58,7 +64,7 @@ registerGame({
       const c = center(b); FX.burst(c.x, c.y, ['💖', '✨'], 10, 32);
       tip.textContent = f[1] + ' ' + f[4]; tip.classList.add('on');
       Voice.say([pick(PRAISE), fem ? f[3] : f[2], f[4]]);
-      s.later(() => { round++; if (round < ROUNDS) start(); else celebrate({ emoji: '🤗', title: 'את חברה אמיתית!', stars: 3, again: () => { order = shuffle(SC); round = 0; start(); } }); }, 6200);
+      s.later(() => { round++; if (round < ROUNDS) start(); else celebrate({ emoji: '🤗', title: 'את חברה אמיתית!', stars: 3, again: () => App.restart() }); }, 6200);
     }
     start();
   }

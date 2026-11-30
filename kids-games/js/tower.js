@@ -41,6 +41,12 @@ function drawCloud(ctx, x, y, w, h, tint = '#fff') {
 
 registerGame({
   id: 'tower', name: 'מגדל העננים', emoji: '☁️', color: '#7b9cff', say: 'מגדל העננים! קפצי למעלה עד הטירה',
+  levels: [
+    { name: 'נמוך', emoji: '☁️' },
+    { name: 'עוד קצת', emoji: '🏆' },
+    { name: 'גבוה', emoji: '🏰' },
+    { name: 'אלוף', emoji: '⭐' }
+  ],
   lines: ['מגדל העננים! קפצי למעלה עד הטירה', 'לחצי על החצים כדי לזוז ימינה ושמאלה', 'גביע!', 'עוד גביע!', 'אופס! הבלון תפס אותך', 'קפיצת קשת!',
     'חצי מהמגדל!', 'כמעט למעלה!', 'הגעת לטירה! ניצחת!', 'כוכב!'],
   mount(root, s) {
@@ -51,7 +57,7 @@ registerGame({
     const wrap = $('.tw', root), cv = $('canvas', root), ctx = cv.getContext('2d');
     const meter = $('.tw-meter i', root), trophEl = $('.tw-trophies', root), starsEl = $('.tw-stars b', root);
     let W, H, DPR;
-    const N = 60, TROPHY_EVERY = 10;
+    const N = [24, 32, 40, 48][s.level || 0], TROPHY_EVERY = 8;
     let plats = [], items = [], hero, cam = 0, dirHold = 0, t = 0, won = false, balloonT = 0, trophies = 0, starsN = 0, said = {}, parts = [];
 
     function resize() {

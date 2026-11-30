@@ -9,7 +9,7 @@ const CATS = [
 ];
 
 const App = {
-  scope: null, overlay: null, cur: null, paused: false, pauseEl: null, cat: Store.get('cat', 'all'),
+  scope: null, overlay: null, cur: null, level: null, paused: false, pauseEl: null, cat: Store.get('cat', 'all'),
   show(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); },
   menu() {
     this.stop();
@@ -46,11 +46,31 @@ const App = {
     if (g && !Access.canPlay(g.id)) { askGrownup(g); return; }
     this.stop();
     this.cur = g;
+    this.level = null;
     $('#game').style.setProperty('--gc', g.color);
     $('#gtitle').textContent = g.emoji + ' ' + g.name;
     this.show('game'); Stars.render();
     const root = $('#groot'); root.innerHTML = '';
+    if (g.levels && g.levels.length) Levels.mount(root, g);
+    else this.play(g, 0);
+  },
+  /* מתחילים שלב שכבר נבחר. stop() מאפס את המשחק, לכן שומרים את הבחירה כאן. */
+  play(g, i) {
+    if (g.levels && g.levels.length && !Levels.unlocked(g, i)) {
+      Sound.boing(); Voice.say('קודם השלב הקודם');
+      if (this.cur !== g || this.level != null) this.open(g);
+      return;
+    }
+    this.stop();
+    this.cur = g;
+    this.level = i;
+    $('#game').style.setProperty('--gc', g.color);
+    const step = g.levels && g.levels[i];
+    $('#gtitle').textContent = g.emoji + ' ' + g.name + (step ? ' · ' + I18n.t(step.name) : '');
+    this.show('game'); Stars.render();
+    const root = $('#groot'); root.innerHTML = '';
     this.scope = makeScope();
+    this.scope.level = i;
     Voice.say(g.say || g.name);
     g.mount(root, this.scope);
     I18n.touch(root);
@@ -59,13 +79,19 @@ const App = {
     this.paused = false;
     if (this.pauseEl) { this.pauseEl.remove(); this.pauseEl = null; }
     const p = $('#pause'); if (p) { p.textContent = '⏸️'; p.classList.remove('on'); }
-    if (this.overlay) { this.overlay.remove(); this.overlay = null; }
+    if (this.overlay) { if (this.overlay._timer) clearTimeout(this.overlay._timer); this.overlay.remove(); this.overlay = null; }
     if (this.scope) { this.scope.dispose(); this.scope = null; }
     if (this.cur && this.cur.unmount) this.cur.unmount();
     this.cur = null;
     $('#groot').innerHTML = '';
   },
-  restart() { if (this.cur) { Sound.tap(); this.open(this.cur); } },
+  restart() {
+    if (!this.cur) return;
+    Sound.tap();
+    const g = this.cur, i = this.level;
+    if (i == null) this.open(g);
+    else this.play(g, i);
+  },
   togglePause() {
     if (!this.scope || !this.cur) return;
     this.paused = !this.paused;
@@ -96,7 +122,7 @@ const App = {
     Sound.init(); Sound.tada(); Voice.say('בואי נשחק!');
     FX.confetti(innerWidth / 2, innerHeight / 2, 70);
     $('#splash').classList.add('out');
-    setTimeout(() => App.menu(), 550);
+    setTimeout(startPlay, 550);
   };
   $('#home').onclick = () => { Sound.tap(); App.menu(); };
   const pause = $('#pause'), restart = $('#restart');
@@ -163,12 +189,34 @@ function parentGate(onPass) {
   fresh();
 }
 
+function startPlay() {
+  if (!I18n.chosen()) { openLanguage(true); return; }
+  if (!Gender.chosen) { openWho(); return; }
+  App.menu();
+}
+
+/* בחירה ראשונה: ילדה או ילד, בלי קריאה. */
+function openWho(onDone) {
+  const o = el('div', 'gate');
+  o.innerHTML = `<div class="gate-box who-box">
+    <div class="who-opts">
+      <button type="button" data-g="girl" aria-label="${I18n.t('בת')}"><span>👧</span></button>
+      <button type="button" data-g="boy" aria-label="${I18n.t('בן')}"><span>👦</span></button>
+    </div></div>`;
+  document.body.appendChild(o);
+  Voice.say('ילדה או ילד?');
+  $$('.who-opts button', o).forEach(b => b.onclick = () => {
+    Sound.pop();
+    Gender.set(b.dataset.g === 'boy');
+    o.remove();
+    if (onDone) onDone(); else App.menu();
+  });
+}
+
 /* ===== הגדרות ===== */
 function openSettings() {
   const o = el('div', 'gate');
-  const who = I18n.lang === 'he'
-    ? `<p>${I18n.t('מי משחק?')}</p><div class="set-opts"><button data-g="girl"><span>👧</span>${I18n.t('בת')}</button><button data-g="boy"><span>👦</span>${I18n.t('בן')}</button></div><p class="set-note">${I18n.t('הקריינות והטקסטים יפנו בלשון המתאימה')}</p>`
-    : '';
+  const who = `<div class="who-opts who-mini"><button type="button" data-g="girl" aria-label="${I18n.t('בת')}"><span>👧</span></button><button type="button" data-g="boy" aria-label="${I18n.t('בן')}"><span>👦</span></button></div>`;
   o.innerHTML = `<div class="gate-box set-box"><button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>
     <h3>⚙️ ${I18n.t('הגדרות')}</h3>
     <p>${I18n.t('בחרי שפה')}</p>
@@ -177,13 +225,13 @@ function openSettings() {
     <button class="grown-link" type="button">${I18n.t('להורים')}</button></div>`;
   document.body.appendChild(o);
   const paint = () => {
-    $$('.set-opts button[data-g]', o).forEach(b => b.classList.toggle('on', (b.dataset.g === 'boy') === Gender.boy));
+    $$('.who-opts button', o).forEach(b => b.classList.toggle('on', Gender.chosen && (b.dataset.g === 'boy') === Gender.boy));
     $$('.lang-opts button', o).forEach(b => b.classList.toggle('on', b.dataset.l === I18n.lang));
   };
   paint();
-  $$('.set-opts button[data-g]', o).forEach(b => b.onclick = () => {
+  $$('.who-opts button', o).forEach(b => b.onclick = () => {
     Sound.pop(); const boy = b.dataset.g === 'boy';
-    if (boy !== Gender.boy) { Gender.set(boy); location.reload(); return; }
+    if (boy !== Gender.boy || !Gender.chosen) { Gender.set(boy); location.reload(); return; }
     paint();
   });
   $$('.lang-opts button', o).forEach(b => b.onclick = () => {
@@ -222,6 +270,7 @@ function openParentArea() {
     <p>${status}</p>
     ${openNow ? '' : `<button class="buy-once" type="button">${I18n.t('פתיחה חד פעמית')} · ${Billing.priceLabel()}</button>`}
     <button class="restore" type="button">${I18n.t('שחזור רכישה')}</button>
+    <div class="who-opts who-mini"><button type="button" data-g="girl" aria-label="${I18n.t('בת')}"><span>👧</span></button><button type="button" data-g="boy" aria-label="${I18n.t('בן')}"><span>👦</span></button></div>
     <a class="privacy-link" href="privacy.html">${I18n.t('מדיניות פרטיות')}</a>
     ${Billing.isNative() ? '' : `<label class="preview-lock"><input type="checkbox" ${Billing.previewLocks() ? 'checked' : ''}/> ${I18n.t('תצוגת חנות')}</label>`}
     <p class="set-note" id="bill-msg"></p></div>`;
@@ -230,6 +279,14 @@ function openParentArea() {
   const close = () => { o.remove(); if ($('#menu').classList.contains('on')) App.menu(); };
   $('.gate-x', o).onclick = close;
   o.addEventListener('pointerdown', e => { if (e.target === o) close(); });
+  $$('.who-opts button', o).forEach(b => {
+    b.classList.toggle('on', Gender.chosen && (b.dataset.g === 'boy') === Gender.boy);
+    b.onclick = () => {
+      Sound.pop();
+      Gender.set(b.dataset.g === 'boy');
+      location.reload();
+    };
+  });
   const buy = $('.buy-once', o);
   if (buy) buy.onclick = async () => {
     Sound.tap(); msg.textContent = '';
@@ -251,17 +308,32 @@ function openParentArea() {
   if (prev) prev.onchange = () => { Store.set('previewLocks', prev.checked); if (!prev.checked) Store.set('devUnlock', false); };
 }
 
-function openLanguage() {
+function openLanguage(first) {
   const o = el('div', 'gate');
-  o.innerHTML = `<div class="gate-box set-box"><button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>
+  o.innerHTML = `<div class="gate-box set-box">${first ? '' : `<button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>`}
     <h3>${I18n.t('בחרי שפה')}</h3>
     <div class="set-opts lang-opts">${I18n.LANGS.map(l => `<button data-l="${l.id}"><span>${l.flag}</span>${l.label}</button>`).join('')}</div></div>`;
   document.body.appendChild(o);
   $$('.lang-opts button', o).forEach(b => {
     b.classList.toggle('on', b.dataset.l === I18n.lang);
-    b.onclick = () => { Sound.pop(); if (b.dataset.l !== I18n.lang) I18n.set(b.dataset.l); else o.remove(); };
+    b.onclick = () => {
+      Sound.pop();
+      if (first) {
+        try { localStorage.setItem('kg_lang', JSON.stringify(b.dataset.l)); } catch (e) {}
+        I18n.lang = b.dataset.l;
+        I18n.apply();
+        I18n.touch(document.body);
+        o.remove();
+        openWho();
+        return;
+      }
+      if (b.dataset.l !== I18n.lang) I18n.set(b.dataset.l); else o.remove();
+    };
   });
-  const close = () => o.remove();
-  $('.gate-x', o).onclick = close;
-  o.addEventListener('pointerdown', e => { if (e.target === o) close(); });
+  if (!first) {
+    const close = () => o.remove();
+    $('.gate-x', o).onclick = close;
+    o.addEventListener('pointerdown', e => { if (e.target === o) close(); });
+  }
+  Voice.say('בחרי שפה');
 }

@@ -1,24 +1,72 @@
 'use strict';
-/* 🧦 גרביים – מוצאים זוג באותו צבע. חבילה laundry, נעולה כמו שאר המשחקים שמחוץ לרשימה החינמית. */
+/* 🧦 גרביים – מוצאים זוג. השלבים הולכים מצבעים ברורים לציורים, פסים וקטגוריות. */
 registerGame({
   id: 'laundry', name: 'גרביים', emoji: '🧦', color: '#4cc9f0', say: 'בואי נמצא זוג גרביים!',
   pack: 'laundry',
+  levels: [
+    { name: 'צבעים', emoji: '🔴' },
+    { name: 'ציורים דומים', emoji: '🎨' },
+    { name: 'פסים', emoji: '📏' },
+    { name: 'חיות ופרחים', emoji: '🌷' },
+    { name: 'הכל ביחד', emoji: '🧺' }
+  ],
   lines: ['בואי נמצא זוג גרביים!', 'גררי גרב אל הזוג שלה', 'מצאת זוג!', 'כל הגרביים בזוגות!', 'כמעט! נסי שוב'],
   mount(root, s) {
     if (!packOpen('laundry')) { root.innerHTML = ''; return; }
-    const COLORS = [['#ff4d6d', '❤️'], ['#3a86ff', '💙'], ['#ffd60a', '💛'], ['#2ec27e', '💚']];
-    let socks = shuffle(COLORS.flatMap((c, i) => [{ c: i, id: i + 'a' }, { c: i, id: i + 'b' }]));
-    let held = null, found = 0;
-    root.innerHTML = `<div class="ld"><h3>🧦</h3><div class="ld-floor"></div><div class="ld-basket">🧺 <b>0</b>/4</div></div>`;
+    const lv = s.level || 0;
+    const SETS = [
+      [
+        { key: 'r', c: '#ff4d6d', mark: '' },
+        { key: 'b', c: '#3a86ff', mark: '' },
+        { key: 'y', c: '#ffd60a', mark: '' }
+      ],
+      [
+        { key: 'h', c: '#ff4d6d', mark: '♥' },
+        { key: 's', c: '#ff6b8a', mark: '★' },
+        { key: 'd', c: '#ff85a1', mark: '●' },
+        { key: 't', c: '#e63956', mark: '▲' }
+      ],
+      [
+        { key: 'a', c: '#3a86ff', stripes: 2 },
+        { key: 'b', c: '#4cc9f0', stripes: 3 },
+        { key: 'c', c: '#4361ee', stripes: 2 },
+        { key: 'd', c: '#4895ef', stripes: 3 }
+      ],
+      [
+        { key: 'an', c: '#ffe5ec', mark: '🐶' },
+        { key: 'an', c: '#ffe5ec', mark: '🐱' },
+        { key: 'fl', c: '#e7f8e7', mark: '🌷' },
+        { key: 'fl', c: '#e7f8e7', mark: '🌻' },
+        { key: 'fd', c: '#fff4d6', mark: '🍎' },
+        { key: 'fd', c: '#fff4d6', mark: '🍌' }
+      ],
+      [
+        { key: 'p2', c: '#9b5de5', stripes: 2, mark: '' },
+        { key: 'p3', c: '#b388ff', stripes: 3, mark: '' },
+        { key: 'an', c: '#fff', mark: '🐶' },
+        { key: 'fl', c: '#fff', mark: '🌸' },
+        { key: 'fd', c: '#fff6e0', mark: '🍪' }
+      ]
+    ];
+    const spec = SETS[Math.min(lv, SETS.length - 1)];
+    const goal = spec.length;
+    let socks = shuffle(spec.flatMap((c, i) => [{ spec: c, id: i + 'a' }, { spec: c, id: i + 'b' }]));
+    let held = null, found = 0, misses = 0;
+    root.innerHTML = `<div class="ld"><h3>🧦</h3><div class="ld-floor"></div><div class="ld-basket">🧺 <b>0</b>/${goal}</div></div>`;
     const floor = $('.ld-floor', root), count = $('.ld-basket b', root);
+    function face(sk) {
+      const stripes = sk.spec.stripes ? `repeating-linear-gradient(180deg, ${sk.spec.c} 0 10px, #fff 10px 16px)` : sk.spec.c;
+      return stripes;
+    }
     function paint() {
       floor.innerHTML = '';
+      const cols = socks.length > 8 ? 4 : 3;
       socks.forEach((sk, i) => {
         if (sk.gone) return;
-        const b = el('button', 'ld-sock', '🧦');
-        b.style.setProperty('--c', COLORS[sk.c][0]);
-        b.style.left = (8 + (i % 4) * 23) + '%';
-        b.style.top = (12 + Math.floor(i / 4) * 42) + '%';
+        const b = el('button', 'ld-sock', `<span>${sk.spec.mark || '🧦'}</span>`);
+        b.style.background = face(sk);
+        b.style.left = (6 + (i % cols) * (88 / cols)) + '%';
+        b.style.top = (8 + Math.floor(i / cols) * 28) + '%';
         b.dataset.i = i;
         floor.appendChild(b);
         draggable(b, {
@@ -38,17 +86,24 @@ registerGame({
       pair(held, i); held = null;
     }
     function pair(a, b) {
-      if (socks[a].c !== socks[b].c) {
+      $$('.ld-sock', floor).forEach(el => el.classList.remove('lv-hint', 'on'));
+      if (socks[a].spec.key !== socks[b].spec.key) {
+        misses++;
         Sound.wrong(); Voice.say('כמעט! נסי שוב');
-        $$('.ld-sock', floor).forEach(el => el.classList.remove('on'));
+        if (misses >= 2) {
+          const mate = socks.findIndex((sk, i) => !sk.gone && i !== a && sk.spec.key === socks[a].spec.key);
+          const hint = mate >= 0 && $(`.ld-sock[data-i="${mate}"]`, floor);
+          if (hint) hint.classList.add('lv-hint');
+        }
         return false;
       }
+      misses = 0;
       socks[a].gone = socks[b].gone = true;
       found++; count.textContent = found;
       Sound.chime(); Voice.say('מצאת זוג!');
-      const c = center(floor); FX.burst(c.x, c.y, ['🧦', '✨', COLORS[socks[a].c][1]], 8, 30); Stars.add(c.x, c.y, 1);
+      const c = center(floor); FX.burst(c.x, c.y, ['🧦', '✨'], 8, 30); Stars.add(c.x, c.y, 1);
       paint();
-      if (found === 4) s.later(() => celebrate({ emoji: '🧺', title: 'כל הגרביים בזוגות!', stars: 3, again: () => App.restart() }), 700);
+      if (found === goal) s.later(() => celebrate({ emoji: '🧺', title: 'כל הגרביים בזוגות!', stars: 3, again: () => App.restart() }), 700);
       return true;
     }
     paint();

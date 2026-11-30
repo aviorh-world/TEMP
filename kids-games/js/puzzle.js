@@ -6,6 +6,12 @@ const PUZZLE = {
 
 registerGame({
   id: 'puzzle', name: 'פאזל', emoji: '🧩', color: '#43aa8b', say: 'פאזל! כמה חלקים?',
+  levels: [
+    { name: 'קל', emoji: '4️⃣' },
+    { name: 'עוד קצת', emoji: '9️⃣' },
+    { name: 'דומה', emoji: '🌫️' },
+    { name: 'אלוף', emoji: '🧩' }
+  ],
   lines: PUZZLE.lines,
   mount(root, s) {
     // תמונות מוכנות: סצנות של אימוג׳ים על רקע צבעוני
@@ -56,7 +62,9 @@ registerGame({
       });
     }
 
-    let N = 3;
+    const lv = s.level || 0;
+    const plan = [[2, .48], [3, .34], [3, .16], [4, .22]][lv] || [2, .48];
+    let N = plan[0], ghostOp = plan[1];
     function chooseSize() {
       root.innerHTML = `<div class="picker"><h3>🧩 כמה חלקים?</h3><div class="opts">
         ${[[2, '4', '#06d6a0'], [3, '9', '#ffd166'], [4, '16', '#ef476f']].map(([n, t, c], i) => `<button class="opt" data-n="${n}" style="--c:${c};--i:${i}"><span class="oe pz-grid g${n}">${'<i></i>'.repeat(n * n)}</span>${t}</button>`).join('')}</div></div>`;
@@ -116,7 +124,7 @@ registerGame({
       const full = await render(pic, Math.max(600, S * 2));
       if (!s.alive) return;
       ghost.width = ghost.height = S; ghost.getContext('2d').drawImage(full, 0, 0, S, S);
-      ghost.style.opacity = { 2: .35, 3: .25, 4: .18 }[N];
+      ghost.style.opacity = ghostOp;
       cells.style.gridTemplateColumns = `repeat(${N},1fr)`;
       cells.innerHTML = Array.from({ length: N * N }, (_, i) => `<i data-i="${i}"></i>`).join('');
       let left = N * N;
@@ -162,7 +170,7 @@ registerGame({
             if (left === 0) {
               board.classList.add('done'); Sound.tada();
               const c = center(board); FX.confetti(c.x, c.y, 70); Voice.say(['הפאזל מוכן!', pick(PRAISE)]);
-              s.later(() => celebrate({ emoji: '🧩', title: 'איזה יופי של פאזל!', stars: N, again: chooseSize }), 2200);
+              s.later(() => celebrate({ emoji: '🧩', title: 'איזה יופי של פאזל!', stars: 3, again: () => App.restart() }), 2200);
             }
             return true;
           }
@@ -171,6 +179,7 @@ registerGame({
       requestAnimationFrame(() => requestAnimationFrame(fitTray));
       Voice.say('גררי כל חלק למקום שלו');
     }
-    chooseSize();
+    const scenes = pics().filter(p => p.kind === 'scene');
+    play(scenes[lv % Math.max(1, scenes.length)] || pics()[0]);
   }
 });
