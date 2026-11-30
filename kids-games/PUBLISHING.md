@@ -8,7 +8,7 @@ Free games: balloons, shapes, memory, coloring, dog, music, hide, story.
 
 ## What you do by hand
 
-1. Replace `[החליפו בכתובת שלכם]` in `privacy.html` with a real email, in all three languages. Host the page (GitHub Pages is enough) and paste that URL into both consoles.
+1. The privacy contact is aviorh@gmail.com in `privacy.html` (Hebrew, English, and Spanish). Host the page (GitHub Pages is enough) and paste that URL into both consoles.
 2. Google Play Console: a one-time **$25** registration. New personal accounts must run a **closed test with 12 testers for 14 days** before production. This is Google’s rule, not something the project can skip.
 3. Apple Developer Program: **$99 per year**. A personal or organization account. Kids category needs the age band 5 and under.
 4. Create the app records. Android application id and iOS bundle id must both be the `appId` from `app.json`.
