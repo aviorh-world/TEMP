@@ -16,6 +16,12 @@ const DOCTOR = (() => {
 
 registerGame({
   id: 'doctor', name: 'רופאה לחיות', emoji: '🩺', color: '#4cc9f0', say: 'ברוכה הבאה למרפאה!',
+  levels: [
+    { name: 'אחד', emoji: '🧸' },
+    { name: 'שניים', emoji: '🐱' },
+    { name: 'שלוש', emoji: '🩺' },
+    { name: 'ארבע', emoji: '⭐' }
+  ],
   lines: DOCTOR.lines,
   mount(root, s) {
     const { TOOLS } = DOCTOR;
@@ -26,7 +32,7 @@ registerGame({
       { id: 'sea', pack: 'clinic-sea', e: '🐠', name: 'הים', animals: ['fish', 'crab', 'whale', 'octopus'], cases: DOCTOR.CASES }
     ].filter(g => packOpen(g.pack));
     let CASES = DOCTOR.CASES, ANIMALS = GROUPS[0].animals;
-    const PER = 4;
+    const PER = [1, 2, 3, 4][s.level || 0];
     let n = 0, cur = null, step = 0, busy = true, wrongs = 0;
     root.innerHTML = `<div class="dc"><div class="dc-top">${'<i>❤️</i>'.repeat(PER)}</div>
       <div class="dc-room"><div class="dc-bubble"></div><div class="dc-pat"><div class="dc-an animal"></div><div class="dc-fx"></div></div><div class="dc-bed"></div></div>
@@ -82,7 +88,7 @@ registerGame({
           s.later(() => { const c2 = center(an); const st = el('div', 'dc-sticker', pick(['⭐', '🌈', '🦄', '🍭', '🏅'])); fx.appendChild(st); Voice.say('הנה מדבקה בשבילך!'); Stars.add(c2.x, c2.y, 1); }, 3200);
           s.later(() => {
             pat.classList.remove('happy', 'enter'); an.classList.remove('happy');
-            if (n % PER === 0) celebrate({ emoji: '👩‍⚕️', title: 'את רופאה מצוינת!', stars: 3, again: () => { hearts.forEach(h => h.classList.remove('on')); nextPatient(); } });
+            if (n % PER === 0) celebrate({ emoji: '👩‍⚕️', title: 'את רופאה מצוינת!', stars: 3, again: () => App.restart() });
             else { Voice.say('הבא בתור!'); s.later(nextPatient, 900); }
           }, 5200);
         }

@@ -113,6 +113,12 @@ const COLORING = (() => {
 
 registerGame({
   id: 'coloring', name: 'דפי צביעה', emoji: '🖍️', color: '#ff9f1c', say: 'דפי צביעה! בחרי ציור',
+  levels: [
+    { name: 'אחד', emoji: '🦋' },
+    { name: 'שניים', emoji: '🏠' },
+    { name: 'עוד קצת', emoji: '🌸' },
+    { name: 'אלוף', emoji: '⭐' }
+  ],
   lines: () => [...PALETTE.map(p => p[0]), 'בחרי צבע ונגעי בציור', 'איזה ציור צבעוני!', 'קסם!', 'איזה יופי!', 'בחרי ציור'],
   mount(root, s) {
     const PAGES = COLORING.PAGES.filter(p => !p.pack || packOpen(p.pack));
@@ -134,7 +140,7 @@ registerGame({
       const fills = saved[pg.id] || [];
       root.innerHTML = `<div class="cpg"><div class="cp-stage">${svgOf(pg, fills)}</div>
         <div class="cp-bar"><div class="cp-pal">${PALETTE.map(([n, c], i) => `<button class="sw" data-i="${i}" style="--c:${c}" aria-label="${n}"></button>`).join('')}</div>
-        <div class="cp-tools"><button class="tool erase" aria-label="מחק">🧽</button><button class="tool magic" aria-label="קסם">🪄</button><button class="tool save" aria-label="שמור">💾</button><button class="tool back" aria-label="ציורים">🖼️</button></div></div></div>`;
+        <div class="cp-tools"><button class="tool erase" aria-label="מחק">🧽</button><button class="tool magic" aria-label="קסם">🪄</button><button class="tool save" aria-label="שמור">💾</button><button class="tool done" aria-label="סיימתי">✅</button></div></div></div>`;
       const svg = $('svg.cp', root), regs = $$('.r', svg);
       let color = PALETTE[0][1], erasing = false, won = regs.every(r => r.getAttribute('fill') !== '#ffffff');
       const sws = $$('.sw', root);
@@ -154,7 +160,7 @@ registerGame({
         won = true;
         s.later(() => {
           const c = center(svg); FX.confetti(c.x, c.y, 60); Sound.tada();
-          s.later(() => celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 2, again: chooser }), 900);
+          s.later(() => celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 2, again: () => App.restart() }), 900);
         }, 400);
       }
       svg.addEventListener('pointerdown', e => {
@@ -172,11 +178,13 @@ registerGame({
         regs.filter(r => r.getAttribute('fill') === '#ffffff').forEach((r, i) => s.later(() => paint(r, pick(PALETTE.slice(0, 11))[1]), i * 70));
         s.later(() => { store(); checkDone(); }, regs.length * 70 + 100);
       };
-      $('.back', root).onclick = () => { Sound.tap(); chooser(); };
+      $('.done', root).onclick = () => { Sound.tada(); celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 3, again: () => App.restart() }); };
       $('.save', root).onclick = () => { Sound.coin(); saveSVG(svg, pg.name); Voice.say('איזה יופי!'); };
       Voice.say('בחרי צבע ונגעי בציור');
     }
-    chooser();
+    const lv = s.level || 0;
+    const pickPage = PAGES[Math.min(lv, PAGES.length - 1)] || PAGES[0];
+    page(pickPage);
   }
 });
 

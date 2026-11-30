@@ -329,17 +329,28 @@ function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3,
   const o = el('div', 'celebrate');
   o.style.setProperty('--c', color);
   const shown = typeof I18n !== 'undefined' ? I18n.t(title) : title;
+  const g = App.cur, lv = App.level;
+  let next = null;
+  if (g && lv != null && g.levels && typeof Levels !== 'undefined') {
+    Levels.complete(g.id, lv, stars);
+    if (lv + 1 < g.levels.length && Levels.unlocked(g, lv + 1)) next = lv + 1;
+  }
+  const againLabel = typeof I18n !== 'undefined' ? I18n.t('עוד פעם') : 'עוד פעם';
+  const homeLabel = typeof I18n !== 'undefined' ? I18n.t('לתפריט') : 'לתפריט';
+  const nextLabel = typeof I18n !== 'undefined' ? I18n.t('השלב הבא') : 'השלב הבא';
   o.innerHTML = `<div class="ce">${emoji}</div><h2>${shown}</h2>
-    <div class="cstars">${Array.from({ length: stars }, (_, i) => `<span style="--i:${i}">⭐</span>`).join('')}</div>
-    <div class="cbtns"><button class="again" aria-label="${typeof I18n !== 'undefined' ? I18n.t('עוד פעם') : 'עוד פעם'}">🔁</button><button class="tohome" aria-label="${typeof I18n !== 'undefined' ? I18n.t('לתפריט') : 'לתפריט'}">🏠</button></div>`;
+    <div class="cstars">${Array.from({ length: Math.min(3, stars) }, (_, i) => `<span style="--i:${i}">⭐</span>`).join('')}</div>
+    <div class="cbtns"><button class="again" aria-label="${againLabel}">🔁</button>${next != null ? `<button class="tonext" aria-label="${nextLabel}">▶️</button>` : ''}<button class="tohome" aria-label="${homeLabel}">🏠</button></div>`;
   document.body.appendChild(o);
-  Sound.tada(); Voice.say(say || title);
+  Sound.tada(); Voice.say(say || (next != null ? [title, 'השלב הבא'] : title));
   FX.confetti(innerWidth / 2, innerHeight * .35, 90);
   setTimeout(() => FX.confetti(innerWidth * .2, innerHeight * .3, 40), 400);
   setTimeout(() => FX.confetti(innerWidth * .8, innerHeight * .3, 40), 700);
-  setTimeout(() => { const c = center($('.cstars', o)); Stars.add(c.x, c.y, stars); }, 900);
+  setTimeout(() => { const c = center($('.cstars', o)); Stars.add(c.x, c.y, Math.min(3, stars)); }, 900);
   const close = () => o.remove();
   $('.again', o).onclick = () => { Sound.tap(); close(); again && again(); };
+  const nx = $('.tonext', o);
+  if (nx) nx.onclick = () => { Sound.tap(); close(); App.play(g, next); };
   $('.tohome', o).onclick = () => { Sound.tap(); close(); App.menu(); };
   App.overlay = o;
 }

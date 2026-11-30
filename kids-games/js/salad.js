@@ -10,9 +10,18 @@ const SALAD = {
 
 registerGame({
   id: 'salad', name: 'סלט ירקות', emoji: '🥗', color: '#55a630', say: 'בואי נכין סלט ירקות!',
+  levels: [
+    { name: 'מעט', emoji: '🍅' },
+    { name: 'עוד קצת', emoji: '🥒' },
+    { name: 'מהר', emoji: '🥕' },
+    { name: 'אלוף', emoji: '🥗' }
+  ],
   lines: SALAD.lines,
   mount(root, s) {
-    const { VEG, NOT } = SALAD;
+    const lv = s.level || 0;
+    const scale = [0.5, 0.75, 1, 1][lv];
+    const VEG = SALAD.VEG.map(v => [v[0], v[1], Math.max(1, Math.round(v[2] * scale)), v[3]]);
+    const { NOT } = SALAD;
     root.innerHTML = `<div class="sl"><canvas></canvas><div class="sl-need"></div><div class="sl-bowl">🥣<div class="sl-in"></div></div></div>`;
     const wrap = $('.sl', root), cv = $('canvas', root), ctx = cv.getContext('2d'), needEl = $('.sl-need', root), bowlIn = $('.sl-in', root);
     let W, H, DPR;
@@ -24,7 +33,7 @@ registerGame({
     const paintNeed = () => { needEl.innerHTML = VEG.map(([e, , n]) => `<span class="${(got[e] || 0) >= n ? 'ok' : ''}">${e}<b>${Math.min(got[e] || 0, n)}/${n}</b></span>`).join(''); };
     paintNeed();
     // קצב: מתחיל מהר (1.25) ומאט עד 0.75 לאורך כ־40 שניות
-    const pace = () => Math.max(.75, 1.25 - t / 80);
+    const pace = () => Math.max([.95, .85, .75, .68][lv], [1.55, 1.35, 1.2, 1.1][lv] - t / 90);
     const SZ = () => Math.max(56, Math.min(W, H) * .12);
 
     function launch() {

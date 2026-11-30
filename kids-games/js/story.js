@@ -256,6 +256,12 @@ const SD = {
 
 registerGame({
   id: 'story', name: 'סיפורים', emoji: '📖', color: '#9d8df1', say: 'בואי נקרא סיפור!',
+  levels: [
+    { name: 'קצר', emoji: '📖' },
+    { name: 'עוד קצת', emoji: '🌙' },
+    { name: 'בחירה', emoji: '💛' },
+    { name: 'אלוף', emoji: '⭐' }
+  ],
   lines: STORY.lines,
   mount(root, s) {
     const { STORIES } = STORY;
@@ -414,7 +420,7 @@ registerGame({
         sayPage();
         if (next === 0) {
           const cc = center(wrap); s.later(() => { FX.confetti(cc.x, cc.y * .6, 70); Sound.tada(); Stars.add(cc.x, cc.y, 2); }, 1500);
-          s.later(() => celebrate({ emoji: '📖', title: 'הסוף! איזה סיפור יפה', say: 'עוד פעם את הסיפור?', stars: 2, again: chooser }), 7000);
+          s.later(() => celebrate({ emoji: '📖', title: 'הסוף! איזה סיפור יפה', say: 'עוד פעם את הסיפור?', stars: 2, again: () => App.restart() }), 7000);
         }
       }
       nextB.onclick = () => { Sound.tap(); const nx = st.P[page][2]; if (typeof nx === 'number' && nx) show(nx); };
@@ -423,6 +429,7 @@ registerGame({
     }
 
     s.onFrame(dt => { t += dt; pt += dt; if (story && c) drawScene(c, W, H, story.P[page][0], t, pt); });
-    chooser();
+    const list = STORIES.filter(st => !st.pack || packOpen(st.pack));
+    play(list[Math.min(s.level || 0, list.length - 1)]);
   }
 });

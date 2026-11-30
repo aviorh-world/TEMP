@@ -28,13 +28,20 @@ const SHOP = (() => {
 
 registerGame({
   id: 'shop', name: 'החנות', emoji: '🛒', color: '#f9844a', say: 'החנות פתוחה!',
+  levels: [
+    { name: 'אחד', emoji: '🍎' },
+    { name: 'שניים', emoji: '🍌' },
+    { name: 'שלוש', emoji: '🛒' },
+    { name: 'אלוף', emoji: '🪙' }
+  ],
   lines: SHOP.lines,
   mount(root, s) {
     const { NUMS } = SHOP;
     let stall = SHOP.STALLS.filter(s => packOpen(s.pack))[0];
     let ITEMS = stall.items;
     const CUSTOMERS = ['🐻', '🐰', '🐼', '🦊', '🐸', '🐷', '🐨', '🐵'];
-    const PER = 5;
+    const stage = s.level || 0;
+    const PER = [2, 3, 4, 5][stage];
     let served = 0, order = [], basket = {}, busy = true;
     root.innerHTML = `<div class="sp"><div class="sp-top"><div class="sp-cust"><span class="sp-an"></span><div class="sp-bubble"></div></div><div class="sp-coins">🪙 <b>0</b></div></div>
       <div class="sp-mid"><div class="sp-basket"><div class="sp-in"></div><span class="sp-bk">🧺</span></div><div class="sp-reg">🧾</div></div>
@@ -55,7 +62,7 @@ registerGame({
     }
     function nextCustomer() {
       busy = true; basket = {}; paintBasket();
-      const lv = Math.min(served, 4), types = lv >= 2 ? 2 : 1, max = Math.min(2 + lv, 5);
+      const types = stage >= 2 ? 2 : 1, max = [2, 2, 3, 4][stage];
       order = shuffle(ITEMS.map((_, i) => i)).slice(0, types).map(i => [i, randi(1, max)]);
       an.textContent = pick(CUSTOMERS); an.parentNode.classList.remove('bye'); an.parentNode.classList.add('enter');
       paintOrder();
@@ -92,7 +99,7 @@ registerGame({
       }, 1500);
       s.later(() => { an.parentNode.classList.remove('enter'); an.parentNode.classList.add('bye'); served++; const c = center(an); Stars.add(c.x, c.y, 1); }, 3300);
       s.later(() => {
-        if (served % PER === 0) celebrate({ emoji: '🛒', title: 'את מוכרת מצוינת!', stars: 3, again: nextCustomer });
+        if (served % PER === 0) celebrate({ emoji: '🛒', title: 'את מוכרת מצוינת!', stars: 3, again: () => App.restart() });
         else { Voice.say('הלקוח הבא!'); s.later(nextCustomer, 900); }
       }, 4300);
     }

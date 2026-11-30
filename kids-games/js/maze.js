@@ -10,6 +10,12 @@ const MAZE = (() => {
 
 registerGame({
   id: 'maze', name: 'מבוך', emoji: '🌀', color: '#118ab2', say: 'מבוך! בחרי שלב',
+  levels: [
+    { name: 'קטן', emoji: '🐭' },
+    { name: 'עוד קצת', emoji: '🐰' },
+    { name: 'גדול', emoji: '🐶' },
+    { name: 'ענק', emoji: '⭐' }
+  ],
   lines: MAZE.lines,
   mount(root, s) {
     const { LEVELS, HEROES } = MAZE;
@@ -41,7 +47,7 @@ registerGame({
 
     function play(lv) {
       clearWin();
-      const { n, name } = LEVELS[lv], [hero, goalE, intro] = HEROES[lv];
+      const sizes = [6, 8, 11, 14], n = sizes[lv] || 8, name = (LEVELS[Math.min(lv, 2)] || LEVELS[0]).name, [hero, goalE, intro] = HEROES[Math.min(lv, 2)];
       const walls = gen(n), goal = n * n - 1;
       let pos = 0, busy = false, saidHalf = false, saidNear = false, visited = new Set([0]);
       // מרחק מכל תא ליעד (לעידוד "כמעט הגעת")
@@ -129,13 +135,17 @@ registerGame({
         const c = center(heroEl); FX.confetti(c.x, c.y, 60); FX.burst(c.x, c.y, ['⭐', '💖', goalE], 12, 40);
         Voice.say(['הגעת! מצאת את הדרך!', pick(PRAISE)]); Stars.add(c.x, c.y, lv + 1);
         Store.set('mazeDone', Math.max(Store.get('mazeDone', 0), lv + 1));
-        s.later(() => {
-          if (lv < 2) celebrate({ emoji: goalE, title: 'עברת לשלב הבא!', stars: lv + 1, again: () => play(lv + 1) });
-          else celebrate({ emoji: '🏆', title: 'סיימת את כל המבוכים!', stars: 3, again: chooser });
-        }, 1800);
+        s.later(() => celebrate({ emoji: goalE, title: 'הגעת! מצאת את הדרך!', stars: 3, again: () => App.restart() }), 1800);
+        return;
       }
       Voice.say([name, intro, 'גררי עם האצבע על השביל']);
+      s.later(() => {
+        if (!s.alive || busy || pos === goal) return;
+        const next = nbrs(pos).slice().sort((a, b) => distTo[a] - distTo[b])[0];
+        if (next == null) return;
+        pos = next; visited.add(pos); place(); Sound.chime(); Voice.say('כמעט הגעת!');
+      }, 22000);
     }
-    chooser();
+    play(s.level || 0);
   }
 });

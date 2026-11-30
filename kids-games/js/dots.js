@@ -22,11 +22,21 @@ const DOTS = (() => {
 
 registerGame({
   id: 'dots', name: 'חברי את הנקודות', emoji: '🔢', color: '#06d6a0', say: 'חברי את הנקודות לפי המספרים!',
+  levels: [
+    { name: 'קל', emoji: '💎' },
+    { name: 'עוד קצת', emoji: '⛵' },
+    { name: 'עשר', emoji: '⭐' },
+    { name: 'אלוף', emoji: '🖍️' }
+  ],
   lines: DOTS.lines,
   mount(root, s) {
     const { NUMS, PICS } = DOTS;
-    let order = shuffle(PICS.map((_, i) => i)), round = 0;
-    root.innerHTML = `<div class="dt"><div class="sh-dots">${order.slice(0, 5).map(() => '<i></i>').join('')}</div><div class="dt-stage"></div></div>`;
+    const lv = s.level || 0;
+    const maxPts = [6, 8, 10, 99][lv], howMany = [1, 2, 3, 5][lv];
+    let pool = PICS.map((p, i) => i).filter(i => PICS[i].pts.length <= maxPts);
+    if (!pool.length) pool = PICS.map((_, i) => i);
+    let order = shuffle(pool).slice(0, howMany), round = 0;
+    root.innerHTML = `<div class="dt"><div class="sh-dots">${order.map(() => '<i></i>').join('')}</div><div class="dt-stage"></div></div>`;
     const stage = $('.dt-stage', root);
 
     function start() {
@@ -94,8 +104,8 @@ registerGame({
         }, 2200);
         s.later(() => {
           round++;
-          if (round < 5) start();
-          else celebrate({ emoji: '🖍️', title: 'איזה ציורים יפים!', stars: 3, again: () => { order = shuffle(order); round = 0; start(); } });
+          if (round < order.length) start();
+          else celebrate({ emoji: '🖍️', title: 'איזה ציורים יפים!', stars: 3, again: () => App.restart() });
         }, 5600);
       }
     }

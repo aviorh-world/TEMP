@@ -11,11 +11,17 @@ const TIDY = (() => {
 
 registerGame({
   id: 'tidy', name: 'מסדרים את החדר', emoji: '🧸', color: '#ffb703', say: 'בואי נסדר את החדר!',
+  levels: [
+    { name: 'מעט', emoji: '🧸' },
+    { name: 'שישה', emoji: '👕' },
+    { name: 'שמונה', emoji: '📚' },
+    { name: 'עשרה', emoji: '✨' }
+  ],
   lines: TIDY.lines,
   mount(root, s) {
     const { BINS, ITEMS } = TIDY;
-    const COUNTS = [6, 8, 10];
-    let round = 0, left = 0;
+    const COUNTS = [[4, 6, 8, 10][s.level || 0]];
+    let round = 0, left = 0, misses = 0;
     root.innerHTML = `<div class="td"><div class="sh-dots">${COUNTS.map(() => '<i></i>').join('')}</div>
       <div class="td-floor"></div>
       <div class="td-bins">${BINS.map(([k, e, n]) => `<div class="td-bin" data-k="${k}"><span class="be">${e}</span><span class="bn">${n.replace('ה', '')}</span><span class="bc"></span></div>`).join('')}</div></div>`;
@@ -41,8 +47,9 @@ registerGame({
             const bin = $$('.td-bin', root).find(b => hit(b, x, y, 24));
             if (!bin) return false;
             if (bin.dataset.k !== k) {
-              Sound.wrong(); bin.classList.remove('shake'); void bin.offsetWidth; bin.classList.add('shake');
+              misses++; Sound.wrong(); bin.classList.remove('shake'); void bin.offsetWidth; bin.classList.add('shake');
               Voice.say(`זה הולך ל${BINS.find(b => b[0] === k)[2]}`);
+              if (misses >= 2) { const good = $$('.td-bin', root).find(b => b.dataset.k === k); if (good) good.classList.add('lv-hint'); }
               return false;
             }
             it.remove(); left--;
@@ -65,7 +72,7 @@ registerGame({
       s.later(() => {
         round++;
         if (round < COUNTS.length) start();
-        else celebrate({ emoji: '🧹', title: 'החדר מסודר! כל הכבוד!', stars: 3, again: () => { round = 0; start(); } });
+        else celebrate({ emoji: '🧹', title: 'החדר מסודר! כל הכבוד!', stars: 3, again: () => App.restart() });
       }, 2600);
     }
     start();

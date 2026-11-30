@@ -9,7 +9,7 @@ const CATS = [
 ];
 
 const App = {
-  scope: null, overlay: null, cur: null, paused: false, pauseEl: null, cat: Store.get('cat', 'all'),
+  scope: null, overlay: null, cur: null, level: null, paused: false, pauseEl: null, cat: Store.get('cat', 'all'),
   show(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); },
   menu() {
     this.stop();
@@ -46,11 +46,26 @@ const App = {
     if (g && !Access.canPlay(g.id)) { askGrownup(g); return; }
     this.stop();
     this.cur = g;
+    this.level = null;
     $('#game').style.setProperty('--gc', g.color);
     $('#gtitle').textContent = g.emoji + ' ' + g.name;
     this.show('game'); Stars.render();
     const root = $('#groot'); root.innerHTML = '';
+    if (g.levels && g.levels.length) Levels.mount(root, g);
+    else this.play(g, 0);
+  },
+  /* מתחילים שלב שכבר נבחר. stop() מאפס את המשחק, לכן שומרים את הבחירה כאן. */
+  play(g, i) {
+    this.stop();
+    this.cur = g;
+    this.level = i;
+    $('#game').style.setProperty('--gc', g.color);
+    const step = g.levels && g.levels[i];
+    $('#gtitle').textContent = g.emoji + ' ' + g.name + (step ? ' · ' + I18n.t(step.name) : '');
+    this.show('game'); Stars.render();
+    const root = $('#groot'); root.innerHTML = '';
     this.scope = makeScope();
+    this.scope.level = i;
     Voice.say(g.say || g.name);
     g.mount(root, this.scope);
     I18n.touch(root);
@@ -65,7 +80,13 @@ const App = {
     this.cur = null;
     $('#groot').innerHTML = '';
   },
-  restart() { if (this.cur) { Sound.tap(); this.open(this.cur); } },
+  restart() {
+    if (!this.cur) return;
+    Sound.tap();
+    const g = this.cur, i = this.level;
+    if (i == null) this.open(g);
+    else this.play(g, i);
+  },
   togglePause() {
     if (!this.scope || !this.cur) return;
     this.paused = !this.paused;

@@ -41,6 +41,12 @@ const CAR_LINES = {
 registerGame({
   lines: () => Object.values(CAR_LINES).flat(),
   id: 'cars', name: 'מרוץ מכוניות', emoji: '🏎️', color: '#2ec27e', say: 'מרוץ מכוניות! בחרי מכונית',
+  levels: [
+    { name: 'קצר', emoji: '🚗' },
+    { name: 'עוד קצת', emoji: '🏎️' },
+    { name: 'מהר', emoji: '💨' },
+    { name: 'אלוף', emoji: '🏁' }
+  ],
   mount(root, s) {
     const CAR_COLORS = ['#ff4d6d', '#3a86ff', '#ffc300', '#9b5de5', '#ff8c1a', '#2ec27e'];
     const RIVALS = [['🐻', '#c08552'], ['🐰', '#cdb4db'], ['🦊', '#ff9f1c'], ['🐸', '#90be6d'], ['🐼', '#bdb2ff']];
@@ -72,7 +78,8 @@ registerGame({
 
     // יחידות מהירות ביחס לגובה המסך, כך שהמרוץ נמשך כ־2 דקות בכל מסך
     const CRUISE = () => H * .68, FAST = () => H * 1.0, ACC = () => H * .5, BR = () => H * 1.5, BOOST = () => H * .22;
-    const TRACK = () => H * 104;
+    const raceLv = s.level || 0;
+    const TRACK = () => H * [48, 70, 88, 104][raceLv];
 
     let myColor = CAR_COLORS[0], running = false, started = false;
     let dist = 0, speed = 0, lane = 1, px = 0, stopped = false, turbo = false, boostT = 0;
@@ -108,7 +115,8 @@ registerGame({
       const grid = [[0, 1.5], [2, 1.5], [1, 3], [0, 4.5], [2, 4.5]];
       const bases = shuffle([.62, .7, .78, .86, .92]);
       // לכל מתחרה מרחק והמתנה משלו, כדי שלא ייצרו "קיר" על כל הנתיבים
-      rivals = RIVALS.map(([e, c], i) => ({ e, c, lane: grid[i][0], x: laneX(grid[i][0]), d: grid[i][1] * ch * 1.2, speed: 0, base: bases[i], cool: 0, fin: 0, far: 1.8 + i * .7, slow: .5 + i * .03 }));
+      const rivalSlow = [0.72, 0.84, 0.93, 1][raceLv];
+      rivals = RIVALS.map(([e, c], i) => ({ e, c, lane: grid[i][0], x: laneX(grid[i][0]), d: grid[i][1] * ch * 1.2, speed: 0, base: bases[i] * rivalSlow, cool: 0, fin: 0, far: 1.8 + i * .7, slow: .5 + i * .03 }));
       gems = []; parts = []; finished = 0; place = 6; done = false; saidHalf = saidNear = false;
       gemCount = 0; streak = 0; gemsEl.querySelector('b').textContent = 0; nextGem = H * 1.2;
       running = true; started = false;

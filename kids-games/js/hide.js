@@ -12,18 +12,27 @@ const HIDE = (() => {
 
 registerGame({
   id: 'hide', name: 'מחבואים', emoji: '🙈', color: '#8ac926', say: 'מחבואים! החיות מתחבאות...',
+  levels: [
+    { name: 'שתיים', emoji: '🐰' },
+    { name: 'שלוש', emoji: '🐱' },
+    { name: 'ארבע', emoji: '🐶' },
+    { name: 'חמישה', emoji: '🙈' }
+  ],
   lines: HIDE.lines,
   mount(root, s) {
     const { ANIMALS, where, found, notMe } = HIDE;
     const SPOTS = [['🌳', 14, 46], ['🎁', 40, 78], ['☁️', 34, 16], ['🏠', 66, 44], ['🌷', 88, 80], ['🧺', 12, 82], ['🚗', 64, 78], ['🌲', 90, 42]];
-    const ROUNDS = 5;
-    let round = 0, target = null, busy = true, hid = [];
+    const lv = s.level || 0;
+    const ROUNDS = [2, 3, 4, 5][lv];
+    const peekMs = [4200, 3200, 2400, 1800][lv];
+    const howMany = [2, 3, 4, 5][lv];
+    let round = 0, target = null, busy = true, hid = [], misses = 0;
     root.innerHTML = `<div class="hd"><div class="hd-top"><div class="hd-ask"></div><div class="sh-dots">${'<i></i>'.repeat(ROUNDS)}</div></div><div class="hd-scene"></div></div>`;
     const scene = $('.hd-scene', root), ask = $('.hd-ask', root);
 
     function hideAll() {
       busy = true;
-      const n = Math.min(3 + Math.floor(round / 2), 5);
+      const n = howMany; misses = 0;
       const spots = shuffle(SPOTS.map((_, i) => i));
       const who = shuffle(ANIMALS).slice(0, n);
       hid = SPOTS.map(() => null); who.forEach((a, i) => hid[spots[i]] = a);
@@ -45,8 +54,8 @@ registerGame({
       // החיות רצות להתחבא
       // בהתחלה רואים איפה כל אחד מתחבא, ואז כולם מתחבאים לגמרי – צריך לזכור
       scene.classList.add('peek'); Voice.say('תסתכלי טוב איפה כולם מתחבאים!');
-      s.later(() => { scene.classList.remove('peek'); Sound.whoosh(); }, 3000);
-      s.later(() => { Voice.say(where(target)); busy = false; }, 3500);
+      s.later(() => { scene.classList.remove('peek'); Sound.whoosh(); }, peekMs);
+      s.later(() => { Voice.say(where(target)); busy = false; }, peekMs + 500);
       $$('.hd-spot', scene).forEach(b => b.onclick = () => look(+b.dataset.i, b));
     }
 
@@ -64,6 +73,8 @@ registerGame({
           else celebrate({ emoji: '🙈', title: 'מצאת את כולם!', stars: 3, again: () => { round = 0; hideAll(); } });
         }, 2600);
       } else if (a) {
+        misses++;
+        if (misses >= 2) { const btn = $$('.hd-spot', scene).find(x => hid[+x.dataset.i] === target); if (btn) btn.classList.add('lv-hint'); }
         Voice.say([notMe(a), where(target)]);
         FX.burst(c.x, c.y, ['😄'], 3, 26);
         s.later(() => b.classList.remove('open'), 2400);

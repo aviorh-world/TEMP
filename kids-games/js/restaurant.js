@@ -6,11 +6,18 @@ const REST_THANKS = ['יאמי! תודה!', 'טעים מאוד! תודה רבה!
 registerGame({
   lines: [...REST_ORDER, ...REST_WRONG, ...REST_THANKS, 'כל הכבוד, שפית!'],
   id: 'restaurant', name: 'המסעדה', emoji: '🍔', color: '#ff8a5b', say: 'המסעדה! בואי נכין לחיות אוכל',
+  levels: [
+    { name: 'שניים', emoji: '🍔' },
+    { name: 'שלוש', emoji: '🍟' },
+    { name: 'ארבע', emoji: '🥤' },
+    { name: 'חמישה', emoji: '👩‍🍳' }
+  ],
   mount(root, s) {
     const ANIMALS = ['🐻', '🐰', '🐼', '🦊', '🐸', '🐷', '🐨', '🐯', '🐵', '🐮', '🦁', '🐱', '🐹', '🐧'];
     const NAMES = { lettuce: 'חסה', tomato: 'עגבנייה' };   // בלי גבינה – המבורגר בשרי וכשר
     const DRINKS = { drink_o: ['#ffa62b', 'מיץ תפוזים'], drink_p: ['#ff6fae', 'מיץ תות'], drink_b: ['#4cc9f0', 'מיץ כחול'] };
-    const PER_ROUND = 5;
+    const stage = s.level || 0;
+    const PER_ROUND = [2, 3, 4, 5][stage];
 
     root.innerHTML = `<div class="rs">
       <div class="rs-street">
@@ -40,15 +47,15 @@ registerGame({
       trays.appendChild(b);
     });
 
-    let served = 0, order = null, built = new Set(), busy = true, lastAdded = null;
+    let served = 0, order = null, built = new Set(), busy = true, lastAdded = null, misses = 0;
 
     function newOrder() {
-      const extras = shuffle(['lettuce', 'tomato']).slice(0, randi(0, Math.min(2, served + 1)));
+      const extras = shuffle(['lettuce', 'tomato']).slice(0, randi(0, [0, 1, 2, 2][stage]));
       const mid = shuffle(['patty', ...extras]);
       return {
         mid,
-        fries: served > 0 && Math.random() < .5,
-        drink: served > 1 || Math.random() < .5 ? pick(Object.keys(DRINKS)) : null
+        fries: stage > 0 && Math.random() < .7,
+        drink: stage > 1 ? pick(Object.keys(DRINKS)) : null
       };
     }
     const needed = () => [...order.mid, ...(order.fries ? ['fries'] : []), ...(order.drink ? [order.drink] : [])];
@@ -86,6 +93,12 @@ registerGame({
       if (busy) return;
       if (built.has(k)) { Sound.tap(); return; }
       if (!needed().includes(k)) {
+        misses++;
+        if (misses >= 2) {
+          const need = needed().find(x => !built.has(x));
+          const good = $$('.tray', trays).find(t => t.dataset.k === need);
+          if (good) good.classList.add('lv-hint');
+        }
         btn.classList.remove('shake'); void btn.offsetWidth; btn.classList.add('shake');
         bubble.classList.remove('shake'); void bubble.offsetWidth; bubble.classList.add('shake');
         Sound.wrong();
@@ -120,7 +133,7 @@ registerGame({
       s.later(() => { bubble.classList.add('hide'); cust.classList.add('walk', 'away'); }, 3100);
       s.later(() => {
         if (served % PER_ROUND === 0) {
-          celebrate({ emoji: '👩‍🍳', title: 'כל הכבוד, שפית!', again: () => { $$('.rs-count i', root).forEach(i => i.classList.remove('on')); nextCustomer(); } });
+          celebrate({ emoji: '👩‍🍳', title: 'כל הכבוד, שפית!', again: () => App.restart() });
         } else nextCustomer();
       }, 3900);
     }
