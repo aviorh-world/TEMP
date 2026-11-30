@@ -1,7 +1,7 @@
 'use strict';
 /* שלבים משותפים. כל משחק מצהיר levels: [{ name, emoji }].
-   משחק חינם: כל השלבים פתוחים. משחק אחר: שלב 1 פתוח, והבא נפתח אחרי שמסיימים.
-   המשחק כולו נעול או פתוח – אין נעילה נפרדת לשלב. */
+   שלב 1 פתוח, והבא נפתח אחרי שמסיימים את הקודם — גם במשחקים החינמיים.
+   משחק שאינו ב-FREE_GAMES נעול כולו עד full_unlock. אין נעילה נפרדת לשלב. */
 const Levels = {
   read(id) {
     const all = Store.get('levels', {});
@@ -13,11 +13,9 @@ const Levels = {
     all[id] = { done: d.done, stars: d.stars };
     Store.set('levels', all);
   },
-  free(id) { return typeof Access !== 'undefined' && Access.free(id); },
   unlocked(g, i) {
     if (!g || !g.levels || i < 0 || i >= g.levels.length) return false;
     if (i === 0) return true;
-    if (this.free(g.id)) return true;
     return !!this.read(g.id).done[i - 1];
   },
   complete(id, i, stars) {

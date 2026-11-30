@@ -58,17 +58,19 @@ const I18n = {
     ['בן', 'Boy', 'Niño'],
     ['הקריינות והטקסטים יפנו בלשון המתאימה', 'Stories and buttons use girl or boy words in Hebrew', 'En hebreo, las frases usan palabras de niña o niño'],
     ['בחרי שפה', 'Pick a language', 'Elige un idioma'],
+    ['ילדה או ילד?', 'Girl or boy?', '¿Niña o niño?'],
+    ['לשלבים', 'Stages', 'Niveles'],
     /* מחמאות */
     ['כל הכבוד!', 'Great job!', '¡Muy bien!'],
     ['מעולה!', 'Excellent!', '¡Excelente!'],
     ['איזה יופי!', 'So nice!', '¡Qué bonito!'],
     ['וואו!', 'Wow!', '¡Guau!'],
-    ['את אלופה!', 'You did it!', '¡Lo lograste!'],
+    ['את אלופה!', 'You did it!', { f: '¡Lo lograste, campeona!', m: '¡Lo lograste, campeón!' }],
     ['מדהים!', 'Amazing!', '¡Increíble!'],
     ['יופי של עבודה!', 'Nice work!', '¡Buen trabajo!'],
     ['נהדר!', 'Wonderful!', '¡Fantástico!'],
     ['ממש טוב!', 'Really good!', '¡Muy bueno!'],
-    ['את גאונה!', 'Super smart!', '¡Qué listo!'],
+    ['את גאונה!', 'Super smart!', { f: '¡Qué lista!', m: '¡Qué listo!' }],
     ['איזו חכמה!', 'So clever!', '¡Qué inteligente!'],
     ['בדיוק ככה!', 'Just like that!', '¡Así, justo así!'],
     ['כמעט! נסי שוב', 'Almost! Try again', '¡Casi! Prueba otra vez'],
@@ -109,7 +111,7 @@ const I18n = {
     ['חברי את הנקודות', 'Connect the dots', 'Une los puntos'],
     ['חברי את הנקודות לפי המספרים!', 'Connect the dots in order!', '¡Une los puntos por los números!'],
     ['רופאה לחיות', 'Animal doctor', 'Doctora de animales'],
-    ['ברוכה הבאה למרפאה!', 'Welcome to the clinic!', '¡Bienvenida a la clínica!'],
+    ['ברוכה הבאה למרפאה!', 'Welcome to the clinic!', { f: '¡Bienvenida a la clínica!', m: '¡Bienvenido a la clínica!' }],
     ['מחבואים', 'Hide and seek', 'Escondite'],
     ['מחבואים! החיות מתחבאות...', 'Hide and seek! The animals are hiding...', '¡Escondite! Los animales se esconden...'],
     ['מסדרים את החדר', 'Tidy the room', 'Ordenar el cuarto'],
@@ -140,11 +142,11 @@ const I18n = {
     ['איזה ציור צבעוני!', 'What a colorful picture!', '¡Qué dibujo tan colorido!'],
     ['איזה ציור יפה!', 'What a pretty picture!', '¡Qué dibujo tan bonito!'],
     ['איזה יופי של פאזל!', 'What a lovely puzzle!', '¡Qué puzzle tan bonito!'],
-    ['את מוכרת מצוינת!', 'You are a great shopkeeper!', '¡Eres una vendedora genial!'],
+    ['את מוכרת מצוינת!', 'You are a great shopkeeper!', { f: '¡Eres una vendedora genial!', m: '¡Eres un vendedor genial!' }],
     ['את אלופה של צורות וצבעים!', 'You are a shapes and colors star!', '¡Eres una estrella de formas y colores!'],
-    ['את בלשית אמיתית!', 'You are a real detective!', '¡Eres una detective de verdad!'],
-    ['את חברה אמיתית!', 'You are a kind friend!', '¡Eres una amiga de verdad!'],
-    ['את טבחית מעולה!', 'You are a super cook!', '¡Eres una cocinera genial!'],
+    ['את בלשית אמיתית!', 'You are a real detective!', { f: '¡Eres una detective de verdad!', m: '¡Eres un detective de verdad!' }],
+    ['את חברה אמיתית!', 'You are a kind friend!', { f: '¡Eres una amiga de verdad!', m: '¡Eres un amigo de verdad!' }],
+    ['את טבחית מעולה!', 'You are a super cook!', { f: '¡Eres una cocinera genial!', m: '¡Eres un cocinero genial!' }],
     ['את במקום הראשון!', 'You are in first place!', '¡Vas en primer lugar!'],
     ['הגעת לטירה! ניצחת!', 'You reached the castle! You win!', '¡Llegaste al castillo! ¡Ganaste!'],
     ['הגעת הביתה! כל הכבוד!', 'You made it home! Great job!', '¡Llegaste a casa! ¡Muy bien!'],
@@ -405,7 +407,7 @@ const I18n = {
     ['דינג! הפיצה מוכנה!', 'Ding! The pizza is ready!', '¡Ding! ¡La pizza está lista!'],
     ['וואו! איזו נסיכה יפה!', 'Wow! What a pretty princess!', '¡Guau! ¡Qué princesa tan bonita!'],
     ['איזה יופי ניגנת!', 'You played so nicely!', '¡Qué bien tocaste!'],
-    ['את מוזיקאית אמיתית!', 'You are a real musician!', '¡Eres una música de verdad!'],
+    ['את מוזיקאית אמיתית!', 'You are a real musician!', { f: '¡Eres una música de verdad!', m: '¡Eres un músico de verdad!' }],
     ['פסנתר!', 'Piano!', '¡Piano!'],
     ['תופים!', 'Drums!', '¡Tambores!'],
     ['שירים!', 'Songs!', '¡Canciones!'],
@@ -448,9 +450,9 @@ const I18n = {
     ['אופס, תסתכלי בבועה', 'Oops, look at the bubble', 'Ups, mira la burbuja'],
     ['הבא בתור!', 'Next in line!', '¡El siguiente!'],
     ['הנה מדבקה בשבילך!', 'Here is a sticker for you!', '¡Una pegatina para ti!'],
-    ['תודה דוקטורית! עכשיו הרבה יותר טוב לי!', 'Thank you doctor! I feel much better!', '¡Gracias doctora! ¡Ya me siento mejor!'],
-    ['את רופאה מצוינת!', 'You are an excellent doctor!', '¡Eres una doctora excelente!'],
-    ['ברוכה הבאה', 'Welcome', 'Bienvenida'],
+    ['תודה דוקטורית! עכשיו הרבה יותר טוב לי!', 'Thank you doctor! I feel much better!', { f: '¡Gracias doctora! ¡Ya me siento mejor!', m: '¡Gracias doctor! ¡Ya me siento mejor!' }],
+    ['את רופאה מצוינת!', 'You are an excellent doctor!', { f: '¡Eres una doctora excelente!', m: '¡Eres un doctor excelente!' }],
+    ['ברוכה הבאה', 'Welcome', { f: 'Bienvenida', m: 'Bienvenido' }],
     ['קוקו! מצאת אותי!', 'Peekaboo! You found me!', '¡Cucú! ¡Me encontraste!'],
     ['מצאת תות בקופסה!', 'You found a strawberry in the box!', '¡Encontraste una fresa en la caja!'],
     ['פטרייה!', 'A mushroom!', '¡Un champiñón!'],
@@ -612,8 +614,8 @@ const I18n = {
     ['קל', 'Easy', 'Fácil'],
     ['עוד קצת', 'A bit more', 'Un poco más'],
     ['דומה', 'Similar', 'Parecido'],
-    ['חכם', 'Clever', 'Listo'],
-    ['אלוף', 'Champion', 'Campeón'],
+    ['חכם', 'Clever', { f: 'Lista', m: 'Listo' }],
+    ['אלוף', 'Champion', { f: 'Campeona', m: 'Campeón' }],
     ['צבעים', 'Colors', 'Colores'],
     ['ציורים דומים', 'Similar pictures', 'Dibujos parecidos'],
     ['פסים', 'Stripes', 'Rayas'],
@@ -681,7 +683,14 @@ const I18n = {
       const v = raw ? JSON.parse(raw) : 'he';
       if (v === 'en' || v === 'es' || v === 'he') this.lang = v;
     } catch (e) {}
-    this.rows.forEach(([he, en, es]) => { this.phrases.en[he] = en; this.phrases.es[he] = es; });
+    const put = (lang, key, val) => {
+      if (val && typeof val === 'object') {
+        if (val.f) this.phrases[lang][key + '.f'] = val.f;
+        if (val.m) this.phrases[lang][key + '.m'] = val.m;
+        this.phrases[lang][key] = val.f || val.m || '';
+      } else if (val != null) this.phrases[lang][key] = val;
+    };
+    this.rows.forEach(([he, en, es]) => { put('en', he, en); put('es', he, es); });
     this.apply();
   },
   compile() {
@@ -690,14 +699,24 @@ const I18n = {
     this._re = body ? new RegExp('(^|[^\\u0590-\\u05FF])(' + body + ')(?=[^\\u0590-\\u05FF]|$)', 'g') : /$^/;
   },
   voiceLang() { return this.lang === 'es' ? 'es-ES' : this.lang === 'en' ? 'en-US' : 'he-IL'; },
+  chosen() { try { return localStorage.getItem('kg_lang') != null; } catch (e) { return true; } },
+  /* key.f / key.m אם יש, אחרת key. עברית: לשון זכר דרך Gender.m */
+  form(s) { return (typeof Gender !== 'undefined' && Gender.boy) ? 'm' : 'f'; },
+  pick(d, s) {
+    if (!d || s == null) return null;
+    const v = d[s + '.' + this.form(s)] || d[s];
+    return v || null;
+  },
   t(s) {
     if (s == null) return s;
     s = String(s);
     if (this.lang === 'he') return (typeof Gender !== 'undefined' && Gender.boy) ? Gender.m(s) : s;
     const d = this.phrases[this.lang] || {};
-    if (d[s]) return d[s];
+    const hit = this.pick(d, s);
+    if (hit) return hit;
     const trimmed = s.trim();
-    if (d[trimmed] && trimmed !== s) return s.replace(trimmed, d[trimmed]);
+    const hitTrim = this.pick(d, trimmed);
+    if (hitTrim && trimmed !== s) return s.replace(trimmed, hitTrim);
     for (const [re, fn] of this.patterns) {
       const m = trimmed.match(re);
       if (m && fn[this.lang]) {
@@ -706,7 +725,7 @@ const I18n = {
       }
     }
     if (!this._re) this.compile();
-    return s.replace(this._re, (full, pre, w) => pre + (d[w] || w));
+    return s.replace(this._re, (full, pre, w) => pre + (this.pick(d, w) || w));
   },
   apply() {
     const html = document.documentElement;

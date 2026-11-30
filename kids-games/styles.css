@@ -128,6 +128,15 @@ svg{display:block}
   background:#fff;box-shadow:0 8px 0 rgba(59,47,74,.18),0 0 0 6px var(--c,#ffd23f) inset;animation:popIn .5s 1.1s cubic-bezier(.3,1.7,.5,1) both}
 .cbtns .tonext{width:auto;min-width:clamp(72px,16vmin,120px);padding-inline:16px;border-radius:999px}
 html[dir="rtl"] .cbtns .tonext{scale:-1 1}
+.celebrate .tostages{position:absolute;bottom:max(12px,env(safe-area-inset-bottom));inset-inline-end:max(12px,env(safe-area-inset-right));width:56px;height:56px;border-radius:50%;background:#fff;font-size:26px;box-shadow:var(--shadow)}
+.celebrate.finale .ce{font-size:clamp(110px,28vmin,220px)}
+.who-box{background:transparent;box-shadow:none}
+.who-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:16px;width:100%;max-width:100%}
+.who-opts button{flex:1 1 120px;width:auto;max-width:168px;height:min(34vw,150px);border-radius:36px;background:#fff;font-size:clamp(64px,16vw,100px);box-shadow:0 8px 0 rgba(59,47,74,.15);display:grid;place-items:center}
+.who-opts button span{line-height:1}
+.who-opts button.on{box-shadow:0 0 0 6px #ff70a6,0 8px 0 rgba(59,47,74,.15)}
+.who-mini{margin:12px 0}
+.who-mini button{width:88px;height:88px;font-size:48px;border-radius:24px}
 .cbtns button:active{transform:translateY(5px)}
 @keyframes fadeIn{from{opacity:0}}
 .shake{animation:shake .45s}
