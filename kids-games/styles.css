@@ -847,6 +847,8 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .lt-ex{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:8px 12px 0}
 .lt-ex button{min-width:108px;min-height:76px;border-radius:22px;background:#fff;box-shadow:0 5px 0 #e4d9ff;display:flex;flex-direction:column;align-items:center;font-size:clamp(16px,3vmin,22px)}
 .lt-ex span{font-size:1.8em;line-height:1}
+.lt-ex-word{position:relative}
+.lt-ex-word small{position:absolute;bottom:2px;left:2px;font-size:14px;opacity:.5}
 
 /* garden + laundry + stalls + clinic wards */
 .gd{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(#bfe9ff,#fff 42%,#8fdb7e 42%)}
@@ -934,3 +936,22 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
   .cat{min-height:36px;padding:4px 10px}
   .tiles{padding-bottom:12px}
 }
+/* ➕ חשבון */
+.mt-q{display:flex;flex-direction:column;align-items:center;gap:14px;padding:12px}
+.mt-groups{display:flex;flex-direction:column;align-items:center;gap:10px;width:100%}
+.mt-grp{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}
+.mt-row{display:flex;flex-wrap:wrap;justify-content:center;gap:6px}
+.mt-ani{font-size:clamp(32px,8vmin,56px);cursor:pointer;transition:transform .2s;user-select:none}
+.mt-ani.counted{opacity:.5;transform:scale(.9)!important}
+.mt-plus{font-size:clamp(28px,6vmin,42px);line-height:1}
+.mt-eq{display:flex;align-items:center;gap:clamp(8px,2vmin,20px);font-size:clamp(32px,8vmin,60px);font-weight:bold;direction:ltr}
+.mt-num{background:#fff;border-radius:16px;min-width:clamp(48px,10vmin,80px);text-align:center;padding:4px 12px;box-shadow:0 4px 0 #b2f0e6}
+.mt-qmark{color:#06b6d4;animation:pulse 1s infinite}
+.mt-num.mt-ok{color:#2ec27e;animation:none}
+.mt-opts{display:flex;gap:clamp(10px,3vmin,24px);margin-top:10px}
+.mt-opt{background:#fff;border:4px solid #e0f7fa;border-radius:20px;min-width:clamp(70px,16vmin,120px);min-height:clamp(60px,13vmin,100px);font-size:clamp(28px,7vmin,52px);font-weight:bold;cursor:pointer;transition:transform .15s,border-color .2s}
+.mt-opt:active{transform:scale(.92)}
+.mt-opt.mt-ok{border-color:#2ec27e;background:#e6fff2;animation:popIn .4s}
+.mt-opt.mt-wrong{border-color:#ff4d4d;opacity:.5;pointer-events:none}
+.mt-help{background:linear-gradient(135deg,#e0f7fa,#fff);border:2px dashed #06b6d4;border-radius:14px;padding:8px 20px;font-size:clamp(18px,4vmin,26px);cursor:pointer}
+.mt-help-pics{display:flex;flex-direction:column;align-items:center;gap:6px;animation:fadeIn .4s}
