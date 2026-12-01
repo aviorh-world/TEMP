@@ -91,7 +91,11 @@ registerGame({
       // אפשרויות תשובה
       html += '<div class="mt-opts">';
       opts.forEach(o => {
-        html += `<button class="mt-opt" data-v="${o}"><b>${o}</b></button>`;
+        let label = `<b>${o}</b>`;
+        if (stage.showPics) {
+          label = `<span class="mt-opt-pics">${animal.repeat(o)}</span>${label}`;
+        }
+        html += `<button class="mt-opt" data-v="${o}">${label}</button>`;
       });
       html += '</div>';
 

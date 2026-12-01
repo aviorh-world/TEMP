@@ -953,5 +953,6 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .mt-opt:active{transform:scale(.92)}
 .mt-opt.mt-ok{border-color:#2ec27e;background:#e6fff2;animation:popIn .4s}
 .mt-opt.mt-wrong{border-color:#ff4d4d;opacity:.5;pointer-events:none}
+.mt-opt-pics{display:block;font-size:clamp(14px,3.5vmin,24px);line-height:1.2;letter-spacing:1px;margin-bottom:2px}
 .mt-help{background:linear-gradient(135deg,#e0f7fa,#fff);border:2px dashed #06b6d4;border-radius:14px;padding:8px 20px;font-size:clamp(18px,4vmin,26px);cursor:pointer}
 .mt-help-pics{display:flex;flex-direction:column;align-items:center;gap:6px;animation:fadeIn .4s}
