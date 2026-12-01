@@ -1,0 +1,187 @@
+'use strict';
+/* ➕ חשבון – 5 שלבים מ-1 עד 10. ציורים, מספרים, ובחירת תשובה מבין שלוש אפשרויות */
+const MATH = (() => {
+  const ANIMALS = ['🐄', '🐑', '🐔', '🐷', '🐸', '🐶', '🐱', '🐰', '🐝', '🐢', '🦋', '🐠', '🐘', '🦁', '🐵'];
+  const STAGES = [
+    { name: 'עד 5 ציור+מספר', emoji: '🐄', max: 5, showPics: true, showNums: true },
+    { name: 'עד 10 ציור+מספר', emoji: '🐑', max: 10, showPics: true, showNums: true },
+    { name: 'רק ציורים', emoji: '🐔', max: 7, showPics: true, showNums: false },
+    { name: 'מספרים + עזרה', emoji: '🔢', max: 10, showPics: false, showNums: true, helpPics: true },
+    { name: 'רק מספרים', emoji: '💯', max: 10, showPics: false, showNums: true }
+  ];
+  function lines() {
+    return [
+      'חשבון! בואי נספור!', 'כמה ביחד?', 'נכון! כל הכבוד!', 'כמעט! בואי נספור ביחד',
+      'ועוד', 'שווה', 'לחצי על החיה כדי לספור', 'ספרי את החיות',
+      'מה התשובה?', 'בואי ננסה עוד אחת', 'סיימת! את אלופה בחשבון!',
+      '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'
+    ];
+  }
+  return { ANIMALS, STAGES, lines };
+})();
+
+registerGame({
+  id: 'math', name: 'חשבון', emoji: '➕', color: '#06b6d4', say: 'חשבון! בואי נספור!',
+  levels: MATH.STAGES.map(st => ({ name: st.name, emoji: st.emoji })),
+  lines: MATH.lines,
+  mount(root, s) {
+    const lv = s.level || 0;
+    const stage = MATH.STAGES[Math.min(lv, MATH.STAGES.length - 1)];
+    const animal = pick(MATH.ANIMALS);
+    let round = 0, totalRounds = 6, correct = 0;
+
+    function makeQ() {
+      // שאלה: a + b, כך ש-a>=1, b>=1 ו-a+b <= max
+      const sum = randi(2, stage.max);
+      const a = randi(1, sum - 1), b = sum - a;
+      return { a, b, ans: sum };
+    }
+
+    function wrongOptions(ans) {
+      const opts = new Set([ans]);
+      while (opts.size < 3) {
+        let w = ans + pick([-2, -1, 1, 2]);
+        if (w < 1) w = ans + randi(1, 3);
+        if (w > 12) w = ans - randi(1, 3);
+        opts.add(w);
+      }
+      return shuffle([...opts]);
+    }
+
+    function animalRow(n, cls) {
+      return `<div class="mt-row ${cls || ''}">${Array.from({ length: n }, (_, i) => `<span class="mt-ani" data-i="${i}">${animal}</span>`).join('')}</div>`;
+    }
+
+    function showQuestion() {
+      round++;
+      if (round > totalRounds) { win(); return; }
+      const q = makeQ();
+      const opts = wrongOptions(q.ans);
+
+      let html = '<div class="mt-q">';
+
+      // הצגת הקבוצות
+      html += '<div class="mt-groups">';
+      if (stage.showPics) {
+        html += `<div class="mt-grp">${animalRow(q.a, 'mt-a')}</div>`;
+        html += '<div class="mt-plus">➕</div>';
+        html += `<div class="mt-grp">${animalRow(q.b, 'mt-b')}</div>`;
+      }
+      if (stage.showNums) {
+        html += `<div class="mt-eq">`;
+        html += `<span class="mt-num">${q.a}</span>`;
+        html += `<span class="mt-op">+</span>`;
+        html += `<span class="mt-num">${q.b}</span>`;
+        html += `<span class="mt-op">=</span>`;
+        html += `<span class="mt-num mt-qmark">?</span>`;
+        html += `</div>`;
+      }
+      html += '</div>';
+
+      // כפתור עזרה: להציג ציורים (שלב 4)
+      if (stage.helpPics) {
+        html += `<button class="mt-help">👀 לחצי לעזרה</button>`;
+        html += `<div class="mt-help-pics" hidden>`;
+        html += `<div class="mt-grp">${animalRow(q.a, 'mt-a')}</div>`;
+        html += '<div class="mt-plus">➕</div>';
+        html += `<div class="mt-grp">${animalRow(q.b, 'mt-b')}</div>`;
+        html += `</div>`;
+      }
+
+      // אפשרויות תשובה
+      html += '<div class="mt-opts">';
+      opts.forEach(o => {
+        html += `<button class="mt-opt" data-v="${o}"><b>${o}</b></button>`;
+      });
+      html += '</div>';
+
+      // שורת התקדמות
+      html += `<div class="sh-dots">${Array.from({ length: totalRounds }, (_, i) => `<i${i < round - 1 ? ' class="on"' : ''}></i>`).join('')}</div>`;
+      html += '</div>';
+
+      root.innerHTML = html;
+
+      // עזרה
+      const helpBtn = $('.mt-help', root);
+      if (helpBtn) {
+        helpBtn.onclick = () => {
+          Sound.pop();
+          const pics = $('.mt-help-pics', root);
+          pics.hidden = !pics.hidden;
+          if (!pics.hidden) Voice.say('ספרי את החיות');
+        };
+      }
+
+      // ספירה בלחיצה על חיה
+      let counted = 0;
+      $$('.mt-ani', root).forEach(a => {
+        a.onclick = () => {
+          if (a.classList.contains('counted')) return;
+          counted++;
+          a.classList.add('counted');
+          Sound.pop();
+          a.style.transform = 'scale(1.4)';
+          setTimeout(() => { a.style.transform = ''; }, 300);
+          Voice.say(String(counted));
+          FX.text(a.getBoundingClientRect().left + 20, a.getBoundingClientRect().top - 10, String(counted), '#06b6d4');
+        };
+      });
+
+      // תשובות
+      $$('.mt-opt', root).forEach(btn => {
+        btn.onclick = () => {
+          const v = +btn.dataset.v;
+          if (v === q.ans) {
+            Sound.chime();
+            btn.classList.add('mt-ok');
+            const r = btn.getBoundingClientRect();
+            FX.burst(r.left + r.width / 2, r.top, ['⭐', '✨'], 8, 28);
+            correct++;
+            const p = praise(r.left + r.width / 2, r.top - 30);
+            // עדכון ה-?
+            const qm = $('.mt-qmark', root);
+            if (qm) { qm.textContent = q.ans; qm.classList.remove('mt-qmark'); qm.classList.add('mt-ok'); }
+            $$('.sh-dots i', root)[round - 1].classList.add('on');
+            s.later(showQuestion, 1800);
+          } else {
+            Sound.wrong();
+            btn.classList.add('mt-wrong');
+            btn.disabled = true;
+            // ספירה משותפת
+            Voice.say('כמעט! בואי נספור ביחד');
+            let cnt = 0;
+            $$('.mt-ani', root).forEach((a, i) => {
+              s.later(() => {
+                cnt = i + 1;
+                a.classList.add('counted');
+                a.style.transform = 'scale(1.4)';
+                setTimeout(() => { a.style.transform = ''; }, 300);
+                Sound.pop();
+                Voice.say(String(cnt));
+                FX.text(a.getBoundingClientRect().left + 20, a.getBoundingClientRect().top - 10, String(cnt), '#06b6d4');
+              }, 800 + i * 600);
+            });
+          }
+        };
+      });
+
+      // הקראה
+      if (stage.showPics && !stage.showNums) {
+        Voice.say('ספרי את החיות');
+      } else {
+        Voice.say(['כמה ביחד?']);
+      }
+    }
+
+    function win() {
+      celebrate({
+        emoji: '➕', title: 'סיימת! את אלופה בחשבון!',
+        say: ['סיימת!', pick(PRAISE)],
+        stars: Math.min(3, Math.ceil(correct / 2)),
+        color: '#06b6d4'
+      });
+    }
+
+    showQuestion();
+  }
+});

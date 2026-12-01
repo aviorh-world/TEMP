@@ -267,8 +267,10 @@ registerGame({
           const ex = examplesFor(cur.ch);
           const box = $('.lt-ex', root);
           if (box) {
-            box.innerHTML = ex.map(([w, e], i) => `<button data-i="${i}"><span>${e}</span><b>${w}</b></button>`).join('');
-            $$('button', box).forEach(b => b.onclick = () => { Sound.pop(); Voice.say(ex[+b.dataset.i][0]); });
+            box.innerHTML = ex.map(([w, e], i) => `<button class="lt-ex-word" data-i="${i}"><span>${e}</span><b>${w}</b><small>✍️</small></button>`).join('');
+            $$('.lt-ex-word', box).forEach(b => {
+              b.onclick = () => { Sound.pop(); const [w, e] = ex[+b.dataset.i]; playWord(w, e, false); };
+            });
           }
           const sayBits = I18n.lang === 'he' ? [cur.name, ex[0] && ex[0][0]] : [cur.ch, ex[0] && ex[0][0]];
           talk(`${cur.ch} ${ex.map(x => x[1]).join('')}`, sayBits.filter(Boolean));
