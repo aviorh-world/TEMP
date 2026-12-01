@@ -86,6 +86,9 @@ const Voice = {
   clip(t) {
     const k = this.key(t);
     const lang = (typeof I18n !== 'undefined' && I18n.lang) || 'he';
+    // ElevenLabs recordings (audio/voices-el.js) first, then the Piper clips (audio/voices-lang.js)
+    const el = window.VOICE_LANG_EL && window.VOICE_LANG_EL[lang];
+    if (el && el[k]) return el[k];
     const pack = window.VOICE_LANG && window.VOICE_LANG[lang];
     if (pack && pack[k]) return pack[k];
     // רק הקלטה של אותו ניסוח. אין נפילה לניסוח של המגדר השני.
