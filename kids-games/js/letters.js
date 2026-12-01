@@ -63,7 +63,7 @@ registerGame({
       const f = FINAL[ch]; return { ch, name: f ? f[0] : ch, show: f ? f[1] : ch, word: '', emo: '' };
     };
     const FONT = '"Varela Round", "Arial Hebrew", Arial, sans-serif';
-    const ROUND = 5, NEED = (s.level || 0) === 0 ? .5 : .64;
+    const ROUND = 5, NEED = (s.level || 0) === 0 ? .72 : .78;
     const plain = t => t.replace(/[֑-ׇ]/g, '');
 
     // השם מוצג ומוקלט בלי ניקוד; לקול של המכשיר (גיבוי) שומרים גרסה עם ניקוד: אוֹרִי = Ori
@@ -72,8 +72,8 @@ registerGame({
     let kidName = plain(nameSay);
     Voice.fix = Object.assign(Voice.fix || {}, { [kidName]: nameSay });
     const GUIDES = [1, .5, .22, .06];          // הקווקוו של השם הולך ונעלם
-    const WORD_NEED = [.68, .64, .58, .5];
-    const PIC_GUIDES = [1, .35], PIC_NEED = [.66, .6];
+    const WORD_NEED = [.82, .78, .72, .66];
+    const PIC_GUIDES = [1, .35], PIC_NEED = [.80, .74];
 
     /* ---------- מסך בחירה ---------- */
     function chooser() {
