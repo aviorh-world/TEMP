@@ -63,8 +63,9 @@ registerGame({
     }
 
     const lv = s.level || 0;
-    const plan = [[2, .48], [3, .34], [3, .16], [4, .22]][lv] || [2, .48];
+    const plan = [[2, .48], [3, .3], [3, 0], [4, 0]][lv] || [2, .48];
     let N = plan[0], ghostOp = plan[1];
+    const showRef = lv >= 2;
     function chooseSize() {
       root.innerHTML = `<div class="picker"><h3>🧩 כמה חלקים?</h3><div class="opts">
         ${[[2, '4', '#06d6a0'], [3, '9', '#ffd166'], [4, '16', '#ef476f']].map(([n, t, c], i) => `<button class="opt" data-n="${n}" style="--c:${c};--i:${i}"><span class="oe pz-grid g${n}">${'<i></i>'.repeat(n * n)}</span>${t}</button>`).join('')}</div></div>`;
@@ -114,7 +115,7 @@ registerGame({
     }
 
     async function play(pic) {
-      root.innerHTML = `<div class="pzl"><div class="pz-board"><canvas class="pz-ghost"></canvas><div class="pz-cells"></div></div><div class="pz-tray"></div></div>`;
+      root.innerHTML = `<div class="pzl"><div class="pz-board"><canvas class="pz-ghost"></canvas><div class="pz-cells"></div></div><div class="pz-tray"></div>${showRef ? '<div class="pz-ref-wrap"></div>' : ''}</div>`;
       const wrap = $('.pzl', root), board = $('.pz-board', root), tray = $('.pz-tray', root), cells = $('.pz-cells', root), ghost = $('.pz-ghost', root);
       const land = wrap.clientWidth > wrap.clientHeight;
       wrap.classList.toggle('land', land);
@@ -125,6 +126,15 @@ registerGame({
       if (!s.alive) return;
       ghost.width = ghost.height = S; ghost.getContext('2d').drawImage(full, 0, 0, S, S);
       ghost.style.opacity = ghostOp;
+      if (showRef) {
+        const refW = $('.pz-ref-wrap', root);
+        const rS = Math.min(100, S * .28);
+        const rc = document.createElement('canvas'); rc.width = rc.height = rS; rc.className = 'pz-ref';
+        const rx = rc.getContext('2d'); rx.drawImage(full, 0, 0, rS, rS);
+        rx.strokeStyle = 'rgba(0,0,0,.35)'; rx.lineWidth = 1;
+        for (let gi = 1; gi < N; gi++) { const p = gi * rS / N; rx.beginPath(); rx.moveTo(p, 0); rx.lineTo(p, rS); rx.stroke(); rx.beginPath(); rx.moveTo(0, p); rx.lineTo(rS, p); rx.stroke(); }
+        refW.appendChild(rc);
+      }
       cells.style.gridTemplateColumns = `repeat(${N},1fr)`;
       cells.innerHTML = Array.from({ length: N * N }, (_, i) => `<i data-i="${i}"></i>`).join('');
       let left = N * N;

@@ -172,8 +172,8 @@ registerGame({
       // הקראה
       if (stage.showPics && !stage.showNums) {
         Voice.say('ספרי את החיות');
-      } else {
-        Voice.say(['כמה ביחד?']);
+      } else if (round === 1) {
+        Voice.say('מה התשובה?');
       }
     }
 

@@ -635,6 +635,12 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .hd-spot.has.pk-right .hd-an{transform:translate(40%,-12%) rotate(24deg) scale(.8)}
 @keyframes peekwig{0%,78%,100%{translate:0 0}84%{translate:0 -7px}90%{translate:0 2px}}
 .hd-spot.has.open .hd-an,.hd-scene.peek .hd-spot.has .hd-an{opacity:1;transform:translateY(-40%) scale(1);animation:none}
+.hd-lv2 .hd-spot.has .hd-an{transform:translateY(-48%) scale(.55)}
+.hd-lv2 .hd-spot.has.pk-left .hd-an{transform:translate(-44%,-16%) rotate(-24deg) scale(.55)}
+.hd-lv2 .hd-spot.has.pk-right .hd-an{transform:translate(44%,-16%) rotate(24deg) scale(.55)}
+.hd-lv3 .hd-spot.has .hd-an{transform:translateY(-52%) scale(.35)}
+.hd-lv3 .hd-spot.has.pk-left .hd-an{transform:translate(-48%,-20%) rotate(-24deg) scale(.35)}
+.hd-lv3 .hd-spot.has.pk-right .hd-an{transform:translate(48%,-20%) rotate(24deg) scale(.35)}
 
 /* ================= מסדרים את החדר ================= */
 .td{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(#fff3d6 0 62%,#e8c39e 62%)}
@@ -701,7 +707,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .pz-grid i{background:var(--c,#43aa8b);border-radius:3px;opacity:.8}
 .pz-thumb{width:78%;height:auto;border-radius:14px}
 .pz-add{background:linear-gradient(160deg,#fff,#e6fbf3);box-shadow:0 7px 0 #8fdcc0,0 10px 18px rgba(0,0,0,.06);border:3px dashed #43aa8b}
-.pzl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px;background:linear-gradient(#eafff5,#fff6e8)}
+.pzl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:10px;background:linear-gradient(#eafff5,#fff6e8);overflow:visible}
 .pzl.land{flex-direction:row}
 .pz-board{position:relative;z-index:1;flex:0 0 auto;border-radius:16px;background:#fff;box-shadow:0 8px 0 rgba(67,170,139,.3),0 12px 26px rgba(0,0,0,.08);overflow:hidden}
 .pz-board .pz-ghost{position:absolute;inset:0;width:100%;height:100%;filter:grayscale(.4)}
@@ -710,6 +716,8 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .pz-cells i canvas{position:absolute;inset:0;width:100%;height:100%;animation:bnc .4s cubic-bezier(.3,1.7,.5,1)}
 .pz-board.done{animation:bnc .6s cubic-bezier(.3,1.7,.5,1)}
 .pz-board.done .pz-cells i{border-color:transparent}
+.pz-ref-wrap{position:absolute;top:12px;left:12px;z-index:10;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.18);border:2px solid rgba(0,0,0,.15);opacity:.8}
+.pz-ref{display:block}
 .pz-tray{position:relative;z-index:5;flex:1;min-height:0;min-width:0;align-self:stretch;display:flex;flex-wrap:wrap;align-content:center;justify-content:center;gap:10px;overflow:visible;padding:6px}
 .pz-piece{position:relative;transform:rotate(var(--r));touch-action:none;cursor:grab;border-radius:8px;box-shadow:0 5px 10px rgba(0,0,0,.18);animation:popIn .4s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--i)*.04s)}
 .pz-piece canvas{width:100%;height:100%;border-radius:8px;display:block}
@@ -948,7 +956,7 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .mt-num{background:#fff;border-radius:16px;min-width:clamp(48px,10vmin,80px);text-align:center;padding:4px 12px;box-shadow:0 4px 0 #b2f0e6}
 .mt-qmark{color:#06b6d4;animation:pulse 1s infinite}
 .mt-num.mt-ok{color:#2ec27e;animation:none}
-.mt-opts{display:flex;gap:clamp(10px,3vmin,24px);margin-top:10px}
+.mt-opts{display:flex;gap:clamp(10px,3vmin,24px);margin-top:clamp(18px,5vmin,36px)}
 .mt-opt{background:#fff;border:4px solid #e0f7fa;border-radius:20px;min-width:clamp(70px,16vmin,120px);min-height:clamp(60px,13vmin,100px);font-size:clamp(28px,7vmin,52px);font-weight:bold;cursor:pointer;transition:transform .15s,border-color .2s}
 .mt-opt:active{transform:scale(.92)}
 .mt-opt.mt-ok{border-color:#2ec27e;background:#e6fff2;animation:popIn .4s}
