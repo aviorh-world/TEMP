@@ -15,8 +15,8 @@ const Levels = {
   },
   unlocked(g, i) {
     if (!g || !g.levels || i < 0 || i >= g.levels.length) return false;
-    if (i === 0) return true;
-    return !!this.read(g.id).done[i - 1];
+    if (i <= 1) return true;
+    return !!this.read(g.id).done[i - 2];
   },
   complete(id, i, stars) {
     const d = this.read(id);

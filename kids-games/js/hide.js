@@ -24,10 +24,10 @@ registerGame({
     const SPOTS = [['🌳', 14, 46], ['🎁', 40, 78], ['☁️', 34, 16], ['🏠', 66, 44], ['🌷', 88, 80], ['🧺', 12, 82], ['🚗', 64, 78], ['🌲', 90, 42]];
     const lv = s.level || 0;
     const ROUNDS = [2, 3, 4, 5][lv];
-    const peekMs = [4200, 3200, 2400, 1800][lv];
+    const peekMs = [3200, 2200, 1500, 1000][lv];
     const howMany = [2, 3, 4, 5][lv];
     let round = 0, target = null, busy = true, hid = [], misses = 0;
-    root.innerHTML = `<div class="hd"><div class="hd-top"><div class="hd-ask"></div><div class="sh-dots">${'<i></i>'.repeat(ROUNDS)}</div></div><div class="hd-scene"></div></div>`;
+    root.innerHTML = `<div class="hd"><div class="hd-top"><div class="hd-ask"></div><div class="sh-dots">${'<i></i>'.repeat(ROUNDS)}</div></div><div class="hd-scene hd-lv${lv}"></div></div>`;
     const scene = $('.hd-scene', root), ask = $('.hd-ask', root);
 
     function hideAll() {

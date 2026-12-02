@@ -119,7 +119,7 @@ const App = {
   $('#title').innerHTML = [...word].map((ch, i) => ch === ' ' ? '<span class="sp"> </span>' : `<span style="--i:${i};--c:${cs[i % cs.length]}">${ch}</span>`).join('');
 
   $('#go').onclick = () => {
-    Sound.init(); Sound.tada(); Voice.say('בואי נשחק!');
+    Sound.init(); Sound.chime(); Voice.say('בואי נשחק!');
     FX.confetti(innerWidth / 2, innerHeight / 2, 70);
     $('#splash').classList.add('out');
     setTimeout(startPlay, 550);
