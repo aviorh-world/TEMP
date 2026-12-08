@@ -161,19 +161,31 @@ const Voice = {
       speechSynthesis.speak(u);
     } catch (e) { finish(); }
   },
-  /* מילה או משפט בשפה אחרת משפת המסך. לא עובר בתרגום. */
+  /* מילה או משפט בשפה אחרת. בלי cancel() באותה פנייה: באנדרואיד זה בולע את הדיבור ו-onend לא נקרא. */
   foreign(text, lang, rate, done) {
     if (!Sound.on || !('speechSynthesis' in window)) { if (done) done(); return; }
-    const u = new SpeechSynthesisUtterance(String(text));
-    u.lang = lang || 'en-US'; u.rate = rate || .85; u.pitch = 1.05;
-    const prefix = String(u.lang).slice(0, 2).toLowerCase();
-    const voices = speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
-    const voice = voices.find(v => /natural|neural|premium|enhanced/i.test(v.name)) || voices[0];
-    if (voice) u.voice = voice;
-    const tok = this.token;
-    const finish = () => { if (tok === this.token && done) done(); };
-    u.onend = finish; u.onerror = finish;
-    try { speechSynthesis.speak(u); } catch (e) { finish(); }
+    const make = () => {
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = lang || 'en-US'; u.rate = rate || .85; u.pitch = 1.05;
+      const prefix = String(u.lang).slice(0, 2).toLowerCase();
+      const voices = speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
+      const voice = voices.find(v => /natural|neural|premium|enhanced/i.test(v.name)) || voices[0];
+      if (voice) u.voice = voice;
+      return u;
+    };
+    let finished = false;
+    const finish = () => { if (finished) return; finished = true; if (done) done(); };
+    const kick = () => {
+      try {
+        const u = make();
+        u.onend = finish; u.onerror = finish;
+        speechSynthesis.resume();
+        speechSynthesis.speak(u);
+      } catch (e) { finish(); }
+    };
+    kick();
+    setTimeout(() => { if (!finished && !speechSynthesis.speaking && !speechSynthesis.pending) kick(); }, 160);
+    setTimeout(finish, 2800);
   }
 };
 if ('speechSynthesis' in window) { Voice.find(); speechSynthesis.onvoiceschanged = () => Voice.find(); }

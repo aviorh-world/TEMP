@@ -89,7 +89,7 @@ registerGame({
       stopMic();
       pic.hidden = false; pic.textContent = emoji; slots.hidden = true; choices.hidden = true;
       phase.textContent = tr('עכשיו את'); wordEl.textContent = text;
-      go.hidden = true; go.classList.remove('pulse');
+      go.hidden = false; go.classList.remove('pulse'); go.textContent = tr('אמרתי!');
       const pass = () => {
         if (done || mine !== job || !s.alive) return;
         done = true; stopMic(); Sound.chime();
@@ -98,15 +98,11 @@ registerGame({
         s.later(next, 900);
       };
       go.onclick = () => { Sound.pop(); pass(); };
-      pic.onclick = () => {
-        if (mine !== job) return;
-        Sound.init(); deafUntil = performance.now() + 2200;
-        Voice.stop(); sayLine(text, .85, () => { deafUntil = performance.now() + 400; });
-      };
-      const arm = () => { if (done || mine !== job || !s.alive) return; deafUntil = performance.now() + 600; listen(pass); };
-      Voice.say('עכשיו את', arm);
-      s.later(arm, 2200);
-      s.later(() => { if (done || mine !== job) return; go.hidden = false; go.textContent = tr('אמרתי!'); go.classList.add('pulse'); }, 4000);
+      pic.onclick = () => { if (mine !== job) return; Sound.init(); deafUntil = performance.now() + 1200; sayLine(text, .85); };
+      deafUntil = performance.now() + 900;
+      listen(pass);
+      sayLine(text, .85);
+      s.later(() => { if (!done && mine === job) go.classList.add('pulse'); }, 2500);
     }
 
     function pickPhase(row) {
@@ -117,13 +113,13 @@ registerGame({
       wordEl.textContent = text; phase.textContent = tr('איפה זה?');
       choices.hidden = false;
       choices.innerHTML = opts.map(e => `<button type="button">${e}</button>`).join('');
-      Voice.say('תקשיבי', () => { if (mine === job) sayLine(text, .9); });
+      sayLine(text, .9);
       $$('button', choices).forEach(b => b.onclick = () => {
         if (mine !== job) return;
         Sound.init();
         if (b.textContent !== row.e) {
           Sound.boing(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-          Voice.stop(); sayLine(text, .85); return;
+          sayLine(text, .85); return;
         }
         job++; Sound.ding(i % 6);
         s.later(() => sayPhase(row), 350);
@@ -147,7 +143,7 @@ registerGame({
         Sound.init();
         if (b.textContent !== row.parts[at]) {
           misses++; Sound.boing(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-          Voice.stop(); sayLine(text, .85);
+          sayLine(text, .85);
           if (misses >= 2) { const hint = $$('button', choices).find(x => x.textContent === row.parts[at]); if (hint) hint.classList.add('lv-hint'); }
           return;
         }
@@ -156,7 +152,7 @@ registerGame({
         tray();
       };
       paintSlots(); tray();
-      Voice.say('שימי לפי הסדר', () => { if (mine === job) sayLine(text, .9); });
+      sayLine(text, .9);
     }
 
     function next() {

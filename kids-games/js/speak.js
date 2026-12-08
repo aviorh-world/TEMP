@@ -65,23 +65,7 @@ registerGame({
     const stopMic = () => { const f = micStop; micStop = () => {}; f(); };
     s.cleanups.push(stopMic);
 
-    function sayForeign(text, rate, done) {
-      const mine = job;
-      if (!s.alive) return;
-      if (!Sound.on || !('speechSynthesis' in window)) { if (done && mine === job) done(); return; }
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = SPEAK.code(); u.rate = rate; u.pitch = 1.05;
-      const prefix = SPEAK.learn();
-      const voices = speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
-      const voice = voices.find(v => /natural|neural|premium|enhanced/i.test(v.name)) || voices[0];
-      if (voice) u.voice = voice;
-      const finish = () => { if (mine === job && s.alive && done) done(); };
-      u.onend = finish; u.onerror = finish;
-      speechSynthesis.speak(u);
-    }
-    function hear(text, then) {
-      Voice.say('תקשיבי', () => sayForeign(text, .72, () => s.later(() => sayForeign(text, .95, then), 260)));
-    }
+    function sayForeign(text, rate) { Voice.foreign(text, SPEAK.code(), rate); }
     function listen(onHeard) {
       stopMic();
       if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
@@ -133,38 +117,28 @@ registerGame({
       paintDots(); showPic(w);
       phase.textContent = tr('תקשיבי');
       go.hidden = false; go.classList.remove('pulse'); go.textContent = tr('עכשיו את');
-      go.onclick = () => { if (mine === job) { Sound.pop(); sayPhase(); } };
-      pic.onclick = () => { if (mine !== job) return; Sound.init(); Voice.stop(); sayForeign(text, .8); };
-      hear(text);
+      go.onclick = () => { if (mine === job) { Sound.init(); Sound.pop(); sayPhase(); } };
+      pic.onclick = () => { if (mine !== job) return; Sound.init(); sayForeign(text, .8); };
+      s.later(() => { if (mine === job) sayForeign(text, .75); }, 140);
+      s.later(() => { if (mine === job) sayForeign(text, .95); }, 1100);
     }
     function sayPhase() {
       const w = words[wi], text = SPEAK.label(w), mine = ++job;
       let done = false;
       showPic(w); phase.textContent = tr('עכשיו את');
-      go.hidden = true; go.classList.remove('pulse');
-      const pass = spoke => {
+      go.hidden = false; go.classList.remove('pulse'); go.textContent = tr('אמרתי!');
+      const pass = () => {
         if (done || mine !== job || !s.alive) return;
         done = true; stopMic();
         Sound.chime(); praise(center(pic).x, center(pic).y, ['יופי, אמרת!']);
         s.later(findPhase, 900);
       };
-      go.onclick = () => { Sound.pop(); pass(false); };
-      pic.onclick = () => {
-        if (mine !== job) return;
-        Sound.init(); deafUntil = performance.now() + 1800;
-        Voice.stop(); sayForeign(text, .85, () => { deafUntil = performance.now() + 400; });
-      };
-      const arm = () => {
-        if (done || mine !== job || !s.alive) return;
-        deafUntil = performance.now() + 600;
-        listen(() => pass(true));
-      };
-      Voice.say('עכשיו את', arm);
-      s.later(arm, 2200);
-      s.later(() => {
-        if (done || mine !== job) return;
-        go.hidden = false; go.textContent = tr('אמרתי!'); go.classList.add('pulse');
-      }, 4000);
+      go.onclick = () => { Sound.pop(); pass(); };
+      pic.onclick = () => { if (mine !== job) return; Sound.init(); deafUntil = performance.now() + 1200; sayForeign(text, .85); };
+      deafUntil = performance.now() + 900;
+      listen(pass);
+      sayForeign(text, .85);
+      s.later(() => { if (!done && mine === job) go.classList.add('pulse'); }, 2500);
     }
     function findPhase() {
       const w = words[wi], text = SPEAK.label(w), mine = ++job;
@@ -175,14 +149,14 @@ registerGame({
       go.hidden = true; choices.hidden = false;
       choices.innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o.e}</button>`).join('');
       const ask = () => { if (mine === job) sayForeign(text, .9); };
-      Voice.say('איפה זה?', ask);
+      ask();
       $$('button', choices).forEach(b => b.onclick = () => {
         if (mine !== job) return;
         Sound.init();
         const pickW = opts[+b.dataset.i];
         if (pickW !== w) {
           Sound.boing(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-          Voice.stop(); sayForeign(text, .85); return;
+          sayForeign(text, .85); return;
         }
         job++; Sound.ding(wi % 8);
         const c = center(b); FX.burst(c.x, c.y, ['⭐', '✨', w.e], 8, 28);
