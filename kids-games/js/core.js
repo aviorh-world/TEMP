@@ -122,12 +122,13 @@ const Voice = {
     try { if (window.NativeTTS) window.NativeTTS.stop(); } catch (e) {}
   },
   // say('טקסט') או say(['חלק 1', 'חלק 2']) – החלקים מנוגנים ברצף
-  say(parts) {
-    if (!Sound.on) { this.stop(); return; }
+  say(parts, done) {
+    if (!Sound.on) { this.stop(); if (done) done(); return; }
     parts = [].concat(parts).filter(Boolean).map(p => (typeof I18n !== 'undefined' ? I18n.t(p) : Gender.t(p)));
     this.stop(); const tok = this.token;
     const next = i => {
-      if (tok !== this.token || i >= parts.length) return;
+      if (tok !== this.token) return;
+      if (i >= parts.length) { if (done) done(); return; }
       const f = this.clip(parts[i]), go = () => next(i + 1);
       if (f && this.el) {
         this.el.onended = () => setTimeout(go, 120); this.el.onerror = () => this.tts(parts[i], go, tok);
@@ -170,7 +171,7 @@ const Gender = {
   chosen: Store.get('gender', '') === 'boy' || Store.get('gender', '') === 'girl',
   // צירופים שלמים קודם (כי "את" יכולה להיות גם מילת יחס), ואחר כך מילים בודדות
   PHRASES: [
-    ['את אלופה של', 'אתה אלוף של'], ['את אלופה', 'אתה אלוף'], ['את גאונה', 'אתה גאון'], ['את יכולה', 'אתה יכול'],
+    ['עכשיו את', 'עכשיו אתה'], ['את אלופה של', 'אתה אלוף של'], ['את אלופה', 'אתה אלוף'], ['את גאונה', 'אתה גאון'], ['את יכולה', 'אתה יכול'],
     ['את בלשית אמיתית', 'אתה בלש אמיתי'], ['את מוזיקאית אמיתית', 'אתה מוזיקאי אמיתי'], ['את רופאה מצוינת', 'אתה רופא מצוין'],
     ['את השפית הכי טובה', 'אתה השף הכי טוב'], ['את במקום הראשון', 'אתה במקום הראשון'], ['את כותבת', 'אתה כותב'],
     ['את מוכרת מצוינת', 'אתה מוכר מצוין'], ['את מצחצחת אלופה', 'אתה מצחצח אלוף'], ['את טבחית מעולה', 'אתה טבח מעולה'],

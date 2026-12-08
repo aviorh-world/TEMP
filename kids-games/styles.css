@@ -965,3 +965,17 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .mt-opt-pics{display:block;font-size:clamp(14px,3.5vmin,24px);line-height:1.2;letter-spacing:1px;margin-bottom:2px}
 .mt-help{background:linear-gradient(135deg,#e0f7fa,#fff);border:2px dashed #06b6d4;border-radius:14px;padding:8px 20px;font-size:clamp(18px,4vmin,26px);cursor:pointer}
 .mt-help-pics{display:flex;flex-direction:column;align-items:center;gap:6px;animation:fadeIn .4s}
+
+/* 🗣️ דברי איתי */
+.spk{height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,2vh,16px);padding:8px 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
+.spk-dots{display:flex;gap:8px}
+.spk-dots i{width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(59,47,74,.12);opacity:.5}
+.spk-dots i.on{opacity:1;background:#ffd23f}
+.spk-phase{font-size:clamp(22px,4.8vmin,32px);min-height:1.3em;text-align:center}
+.spk-pic{font-size:clamp(92px,26vmin,168px);line-height:1;width:min(72vw,280px);height:min(42vh,260px);border-radius:40px;background:#fff;box-shadow:0 10px 0 rgba(59,47,74,.12)}
+.spk-word{font-size:clamp(28px,6vmin,44px);font-weight:700;min-height:1.2em;direction:ltr}
+.spk-go{min-width:min(78vw,280px);min-height:72px;padding:8px 18px;border-radius:24px;background:#fff;font-size:clamp(22px,5vmin,32px);box-shadow:0 6px 0 rgba(59,47,74,.15)}
+.spk-go.pulse{animation:pulse .8s ease-in-out infinite}
+.spk-choices{display:flex;gap:clamp(10px,3vw,20px);justify-content:center;width:100%}
+.spk-choices button{font-size:clamp(64px,16vmin,108px);width:clamp(88px,26vw,148px);height:clamp(88px,22vh,148px);border-radius:28px;background:#fff;box-shadow:0 8px 0 rgba(59,47,74,.12)}
+.spk [hidden]{display:none !important}

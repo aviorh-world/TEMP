@@ -1,6 +1,6 @@
 'use strict';
 /* שלבים משותפים. כל משחק מצהיר levels: [{ name, emoji }].
-   שלב 1 פתוח, והבא נפתח אחרי שמסיימים את הקודם — גם במשחקים החינמיים.
+   שלב הראשון פתוח. כל שלב שאחריו נפתח רק אחרי שמסיימים את זה שלפניו.
    משחק שאינו ב-FREE_GAMES נעול כולו עד full_unlock. אין נעילה נפרדת לשלב. */
 const Levels = {
   read(id) {
@@ -15,8 +15,8 @@ const Levels = {
   },
   unlocked(g, i) {
     if (!g || !g.levels || i < 0 || i >= g.levels.length) return false;
-    if (i <= 1) return true;
-    return !!this.read(g.id).done[i - 2];
+    if (i === 0) return true;
+    return !!this.read(g.id).done[i - 1];
   },
   complete(id, i, stars) {
     const d = this.read(id);
