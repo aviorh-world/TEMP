@@ -161,9 +161,35 @@ const Voice = {
       speechSynthesis.speak(u);
     } catch (e) { finish(); }
   },
-  /* מילה או משפט בשפה אחרת. בלי cancel() באותה פנייה: באנדרואיד זה בולע את הדיבור ו-onend לא נקרא. */
+  /* מילה או משפט בשפה אחרת. קודם קטע ElevenLabs (voices-el.js), ואז קול המכשיר.
+     בלי cancel() באותה פנייה: באנדרואיד זה בולע את הדיבור ו-onend לא נקרא. */
   foreign(text, lang, rate, done) {
-    if (!Sound.on || !('speechSynthesis' in window)) { if (done) done(); return; }
+    if (!Sound.on) { if (done) done(); return; }
+    const key = this.key(text);
+    const prefix = String(lang || 'en').slice(0, 2).toLowerCase();
+    const pack = window.VOICE_LANG_EL && window.VOICE_LANG_EL[prefix];
+    const file = pack && key && pack[key];
+    if (file && this.el) {
+      let finished = false, handed = false;
+      const finish = () => { if (finished || handed) return; finished = true; if (done) done(); };
+      const device = () => {
+        if (finished || handed) return;
+        handed = true;
+        this.el.onerror = null; this.el.onended = null;
+        this._foreignDevice(text, lang, rate, done);
+      };
+      this.el.onended = finish;
+      this.el.onerror = device;
+      this.el.src = 'audio/' + file;
+      const played = this.el.play();
+      if (played && played.catch) played.catch(() => device());
+      setTimeout(finish, 12000);
+      return;
+    }
+    this._foreignDevice(text, lang, rate, done);
+  },
+  _foreignDevice(text, lang, rate, done) {
+    if (!('speechSynthesis' in window)) { if (done) done(); return; }
     const make = () => {
       const u = new SpeechSynthesisUtterance(String(text));
       u.lang = lang || 'en-US'; u.rate = rate || .85; u.pitch = 1.05;
