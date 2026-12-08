@@ -370,7 +370,8 @@ function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3,
   const last = !!(g && g.levels && next == null);
   if (last) o.classList.add('finale');
   const backLabel = typeof I18n !== 'undefined' ? I18n.t('לשלבים') : 'לשלבים';
-  o.innerHTML = `<div class="ce">${emoji}</div><h2>${shown}</h2>
+  const heroKid = (typeof Life !== 'undefined') ? `<div class="ce-kid">${Life.kid({ pose: 'cheer', wear: 'wear-shirt wear-shorts' })}</div>` : '';
+  o.innerHTML = `<div class="ce-hero">${heroKid}<div class="ce">${emoji}</div></div><h2>${shown}</h2>
     <div class="cstars">${Array.from({ length: Math.min(3, stars) }, (_, i) => `<span style="--i:${i}">⭐</span>`).join('')}</div>
     <button class="tostages" aria-label="${backLabel}">🗺️</button>`;
   document.body.appendChild(o);
