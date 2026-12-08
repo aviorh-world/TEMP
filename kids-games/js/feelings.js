@@ -54,6 +54,8 @@ registerGame({
       opts.innerHTML = choices.map(k => `<button class="fl-o" data-k="${k}"><span>${F[k][1]}</span>${fem ? F[k][3].replace('היא ', '') : F[k][0]}</button>`).join('');
       $$('.sh-dots i', root).forEach((d, i) => d.classList.toggle('on', i < round));
       Voice.say([sent, fem ? 'איך היא מרגישה?' : 'איך הוא מרגיש?']);
+      const mood = { happy: 'cheer', sad: 'sad', angry: 'angry', surprised: 'oh', scared: 'sad' }[feel] || 'idle';
+      s.later(() => { if (window.Life) Life.setPose(mood); }, 40);
       s.later(() => busy = false, 600);
       $$('.fl-o', opts).forEach(b => b.onclick = () => answer(b, b.dataset.k === feel, f, fem));
     }
@@ -61,6 +63,7 @@ registerGame({
       if (busy) return; Sound.init();
       if (!ok) { Sound.wrong(); b.classList.add('no'); Voice.say('נסי שוב, תסתכלי על מה שקרה'); return; }
       busy = true; b.classList.add('yes'); Sound.chime();
+      if (window.Life) Life.setPose('cheer');
       const c = center(b); FX.burst(c.x, c.y, ['💖', '✨'], 10, 32);
       tip.textContent = f[1] + ' ' + f[4]; tip.classList.add('on');
       Voice.say([pick(PRAISE), fem ? f[3] : f[2], f[4]]);

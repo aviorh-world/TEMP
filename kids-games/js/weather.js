@@ -1,6 +1,10 @@
 'use strict';
-/* ☀️ מה לובשים – מלבישים לפי מזג האוויר. בגד לא מתאים רק חוזר למקום. */
+/* ☀️ מה לובשים – מלבישים את הילד או הילדה לפי מזג האוויר. בגד לא מתאים רק חוזר. */
 const WEATHER = {
+  wear: {
+    shirt: 'wear-shirt', shorts: 'wear-shorts', cap: 'wear-cap', glasses: 'wear-glasses',
+    coat: 'wear-coat', umbrella: 'wear-umbrella', boots: 'wear-boots', scarf: 'wear-scarf', gloves: 'wear-gloves'
+  },
   clothes: [
     { id: 'shirt', e: '👕', ok: ['sun'] },
     { id: 'shorts', e: '🩳', ok: ['sun'] },
@@ -26,36 +30,65 @@ registerGame({
   lines: ['מה לובשים היום?', 'יום שמש! חולצה כובע ומכנסיים קצרים', 'יום גשם! מעיל מטרייה ומגפיים', 'יום קר! מעיל צעיף כפפות ומגפיים', 'יום עם רוח! מעיל כובע וצעיף', 'זה לא להיום', 'מוכנים לצאת!'],
   mount(root, s) {
     const day = WEATHER.days[s.level || 0];
-    const kid = (typeof Gender !== 'undefined' && Gender.boy) ? '👦' : '👧';
     const need = day.need.slice();
     const wrong = shuffle(WEATHER.clothes.filter(c => need.indexOf(c.id) === -1)).slice(0, 2);
-    const tray = shuffle(WEATHER.clothes.filter(c => need.indexOf(c.id) !== -1).concat(wrong));
-    const worn = [];
+    const trayItems = shuffle(WEATHER.clothes.filter(c => need.indexOf(c.id) !== -1).concat(wrong));
     let misses = 0;
-    root.innerHTML = `<div class="wx ${day.id}"><div class="wx-sky">${day.emoji}</div><div class="wx-doll"><span class="wx-kid">${kid}</span><span class="wx-worn"></span></div><div class="wx-tray"></div></div>`;
-    const box = $('.wx-tray', root), wornEl = $('.wx-worn', root);
-    box.innerHTML = tray.map(c => `<button type="button" data-id="${c.id}">${c.e}</button>`).join('');
-    function hint() {
-      if (misses < 2) return;
-      const id = need[0];
-      const b = $(`button[data-id="${id}"]`, box);
-      if (b) b.classList.add('lv-hint');
+    const drops = Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join('');
+    root.innerHTML = `<div class="wx day-${day.id}" data-life-own>
+      <div class="wx-world">
+        <div class="wx-sun"></div>
+        <div class="wx-cloud c1"></div><div class="wx-cloud c2"></div>
+        <div class="wx-rain">${drops}</div>
+        <div class="wx-snow">${drops}</div>
+        <span class="wx-leaf a">🍃</span><span class="wx-leaf b">🍃</span><span class="wx-leaf c">🍂</span>
+        <div class="wx-hill"></div>
+        <div class="wx-tree">🌳</div>
+        <div class="wx-actor">${Life.kid({ pose: 'idle', wear: '' })}</div>
+      </div>
+      <div class="wx-bar"><div class="wx-tray"></div></div>
+    </div>`;
+    const box = $('.wx-tray', root), actor = $('.wx-actor', root);
+    box.innerHTML = trayItems.map(c => `<button type="button" data-id="${c.id}" aria-label="${c.id}">${c.e}</button>`).join('');
+    function hint(force) {
+      if (!need.length || (!force && misses < 2)) return;
+      const b = $(`button[data-id="${need[0]}"]`, box);
+      if (b) b.classList.add('wx-next');
     }
+    function soon() {
+      const id = need[0];
+      s.later(() => { if (need[0] === id) hint(true); }, 2400);
+    }
+    soon();
     $$('button', box).forEach(b => b.onclick = () => {
       Sound.init();
       const id = b.dataset.id;
       if (need.indexOf(id) === -1) {
-        misses++; Sound.boing(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-        Voice.say('זה לא להיום'); hint(); return;
+        misses++;
+        Sound.boing();
+        b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+        const k = $('.kid', actor);
+        k.classList.add('pose-no');
+        s.later(() => k.classList.remove('pose-no'), 560);
+        Voice.say('זה לא להיום');
+        hint();
+        return;
       }
-      misses = 0; $$('button', box).forEach(x => x.classList.remove('lv-hint'));
+      misses = 0;
+      $$('button', box).forEach(x => x.classList.remove('wx-next'));
       need.splice(need.indexOf(id), 1);
-      worn.push(b.textContent); b.remove();
-      wornEl.textContent = worn.join('');
-      Sound.ding(worn.length);
-      const c = center($('.wx-doll', root)); FX.burst(c.x, c.y, ['✨'], 5, 20);
-      if (!need.length) s.later(() => celebrate({ emoji: day.emoji, title: 'מוכנים לצאת!', stars: 3, again: () => App.restart() }), 450);
-      else hint();
+      Life.wear(actor, WEATHER.wear[id]);
+      b.remove();
+      Sound.ding(day.need.length - need.length);
+      Life.setPose(need.length ? 'cheer' : 'wave', actor);
+      const c = center($('.wx-actor', root));
+      FX.burst(c.x, c.y - 40, ['✨'], 6, 22);
+      if (!need.length) {
+        s.later(() => celebrate({ emoji: day.emoji, title: 'מוכנים לצאת!', stars: 3, again: () => App.restart() }), 900);
+      } else {
+        s.later(() => Life.setPose('idle', actor), 700);
+        soon();
+      }
     });
     Voice.say(['מה לובשים היום?', day.say]);
   }

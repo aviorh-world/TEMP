@@ -116,7 +116,9 @@ registerGame({
       stopMic(); Voice.stop();
       paintDots(); showPic(w);
       phase.textContent = tr('תקשיבי');
-      go.hidden = false; go.classList.remove('pulse'); go.textContent = tr('עכשיו את');
+      go.hidden = false; go.classList.remove('pulse'); go.textContent = '🎤';
+      go.setAttribute('aria-label', tr('עכשיו את'));
+      s.later(() => { if (window.Life) Life.setPose('listen'); }, 40);
       go.onclick = () => { if (mine === job) { Sound.init(); Sound.pop(); sayPhase(); } };
       pic.onclick = () => { if (mine !== job) return; Sound.init(); sayForeign(text, .8); };
       s.later(() => { if (mine === job) sayForeign(text, .75); }, 140);
@@ -126,7 +128,9 @@ registerGame({
       const w = words[wi], text = SPEAK.label(w), mine = ++job;
       let done = false;
       showPic(w); phase.textContent = tr('עכשיו את');
-      go.hidden = false; go.classList.remove('pulse'); go.textContent = tr('אמרתי!');
+      go.hidden = false; go.classList.remove('pulse'); go.textContent = '🎤';
+      go.setAttribute('aria-label', tr('אמרתי!'));
+      if (window.Life) Life.setPose('talk');
       const pass = () => {
         if (done || mine !== job || !s.alive) return;
         done = true; stopMic();
@@ -145,6 +149,7 @@ registerGame({
       stopMic();
       const opts = shuffle([w].concat(shuffle(topic.words.filter(x => x !== w)).slice(0, 2)));
       pic.hidden = true; phase.textContent = tr('איפה זה?');
+      if (window.Life) Life.setPose('point');
       wordEl.hidden = false; wordEl.textContent = text;
       go.hidden = true; choices.hidden = false;
       choices.innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o.e}</button>`).join('');

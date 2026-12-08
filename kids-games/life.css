@@ -1,0 +1,226 @@
+/* סצנות ודמות. רק transform / opacity / translate / scale / rotate. */
+
+.life-strip{position:relative;flex:0 0 auto;height:clamp(112px,20vh,168px);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
+.life-strip.slim{height:clamp(78px,13vh,108px)}
+.life-strip.tall{height:clamp(150px,30vh,240px)}
+.life-strip::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-10px;height:30%;background:var(--ground,#b7e38a);border-radius:50% 50% 0 0;z-index:0}
+.life-strip.fx-sun::before{content:'';position:absolute;width:46px;height:46px;border-radius:50%;top:8px;inset-inline-end:12px;background:radial-gradient(circle at 35% 35%,#fff,#ffd23f 55%);box-shadow:0 0 0 8px rgba(255,210,63,.28);animation:spin 16s linear infinite;z-index:0}
+.life-props{position:absolute;inset:0;pointer-events:none;z-index:1}
+.life-props span{position:absolute;font-size:clamp(22px,5vh,40px);line-height:1;animation:propFloat 3.2s ease-in-out infinite}
+.life-props span:nth-child(1){top:12%;inset-inline-start:7%}
+.life-props span:nth-child(2){top:16%;inset-inline-end:14%;animation-delay:.4s}
+.life-props span:nth-child(3){top:40%;inset-inline-start:18%;animation-delay:.8s;font-size:.85em}
+.life-strip.fx-sun .life-props span:nth-child(2){inset-inline-end:22%}
+.life-strip.fx-notes .life-props span{animation-duration:1.5s}
+.life-strip.fx-stars .life-props span{animation-duration:2.2s}
+.kid-slot{position:relative;z-index:2;height:100%;display:flex;align-items:flex-end;justify-content:center;padding-bottom:2px}
+@keyframes propFloat{50%{translate:0 -8px}}
+@keyframes stripIn{from{opacity:0;translate:0 -12px}to{opacity:1;translate:0 0}}
+.life-strip{animation:stripIn .45s cubic-bezier(.2,1.1,.3,1) both}
+#groot.life-enter{animation:fadeIn .35s ease both}
+
+.kid{height:100%;display:flex;align-items:flex-end;justify-content:center;pointer-events:none}
+.kid-bob{height:100%;transform-origin:50% 100%;animation:kidbob 2.6s ease-in-out infinite}
+.kid svg{height:100%;width:auto;overflow:visible;display:block}
+@keyframes kidbob{50%{translate:0 -4px}}
+@keyframes yay{0%{scale:1 1}35%{scale:1.08 .92}70%{scale:.98 1.06}100%{scale:1 1}}
+@keyframes cheerhop{40%{translate:0 -12px}}
+@keyframes leanbody{50%{rotate:-6deg}}
+@keyframes wave{0%,100%{transform:rotate(-148deg)}50%{transform:rotate(-112deg)}}
+@keyframes brush{0%,100%{transform:rotate(-18deg)}50%{transform:rotate(-42deg)}}
+@keyframes getup{0%{transform:rotate(-58deg) translate(8px,6px)}100%{transform:none}}
+@keyframes blink{0%,88%,100%{transform:scaleY(0)}93%,96%{transform:scaleY(1)}}
+@keyframes bubble{0%{translate:0 6px;scale:.6;opacity:0}30%{opacity:.95}100%{translate:0 -16px;scale:1;opacity:0}}
+@keyframes mouth{50%{scale:1 .45}}
+@keyframes sceneIn{from{opacity:0}to{opacity:1}}
+
+.kid.yay{animation:yay .42s ease;transform-origin:50% 100%}
+.kid.oops .head,.kid.pose-no .head{transform-box:view-box;transform-origin:100px 78px;animation:no .55s ease}
+.kid.pose-cheer .kid-bob{animation:cheerhop .7s ease-in-out infinite}
+.kid.pose-dance .kid-bob{animation:leanbody .55s ease-in-out infinite;transform-origin:50% 80%}
+.kid.pose-bed .kid-bob,.kid.pose-wake .kid-bob{animation:none}
+
+.kid .arm{transform-box:fill-box;transform-origin:50% 0}
+.kid.pose-stretch .arm-l,.kid.pose-cheer .arm-l{transform:rotate(148deg)}
+.kid.pose-stretch .arm-r,.kid.pose-cheer .arm-r{transform:rotate(-148deg)}
+.kid.pose-wave .arm-r{animation:wave .7s ease-in-out infinite}
+.kid.pose-brush .arm-r{animation:brush .28s linear infinite}
+.kid.pose-point .arm-l{transform:rotate(78deg)}
+.kid.pose-listen .arm-r{transform:rotate(-132deg)}
+.kid.pose-think .arm-r{transform:rotate(-120deg)}
+.kid.pose-eat .arm-r{transform:rotate(-36deg)}
+.kid.pose-talk .arm-r{transform:rotate(-20deg)}
+.kid.pose-bed .kid-svg{transform:rotate(-58deg) translate(8px,6px);transform-origin:62% 58%}
+.kid.pose-wake .kid-svg{transform-origin:62% 58%;animation:getup 1s ease forwards}
+.kid.pose-bed .shadow{opacity:0}
+
+.kid .socks,.kid .shoes,.kid .boots,.kid .shorts,.kid .pj-bot,.kid .pj-top,.kid .shirt,.kid .coat,.kid .doc,.kid .scarf,
+.kid .sleeve,.kid .glove,.kid .brush,.kid .bubbles,.kid .umbrella,.kid .glasses,.kid .cap,.kid .chef,.kid .bowl,
+.kid .mouth-open,.kid .mouth-frown,.kid .mouth-oh,.kid .hair-girl,.kid .hair-boy{opacity:0}
+.kid.girl .hair-girl{opacity:1}
+.kid.boy .hair-boy{opacity:1}
+.kid.wear-pjs .pj-top,.kid.wear-pjs .pj-bot,.kid.wear-pjs .sleeve-pj{opacity:1}
+.kid.wear-pjs .tank,.kid.wear-pjs .base-shorts{opacity:0}
+.kid.wear-shirt .shirt,.kid.wear-shirt .sleeve-shirt{opacity:1}
+.kid.wear-shirt .tank,.kid.wear-shirt .pj-top,.kid.wear-shirt .sleeve-pj{opacity:0}
+.kid.wear-shorts .shorts{opacity:1}
+.kid.wear-shorts .base-shorts,.kid.wear-shorts .pj-bot{opacity:0}
+.kid.wear-socks .socks{opacity:1}
+.kid.wear-shoes .shoes{opacity:1}
+.kid.wear-boots .boots{opacity:1}
+.kid.wear-boots .shoes{opacity:0}
+.kid.wear-coat .coat,.kid.wear-coat .sleeve-coat{opacity:1}
+.kid.wear-coat .tank,.kid.wear-coat .shirt,.kid.wear-coat .pj-top,.kid.wear-coat .base-shorts,.kid.wear-coat .shorts,.kid.wear-coat .pj-bot,
+.kid.wear-coat .sleeve-shirt,.kid.wear-coat .sleeve-pj{opacity:0}
+.kid.wear-doc .doc,.kid.wear-doc .sleeve-doc{opacity:1}
+.kid.wear-doc .tank,.kid.wear-doc .sleeve-shirt,.kid.wear-doc .sleeve-pj{opacity:0}
+.kid.wear-scarf .scarf{opacity:1}
+.kid.wear-gloves .glove{opacity:1}
+.kid.wear-cap .cap{opacity:1}
+.kid.wear-glasses .glasses{opacity:1}
+.kid.wear-umbrella .umbrella{opacity:1}
+.kid.wear-chef .chef{opacity:1}
+.kid.pose-brush .brush,.kid.pose-brush .bubbles{opacity:1}
+.kid.pose-brush .bubbles circle{transform-box:fill-box;transform-origin:center;animation:bubble 1s ease-in infinite}
+.kid.pose-brush .bubbles circle:nth-child(2){animation-delay:.25s}
+.kid.pose-brush .bubbles circle:nth-child(3){animation-delay:.5s}
+.kid.pose-eat .bowl,.kid.pose-eat .mouth-open{opacity:1}
+.kid.pose-eat .mouth-smile{opacity:0}
+.kid.pose-talk .mouth-open{opacity:1;transform-box:fill-box;transform-origin:center;animation:mouth .28s ease-in-out infinite}
+.kid.pose-talk .mouth-smile{opacity:0}
+.kid.pose-sad .mouth-frown,.kid.pose-angry .mouth-frown{opacity:1}
+.kid.pose-sad .mouth-smile,.kid.pose-angry .mouth-smile,.kid.pose-oh .mouth-smile{opacity:0}
+.kid.pose-oh .mouth-oh{opacity:1}
+.kid.pose-angry .brow{transform:translateY(5px);transform-box:fill-box}
+.kid .lid{transform-box:fill-box;transform-origin:center;transform:scaleY(0);animation:blink 4.6s infinite}
+.kid .lid:nth-of-type(2){animation-delay:.05s}
+.kid.pose-bed .lid{animation:none;transform:scaleY(1)}
+
+/* חגיגה */
+.ce-hero{display:flex;align-items:flex-end;justify-content:center;gap:2vw;flex-wrap:wrap;max-width:100%}
+.ce-kid{width:min(30vw,160px);height:min(24vh,180px);flex:0 0 auto}
+.ce-kid .kid{width:100%;height:100%}
+#game.paused .kid-bob,#game.paused .kid .lid,#game.paused .life-strip,#game.paused .life-props span,
+#game.paused .mrn-sun,#game.paused .mrn-bird,#game.paused .mrn-curtain,#game.paused .wx-sun,
+#game.paused .wx-rain i,#game.paused .wx-snow i,#game.paused .wx-leaf,#game.paused .wx.day-wind .wx-actor,#game.paused .mrn-zzz,
+#game.paused .kid .arm,#game.paused .kid-svg{animation-play-state:paused !important}
+
+/* בוקר */
+.mrn{height:100%;min-height:0;display:flex;flex-direction:column;background:#ffe7c4}
+.mrn-room{position:relative;flex:1;min-height:0;overflow:hidden;background:linear-gradient(#ffe7c4 0 58%,#f6d7ad 58% 64%,#e7c08a 64%);animation:sceneIn .4s ease both}
+.mrn-window{position:absolute;top:7%;inset-inline-end:7%;width:min(30%,150px);height:34%;background:linear-gradient(#8fd3ff,#fff3b0);border:8px solid #fff;border-radius:18px;box-shadow:0 8px 0 rgba(59,47,74,.08);overflow:hidden;z-index:1}
+.mrn-sun{position:absolute;width:42%;aspect-ratio:1;border-radius:50%;left:28%;top:22%;background:radial-gradient(circle at 35% 35%,#fff,#ffd23f 60%);box-shadow:0 0 0 8px rgba(255,210,63,.35);animation:spin 18s linear infinite}
+.mrn-bird{position:absolute;top:18%;font-size:16px;animation:bird 5.5s linear infinite}
+@keyframes bird{from{translate:-30% 0}to{translate:140px -6px}}
+.mrn-curtain{position:absolute;top:0;width:22%;height:100%;background:#ff8fb8;z-index:2;transform-origin:top center;animation:leanbody 3.5s ease-in-out infinite}
+.mrn-curtain.l{left:0;border-radius:0 0 16px 0}
+.mrn-curtain.r{right:0;border-radius:0 0 0 16px;animation-delay:.4s}
+.mrn-lamp{position:absolute;inset-inline-start:6%;bottom:30%;width:52px;height:86px;z-index:2}
+.mrn-lamp::before{content:'';position:absolute;top:0;left:0;right:0;height:32px;background:#ffd23f;border-radius:16px 16px 6px 6px;box-shadow:0 0 18px 6px rgba(255,210,63,.55)}
+.mrn-lamp::after{content:'';position:absolute;bottom:10px;left:23px;width:6px;height:44px;background:#c9845a;border-radius:3px}
+.mrn-lamp i{position:absolute;bottom:0;left:8px;width:36px;height:10px;background:#a86b45;border-radius:6px}
+.mrn-bed{position:absolute;left:6%;bottom:12%;width:min(70%,300px);height:32%;background:#d09262;border-radius:18px 18px 22px 22px;box-shadow:0 8px 0 #a86b45;z-index:2}
+.mrn-bed .pillow{position:absolute;left:8%;top:12%;width:30%;height:34%;background:#fff;border-radius:12px;box-shadow:0 4px 0 rgba(59,47,74,.06)}
+.mrn-bed .blanket{position:absolute;left:0;right:0;bottom:0;height:58%;background:linear-gradient(#8ec5ff,#5e97e8);border-radius:12px 18px 18px 18px;z-index:3;transition:transform .55s ease}
+.mrn.up .blanket{transform:translateY(22%) rotate(-8deg)}
+.mrn-rug{position:absolute;left:50%;bottom:3%;translate:-50% 0;width:58%;height:11%;background:repeating-linear-gradient(90deg,#ff8fb8 0 14px,#ffd23f 14px 28px,#7ec8ff 28px 42px);border-radius:50%;z-index:1;box-shadow:0 6px 0 rgba(59,47,74,.06)}
+.mrn-table{position:absolute;inset-inline-end:6%;bottom:10%;font-size:clamp(36px,8vmin,56px);z-index:4;opacity:0;translate:0 10px;transition:opacity .35s ease,translate .35s ease}
+.mrn.eat .mrn-table{opacity:1;translate:0 0}
+.mrn-zzz{position:absolute;left:38%;bottom:52%;font-size:clamp(22px,5vmin,34px);z-index:6;animation:propFloat 1.6s ease-in-out infinite}
+.mrn.up .mrn-zzz{opacity:0}
+.mrn-actor{position:absolute;z-index:5;width:min(42%,200px);height:min(58%,320px);left:54%;bottom:6%;translate:-50% 0;transition:left .65s ease,bottom .65s ease;pointer-events:none}
+.mrn-actor:has(.pose-bed),.mrn-actor:has(.pose-wake){left:58%;bottom:18%}
+.mrn-actor .kid{width:100%;height:100%}
+.mrn-bar{flex:0 0 auto;background:linear-gradient(#fff8ee,#ffe7c2);padding:8px 10px max(10px,env(safe-area-inset-bottom));box-shadow:0 -6px 0 rgba(59,47,74,.05);z-index:4}
+.mrn-dots{display:flex;gap:6px;justify-content:center;margin-bottom:6px}
+.mrn-dots i{width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 2px 0 rgba(59,47,74,.12)}
+.mrn-dots i.on{background:#ffd23f}
+.mrn-tray,.wx-tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.mrn-tray button,.wx-tray button{width:clamp(76px,18vw,108px);height:clamp(72px,13vh,100px);border-radius:24px;background:#fff;box-shadow:0 6px 0 rgba(59,47,74,.12);font-size:clamp(36px,8vmin,52px);transition:scale .12s ease}
+.mrn-tray button:active,.wx-tray button:active{scale:.94}
+.mrn-next,.wx-next{animation:pulse 1s ease-in-out infinite;box-shadow:0 0 0 4px #ffd23f,0 6px 0 rgba(59,47,74,.12)}
+.mrn-tray button.shake,.wx-tray button.shake{animation:shake .45s}
+
+/* מזג אוויר */
+.wx{height:100%;min-height:0;display:flex;flex-direction:column;align-items:stretch;background:#c6ecff}
+.wx-world{position:relative;flex:1;width:100%;min-width:0;min-height:0;overflow:hidden;align-self:stretch}
+.wx-bar{width:100%;align-self:stretch}
+.wx.day-sun .wx-world{background:linear-gradient(#8fd3ff 0 58%,#b7e38a 58%)}
+.wx.day-rain .wx-world{background:linear-gradient(#8eafc9 0 58%,#7d9a78 58%)}
+.wx.day-cold .wx-world{background:linear-gradient(#d7e7ff 0 58%,#e7eef5 58%)}
+.wx.day-wind .wx-world{background:linear-gradient(#c8f0e4 0 58%,#9dcf8a 58%)}
+.wx-sun{position:absolute;width:min(18vw,84px);aspect-ratio:1;border-radius:50%;top:8%;inset-inline-end:10%;background:radial-gradient(circle at 35% 35%,#fff,#ffd23f);box-shadow:0 0 0 12px rgba(255,210,63,.28);animation:spin 18s linear infinite;z-index:1}
+.wx.day-rain .wx-sun,.wx.day-cold .wx-sun{opacity:.35;box-shadow:none}
+.wx-cloud{position:absolute;background:#fff;border-radius:40px;height:28px;z-index:1;animation:propFloat 5s ease-in-out infinite}
+.wx-cloud::before,.wx-cloud::after{content:'';position:absolute;background:#fff;border-radius:50%}
+.wx-cloud.c1{width:90px;top:12%;inset-inline-start:8%}
+.wx-cloud.c1::before{width:36px;height:36px;top:-18px;left:16px}
+.wx-cloud.c1::after{width:28px;height:28px;top:-12px;left:42px}
+.wx-cloud.c2{width:70px;top:22%;inset-inline-end:18%;animation-delay:1s;opacity:.9}
+.wx-cloud.c2::before{width:28px;height:28px;top:-14px;left:12px}
+.wx-hill{position:absolute;left:-10%;right:-10%;bottom:0;height:28%;background:var(--hill,#8fd176);border-radius:50% 50% 0 0;z-index:1}
+.wx.day-rain .wx-hill{--hill:#6f9a62}
+.wx.day-cold .wx-hill{--hill:#eef3f8}
+.wx.day-wind .wx-hill{--hill:#7dbe6c}
+.wx-tree{position:absolute;bottom:16%;inset-inline-start:6%;width:54px;z-index:2;font-size:54px;line-height:1;filter:drop-shadow(0 6px 0 rgba(59,47,74,.08))}
+.wx-actor{position:absolute;z-index:3;left:50%;bottom:8%;width:min(52%,230px);height:min(70%,360px);translate:-50% 0;pointer-events:none}
+.wx-actor .kid{width:100%;height:100%}
+.wx.day-wind .wx-actor{animation:windLean 1.05s ease-in-out infinite}
+@keyframes windLean{0%,100%{translate:-50% 0;rotate:0deg}50%{translate:calc(-50% - 10px) 0;rotate:-4deg}}
+.wx-rain,.wx-snow{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}
+.wx.day-rain .wx-rain,.wx.day-cold .wx-snow{display:block}
+.wx-rain i,.wx-snow i{position:absolute;top:-12%;left:calc(var(--i) * 7.2%);animation:drop 1.05s linear infinite;animation-delay:calc(var(--i) * -.12s)}
+.wx-rain i{width:3px;height:16px;border-radius:2px;background:#d7ecff}
+.wx-snow i{width:8px;height:8px;border-radius:50%;background:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.4)}
+@keyframes drop{to{translate:0 78vh}}
+.wx-leaf{position:absolute;top:8%;font-size:22px;z-index:4;opacity:0}
+.wx.day-wind .wx-leaf{opacity:1;animation:leaf 2.8s linear infinite}
+.wx-leaf.a{inset-inline-start:10%;animation-delay:0s}
+.wx-leaf.b{inset-inline-start:40%;animation-delay:.6s}
+.wx-leaf.c{inset-inline-start:70%;animation-delay:1.1s}
+@keyframes leaf{from{translate:0 0;rotate:0deg}to{translate:-40px 55vh;rotate:220deg}}
+.wx-bar{flex:0 0 auto;background:linear-gradient(transparent,#fff 30%);padding:8px 10px max(10px,env(safe-area-inset-bottom));z-index:5}
+
+@media (orientation:landscape){
+  .mrn,.wx{flex-direction:row}
+  .mrn-bar,.wx-bar{width:min(210px,34vw);overflow:auto;display:flex;flex-direction:column;justify-content:center}
+  .mrn-tray,.wx-tray{flex-direction:column;align-items:center}
+  .mrn-tray button,.wx-tray button{width:72px;height:64px;font-size:32px}
+  .mrn-actor{height:min(82%,300px);width:min(34vh,200px)}
+  .wx-world{width:auto;height:100%}
+  .wx-actor{height:min(78%,260px);width:min(34vh,190px)}
+  .life-strip{height:84px}
+  .life-strip.tall{height:100px}
+  .life-strip.slim{height:64px}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .ce-kid{height:28vh;width:22vw}
+  .celebrate .ce{font-size:clamp(56px,14vmin,100px)}
+}
+
+/* עוד חיים במסכים שהיו שקטים */
+#game[data-life="math"] #groot{background:linear-gradient(#c5ecff 0 42%,#d9f5c4 42%)}
+#game[data-life="speak"] #groot,#game[data-life="sentence"] #groot{background:linear-gradient(#d5f3ff,#fff 72%)}
+#game[data-life="feelings"] #groot{background:linear-gradient(#ffe8df,#f3ecff)}
+.mt-q{min-height:100%;justify-content:center;box-sizing:border-box}
+.spk{justify-content:center}
+.mt-ani{display:inline-block;animation:kidbob 1.7s ease-in-out infinite}
+.mt-ani:nth-child(odd){animation-delay:.2s}
+.fl-scene span{animation:popIn .5s cubic-bezier(.3,1.7,.5,1) both,kidbob 2.2s ease-in-out calc(.55s + var(--i) * .12s) infinite}
+.sp-an{display:inline-block;animation:sway 2.4s ease-in-out infinite}
+.lv-node{animation:kidbob 3.2s ease-in-out infinite;animation-delay:calc(var(--i, 0) * .12s)}
+.lv-node.shake{animation:shake .45s}
+.gd-plant.s3{animation:leanbody 2.4s ease-in-out infinite;transform-origin:50% 100%}
+
+@media (prefers-reduced-motion:reduce){
+  .life-strip,.life-props span,.kid-bob,.kid .lid,.kid .arm,.kid.pose-wake .kid-svg,.kid.pose-brush .bubbles circle,
+  .kid.pose-talk .mouth-open,.mrn-sun,.mrn-bird,.mrn-curtain,.mrn-zzz,.wx-sun,.wx-cloud,.wx-rain i,.wx-snow i,.wx-leaf,
+  .wx.day-wind .wx-actor,.mt-ani,.fl-scene span,.sp-an,.lv-node,.gd-plant.s3,.kid.yay{
+    animation:none !important;
+  }
+  .kid.pose-wake .kid-svg{transform:none}
+  .kid.pose-bed .kid-svg{transform:rotate(-58deg) translate(8px,6px)}
+  .kid .lid{transform:scaleY(0)}
+  .kid.pose-bed .lid{transform:scaleY(1)}
+  .mrn-actor,.mrn-table,.mrn-bed .blanket{transition:none}
+}

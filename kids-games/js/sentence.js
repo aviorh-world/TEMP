@@ -89,7 +89,9 @@ registerGame({
       stopMic();
       pic.hidden = false; pic.textContent = emoji; slots.hidden = true; choices.hidden = true;
       phase.textContent = tr('עכשיו את'); wordEl.textContent = text;
-      go.hidden = false; go.classList.remove('pulse'); go.textContent = tr('אמרתי!');
+      go.hidden = false; go.classList.remove('pulse'); go.textContent = '🎤';
+      go.setAttribute('aria-label', tr('אמרתי!'));
+      if (window.Life) Life.setPose('talk');
       const pass = () => {
         if (done || mine !== job || !s.alive) return;
         done = true; stopMic(); Sound.chime();
@@ -111,6 +113,7 @@ registerGame({
       const opts = shuffle([row.e].concat(shuffle(pool.filter(e => e !== row.e)).slice(0, 2)));
       pic.hidden = true; slots.hidden = true; go.hidden = true;
       wordEl.textContent = text; phase.textContent = tr('איפה זה?');
+      if (window.Life) Life.setPose('point');
       choices.hidden = false;
       choices.innerHTML = opts.map(e => `<button type="button">${e}</button>`).join('');
       sayLine(text, .9);
@@ -132,6 +135,7 @@ registerGame({
       pic.hidden = true; go.hidden = true; choices.hidden = false;
       slots.hidden = false;
       wordEl.textContent = text; phase.textContent = tr('שימי לפי הסדר');
+      if (window.Life) Life.setPose('point');
       const paintSlots = () => { slots.innerHTML = row.parts.map((p, n) => `<i class="${n < at ? 'on' : ''}">${n < at ? p : ''}</i>`).join(''); };
       const tray = () => {
         const left = row.parts.slice(at).concat([row.extra]);

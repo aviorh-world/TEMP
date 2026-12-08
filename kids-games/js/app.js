@@ -51,8 +51,10 @@ const App = {
     $('#gtitle').textContent = g.emoji + ' ' + g.name;
     this.show('game'); Stars.render();
     const root = $('#groot'); root.innerHTML = '';
-    if (g.levels && g.levels.length) Levels.mount(root, g);
-    else this.play(g, 0);
+    if (g.levels && g.levels.length) {
+      Levels.mount(root, g);
+      if (window.Life) Life.attach(g, 'pick');
+    } else this.play(g, 0);
   },
   /* מתחילים שלב שכבר נבחר. stop() מאפס את המשחק, לכן שומרים את הבחירה כאן. */
   play(g, i) {
@@ -74,9 +76,11 @@ const App = {
     Voice.say(g.say || g.name);
     g.mount(root, this.scope);
     I18n.touch(root);
+    if (window.Life) Life.attach(g, 'play');
   },
   stop() {
     this.paused = false;
+    if (window.Life) Life.clear();
     if (this.pauseEl) { this.pauseEl.remove(); this.pauseEl = null; }
     const p = $('#pause'); if (p) { p.textContent = '⏸️'; p.classList.remove('on'); }
     if (this.overlay) { if (this.overlay._timer) clearTimeout(this.overlay._timer); this.overlay.remove(); this.overlay = null; }
@@ -96,6 +100,7 @@ const App = {
     if (!this.scope || !this.cur) return;
     this.paused = !this.paused;
     this.scope.paused = this.paused;
+    $('#game').classList.toggle('paused', this.paused);
     const btn = $('#pause');
     if (btn) { btn.textContent = this.paused ? '▶️' : '⏸️'; btn.classList.toggle('on', this.paused); }
     if (this.paused) {
