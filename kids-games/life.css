@@ -212,10 +212,32 @@
 .lv-node.shake{animation:shake .45s}
 .gd-plant.s3{animation:leanbody 2.4s ease-in-out infinite;transform-origin:50% 100%}
 
+/* משחק עצמו, לא רק הפס למעלה */
+.spk-pic{position:relative;animation:kidbob 2.2s ease-in-out infinite}
+.spk-pic::after{content:'';position:absolute;inset:-8px;border-radius:inherit;border:4px solid rgba(76,201,240,.45);pointer-events:none;animation:pulse 1.4s ease-in-out infinite}
+.spk-word{animation:popIn .4s cubic-bezier(.3,1.7,.5,1)}
+.spk-pic:active{scale:.94}
+.fl-scene{position:relative;padding:6px 12px 16px;border-radius:28px;background:linear-gradient(transparent 62%,rgba(255,196,140,.45) 62%)}
+.sm-pad span{display:inline-block;animation:kidbob 1.7s ease-in-out infinite}
+.sm-pad:nth-child(2) span{animation-delay:.15s}
+.sm-pad:nth-child(3) span{animation-delay:.3s}
+.sm-pad:nth-child(4) span{animation-delay:.45s}
+.sm-pad.lit span{animation:none}
+.card3d{animation:popIn .45s cubic-bezier(.3,1.7,.5,1) both,kidbob 3.1s ease-in-out infinite;animation-delay:calc(var(--i)*.03s),calc(.55s + var(--i)*.07s)}
+.ld-sock:not(.dragging){animation:leanbody 2.6s ease-in-out infinite;transform-origin:50% 80%}
+.sp-item{animation:kidbob 2.4s ease-in-out infinite}
+.sp-item:nth-child(odd){animation-delay:.18s}
+.sp-item:nth-child(3n){animation-delay:.36s}
+.mu-piano .key .ke{display:inline-block;animation:kidbob 2s ease-in-out infinite}
+.lt-owl{display:inline-block;animation:kidbob 2.2s ease-in-out infinite;transform-origin:50% 80%}
+.lt-owl.talk{animation:cheerhop .45s ease-in-out 2}
+.mt-plus{display:inline-block;animation:kidbob 1.6s ease-in-out infinite}
+
 @media (prefers-reduced-motion:reduce){
   .life-strip,.life-props span,.kid-bob,.kid .lid,.kid .arm,.kid.pose-wake .kid-svg,.kid.pose-brush .bubbles circle,
   .kid.pose-talk .mouth-open,.mrn-sun,.mrn-bird,.mrn-curtain,.mrn-zzz,.wx-sun,.wx-cloud,.wx-rain i,.wx-snow i,.wx-leaf,
-  .wx.day-wind .wx-actor,.mt-ani,.fl-scene span,.sp-an,.lv-node,.gd-plant.s3,.kid.yay{
+  .wx.day-wind .wx-actor,.mt-ani,.fl-scene span,.sp-an,.lv-node,.gd-plant.s3,.kid.yay,
+  .spk-pic,.spk-pic::after,.sm-pad span,.card3d,.ld-sock,.sp-item,.mu-piano .key .ke,.lt-owl,.mt-plus{
     animation:none !important;
   }
   .kid.pose-wake .kid-svg{transform:none}
