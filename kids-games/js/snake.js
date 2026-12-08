@@ -2,14 +2,14 @@
 /* 🐍 הנחש הרעב – אוכלים 20 תפוחים והנחש גדל עד שמנצחים. לא מסוכן: יוצאים מהקיר ונכנסים מהצד השני,
    ומותר לעבור על עצמו. שליטה בהחלקה על המסך, בחצים או במקלדת. */
 registerGame({
-  id: 'snake', name: 'הנחש הרעב', emoji: '🐍', color: '#38b000', say: 'הנחש הרעב! תאכלי עשרים תפוחים כדי שהנחש יגדל',
+  id: 'snake', name: 'הנחש הרעב', emoji: '🐍', color: '#38b000', say: 'הנחש הרעב! תאכלי תפוחים והוא יגדל',
   levels: [
     { name: 'שמונה', emoji: '🍎' },
     { name: 'שתים עשרה', emoji: '🍎' },
     { name: 'שש עשרה', emoji: '🍏' },
     { name: 'עשרים', emoji: '⭐' }
   ],
-  lines: ['הנחש הרעב! תאכלי עשרים תפוחים כדי שהנחש יגדל', 'החליקי לכיוון שאת רוצה', 'חמישה תפוחים!', 'עשרה תפוחים! חצי דרך', 'חמישה עשר תפוחים! עוד קצת', 'עוד תפוח אחד!',
+  lines: ['הנחש הרעב! תאכלי תפוחים והוא יגדל', 'החליקי לכיוון שאת רוצה', 'חצי דרך!', 'עוד תפוח אחד!',
     'הנחש גדול מספיק! ניצחת!', 'יאמי!', 'קראנץ׳!'],
   mount(root, s) {
     const lv = s.level || 0;
@@ -76,7 +76,7 @@ registerGame({
         Sound.munch(); Sound.ding(eaten % 12);
         const r = cv.getBoundingClientRect(), px = r.left + ox + (apple[0] + .5) * C, py = r.top + oy + (apple[1] + .5) * C;
         for (let i = 0; i < 10; i++) parts.push({ x: ox + (apple[0] + .5) * C, y: oy + (apple[1] + .5) * C, vx: rand(-120, 120), vy: rand(-160, 40), life: .6 });
-        const say = { 5: 'חמישה תפוחים!', 10: 'עשרה תפוחים! חצי דרך', 15: 'חמישה עשר תפוחים! עוד קצת', 19: 'עוד תפוח אחד!' }[eaten];
+        const say = eaten === Math.ceil(GOAL / 2) ? 'חצי דרך!' : eaten === GOAL - 1 ? 'עוד תפוח אחד!' : null;
         if (say) { Voice.say(say); FX.burst(px, py, ['⭐', '✨'], 10, 30); } else if (Math.random() < .3) Voice.say(pick(['יאמי!', 'קראנץ׳!']));
         if (eaten >= GOAL) return win(px, py);
         placeApple();

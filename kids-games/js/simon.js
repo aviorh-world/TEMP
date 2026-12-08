@@ -23,6 +23,7 @@ registerGame({
     }
     function show(again) {
       busy = true; status.textContent = '👀'; pos = 0;
+      pads.forEach(p => p.classList.remove('lv-hint'));
       if (again) Voice.say('בואי נראה שוב');
       const gap = Math.max(420, 760 - seq.length * 45) + help * 200;
       seq.forEach((k, i) => s.later(() => flash(k, gap * .65), 900 + i * gap));
