@@ -160,6 +160,20 @@ const Voice = {
       u.rate = lang === 'he' ? .92 : .95; u.pitch = 1.05; u.onend = finish;
       speechSynthesis.speak(u);
     } catch (e) { finish(); }
+  },
+  /* מילה או משפט בשפה אחרת משפת המסך. לא עובר בתרגום. */
+  foreign(text, lang, rate, done) {
+    if (!Sound.on || !('speechSynthesis' in window)) { if (done) done(); return; }
+    const u = new SpeechSynthesisUtterance(String(text));
+    u.lang = lang || 'en-US'; u.rate = rate || .85; u.pitch = 1.05;
+    const prefix = String(u.lang).slice(0, 2).toLowerCase();
+    const voices = speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
+    const voice = voices.find(v => /natural|neural|premium|enhanced/i.test(v.name)) || voices[0];
+    if (voice) u.voice = voice;
+    const tok = this.token;
+    const finish = () => { if (tok === this.token && done) done(); };
+    u.onend = finish; u.onerror = finish;
+    try { speechSynthesis.speak(u); } catch (e) { finish(); }
   }
 };
 if ('speechSynthesis' in window) { Voice.find(); speechSynthesis.onvoiceschanged = () => Voice.find(); }
