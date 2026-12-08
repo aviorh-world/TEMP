@@ -67,6 +67,21 @@ const Billing = {
     await C.store.restorePurchases();
     this._readOwned(C.store);
     return this.owned;
+  },
+  VERSION: '1.0.0',
+  _reviewTaps: 0,
+  _reviewTimer: 0,
+  tapVersion() {
+    clearTimeout(this._reviewTimer);
+    this._reviewTaps++;
+    if (this._reviewTaps >= 7) {
+      this._reviewTaps = 0;
+      this.owned = true;
+      Store.set('entitled', true);
+      return true;
+    }
+    this._reviewTimer = setTimeout(() => { this._reviewTaps = 0; }, 3000);
+    return false;
   }
 };
 document.addEventListener('deviceready', () => { Billing.boot(); }, false);

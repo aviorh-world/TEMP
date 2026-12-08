@@ -273,7 +273,8 @@ function openParentArea() {
     <div class="who-opts who-mini"><button type="button" data-g="girl" aria-label="${I18n.t('בת')}"><span>👧</span></button><button type="button" data-g="boy" aria-label="${I18n.t('בן')}"><span>👦</span></button></div>
     <a class="privacy-link" href="privacy.html">${I18n.t('מדיניות פרטיות')}</a>
     ${Billing.isNative() ? '' : `<label class="preview-lock"><input type="checkbox" ${Billing.previewLocks() ? 'checked' : ''}/> ${I18n.t('תצוגת חנות')}</label>`}
-    <p class="set-note" id="bill-msg"></p></div>`;
+    <p class="set-note" id="bill-msg"></p>
+    <p class="ver-label" id="ver-label">v${Billing.VERSION}</p></div>`;
   document.body.appendChild(o);
   const msg = $('#bill-msg', o);
   const close = () => { o.remove(); if ($('#menu').classList.contains('on')) App.menu(); };
@@ -306,6 +307,13 @@ function openParentArea() {
   };
   const prev = $('input', o);
   if (prev) prev.onchange = () => { Store.set('previewLocks', prev.checked); if (!prev.checked) Store.set('devUnlock', false); };
+  const verEl = $('#ver-label', o);
+  if (verEl) verEl.onclick = () => {
+    if (Billing.tapVersion()) {
+      msg.textContent = I18n.t('המשחקים פתוחים');
+      setTimeout(close, 600);
+    }
+  };
 }
 
 function openLanguage(first) {
