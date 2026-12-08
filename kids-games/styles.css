@@ -979,3 +979,26 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .spk-choices{display:flex;gap:clamp(10px,3vw,20px);justify-content:center;width:100%}
 .spk-choices button{font-size:clamp(64px,16vmin,108px);width:clamp(88px,26vw,148px);height:clamp(88px,22vh,148px);border-radius:28px;background:#fff;box-shadow:0 8px 0 rgba(59,47,74,.12)}
 .spk [hidden]{display:none !important}
+.spk-slots{display:flex;gap:10px;justify-content:center}
+.spk-slots i{width:clamp(72px,18vw,110px);height:clamp(72px,18vw,110px);border-radius:24px;background:rgba(255,255,255,.55);display:grid;place-items:center;font-size:clamp(40px,10vmin,64px);font-style:normal}
+.spk-slots i.on{background:#fff;box-shadow:0 6px 0 rgba(59,47,74,.12)}
+
+/* 🌅 בוקר טוב */
+.mrn{height:100%;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
+.mrn-done{min-height:76px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
+.mrn-done span{font-size:clamp(36px,9vmin,56px);background:#fff;border-radius:20px;width:clamp(64px,16vw,88px);height:clamp(64px,16vw,88px);display:grid;place-items:center;box-shadow:0 6px 0 rgba(59,47,74,.1)}
+.mrn-tray{flex:1;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center}
+.mrn-tray button{font-size:clamp(48px,12vmin,72px);width:clamp(96px,28vw,140px);height:clamp(96px,20vh,140px);border-radius:28px;background:#fff;box-shadow:0 8px 0 rgba(59,47,74,.12)}
+
+/* 🌦️ מה לובשים */
+.wx{height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
+.wx.sun{background:linear-gradient(#ffe08a,#fff6)}
+.wx.rain{background:linear-gradient(#9ec9f5,#fff6)}
+.wx.cold{background:linear-gradient(#d7e7ff,#fff6)}
+.wx.wind{background:linear-gradient(#c8f0e4,#fff6)}
+.wx-sky{font-size:clamp(48px,12vmin,80px)}
+.wx-doll{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:1.2em}
+.wx-kid{font-size:clamp(72px,18vmin,120px)}
+.wx-worn{font-size:clamp(40px,10vmin,64px);letter-spacing:4px}
+.wx-tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
+.wx-tray button{font-size:clamp(40px,10vmin,64px);width:clamp(84px,22vw,120px);height:clamp(84px,16vh,120px);border-radius:24px;background:#fff;box-shadow:0 6px 0 rgba(59,47,74,.12)}
