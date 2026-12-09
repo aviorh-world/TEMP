@@ -51,10 +51,10 @@ registerGame({
     const topic = SPEAK.topics[s.level || 0] || SPEAK.topics[0];
     const words = shuffle(topic.words);
     const tr = t => (typeof I18n !== 'undefined' ? I18n.t(t) : t);
-    let wi = 0, job = 0, micStop = () => {}, deafUntil = 0;
+    let wi = 0, job = 0, micStop = () => {}, deafUntil = 0, micStatus = '', mineForMic = 0;
     root.innerHTML = `<div class="spk">
       <div class="spk-dots">${words.map(() => '<i></i>').join('')}</div>
-      <div class="spk-phase"></div>
+      <div class="spk-phase" aria-live="polite"></div>
       <button type="button" class="spk-pic"></button>
       <div class="spk-word" dir="ltr"></div>
       <div class="spk-choices" hidden></div>
@@ -65,38 +65,20 @@ registerGame({
     const stopMic = () => { const f = micStop; micStop = () => {}; f(); };
     s.cleanups.push(stopMic);
 
-    function sayForeign(text, rate) { Voice.foreign(text, SPEAK.code(), rate); }
+    function sayForeign(text, rate, done) { Voice.foreign(text, SPEAK.code(), rate, done); }
+    const captureError = error => window.MicCapture.micMessage(error, (he, en, es) => I18n.lang === 'he' ? he : I18n.lang === 'es' ? es : en);
     function listen(onHeard) {
       stopMic();
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-      let stopped = false;
-      micStop = () => { stopped = true; };
-      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(stream => {
-        if (stopped || !s.alive) { stream.getTracks().forEach(t => t.stop()); return; }
-        const AC = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AC();
-        const src = ctx.createMediaStreamSource(stream);
-        const an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
-        const data = new Uint8Array(an.fftSize);
-        let loud = 0, last = performance.now(), raf = 0;
-        const loop = now => {
-          if (stopped || !s.alive) return;
-          an.getByteTimeDomainData(data);
-          let sum = 0;
-          for (let i = 0; i < data.length; i++) { const v = (data[i] - 128) / 128; sum += v * v; }
-          const rms = Math.sqrt(sum / data.length);
-          const dt = Math.min(80, now - last); last = now;
-          if (!s.paused && now >= deafUntil && rms > .07) loud += dt; else loud *= .55;
-          if (loud > 450) { onHeard(); return; }
-          raf = requestAnimationFrame(loop);
-        };
-        raf = requestAnimationFrame(loop);
-        micStop = () => {
-          stopped = true; cancelAnimationFrame(raf);
-          stream.getTracks().forEach(t => t.stop());
-          ctx.close().catch(() => {});
-        };
-      }).catch(() => {});
+      micStatus = '';
+      if (!window.MicCapture) { phase.textContent = I18n.lang === 'he' ? 'אין גישה למיקרופון. אפשר ללחוץ על 🎤 כדי להתקדם בלי להקליט.' : I18n.lang === 'es' ? 'El micrófono no está disponible. Toca 🎤 para continuar sin grabar.' : 'Microphone is unavailable. Tap 🎤 to continue without recording.'; return; }
+      mineForMic = job;
+      micStop = window.MicCapture.startMic(onHeard, error => {
+        if (job === mineForMic) {
+          micStatus = captureError(error);
+          phase.textContent = micStatus;
+          go.classList.add('pulse');
+        }
+      }, () => !s.paused && performance.now() >= deafUntil);
     }
 
     function paintDots() {
@@ -113,12 +95,14 @@ registerGame({
         return;
       }
       const w = words[wi], text = SPEAK.label(w), mine = ++job;
+      mineForMic = mine;
       stopMic(); Voice.stop();
       paintDots(); showPic(w);
       phase.textContent = tr('תקשיבי');
       go.hidden = false; go.classList.remove('pulse'); go.textContent = '🎤';
       go.setAttribute('aria-label', tr('עכשיו את'));
-      s.later(() => { if (window.Life) Life.setPose('listen'); }, 40);
+      go.setAttribute('title', tr('לחצי אם אין מיקרופון'));
+      s.later(() => { if (mine === job && window.Life) Life.setPose('listen'); }, 40);
       go.onclick = () => { if (mine === job) { Sound.init(); Sound.pop(); sayPhase(); } };
       pic.onclick = () => { if (mine !== job) return; Sound.init(); sayForeign(text, .8); };
       s.later(() => { if (mine === job) sayForeign(text, .75); }, 140);
@@ -126,22 +110,25 @@ registerGame({
     }
     function sayPhase() {
       const w = words[wi], text = SPEAK.label(w), mine = ++job;
+      mineForMic = mine;
       let done = false;
       showPic(w); phase.textContent = tr('עכשיו את');
       go.hidden = false; go.classList.remove('pulse'); go.textContent = '🎤';
       go.setAttribute('aria-label', tr('אמרתי!'));
+      go.setAttribute('title', tr('לחצי אם אין מיקרופון'));
       if (window.Life) Life.setPose('talk');
       const pass = () => {
         if (done || mine !== job || !s.alive) return;
         done = true; stopMic();
+        phase.textContent = tr('יופי, אמרת!');
         Sound.chime(); praise(center(pic).x, center(pic).y, ['יופי, אמרת!']);
         s.later(findPhase, 900);
       };
       go.onclick = () => { Sound.pop(); pass(); };
       pic.onclick = () => { if (mine !== job) return; Sound.init(); deafUntil = performance.now() + 1200; sayForeign(text, .85); };
-      deafUntil = performance.now() + 900;
+      deafUntil = performance.now() + 5000;
       listen(pass);
-      sayForeign(text, .85);
+      sayForeign(text, .85, () => { deafUntil = performance.now() + 300; });
       s.later(() => { if (!done && mine === job) go.classList.add('pulse'); }, 2500);
     }
     function findPhase() {
