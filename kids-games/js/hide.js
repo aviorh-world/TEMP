@@ -24,7 +24,8 @@ registerGame({
     const SPOTS = [['🌳', 14, 46], ['🎁', 40, 78], ['☁️', 34, 16], ['🏠', 66, 44], ['🌷', 88, 80], ['🧺', 12, 82], ['🚗', 64, 78], ['🌲', 90, 42]];
     const lv = s.level || 0;
     const ROUNDS = [2, 3, 4, 5][lv];
-    const peekMs = [3200, 2200, 1500, 1000][lv];
+    const peekMs = [900, 650, 450, 300][lv];
+    const hideLagMs = Math.min(500, peekMs);
     const howMany = [2, 3, 4, 5][lv];
     let round = 0, target = null, busy = true, hid = [], misses = 0;
     root.innerHTML = `<div class="hd"><div class="hd-top"><div class="hd-ask"></div><div class="sh-dots">${'<i></i>'.repeat(ROUNDS)}</div></div><div class="hd-scene hd-lv${lv}"></div></div>`;
@@ -55,7 +56,7 @@ registerGame({
       // בהתחלה רואים איפה כל אחד מתחבא, ואז כולם מתחבאים לגמרי – צריך לזכור
       scene.classList.add('peek'); Voice.say('תסתכלי טוב איפה כולם מתחבאים!');
       s.later(() => { scene.classList.remove('peek'); Sound.whoosh(); }, peekMs);
-      s.later(() => { Voice.say(where(target)); busy = false; }, peekMs + 500);
+      s.later(() => { Voice.say(where(target)); busy = false; }, peekMs + hideLagMs);
       $$('.hd-spot', scene).forEach(b => b.onclick = () => look(+b.dataset.i, b));
     }
 
@@ -84,6 +85,6 @@ registerGame({
       }
     }
     Voice.say(['מחבואים! החיות מתחבאות...', 'אחת, שתיים, שלוש, מוכנה או לא, הנה אני באה!']);
-    s.later(hideAll, 3400);
+    s.later(hideAll, 1400);
   }
 });
