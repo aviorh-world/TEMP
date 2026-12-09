@@ -233,11 +233,28 @@
 .lt-owl.talk{animation:cheerhop .45s ease-in-out 2}
 .mt-plus{display:inline-block;animation:kidbob 1.6s ease-in-out infinite}
 
+/* אביזרים בתוך המשחק + תגובה לנכון/לא נכון */
+.play-props{position:absolute;inset:0;z-index:4;pointer-events:none;overflow:hidden}
+.play-props i{position:absolute;font-size:clamp(20px,4.6vmin,36px);line-height:1;animation:propFloat 3.4s ease-in-out infinite;animation-delay:calc(var(--i)*.35s);filter:drop-shadow(0 3px 0 rgba(59,47,74,.12))}
+.play-props i:nth-child(1){top:7%;inset-inline-start:5%}
+.play-props i:nth-child(2){top:11%;inset-inline-end:6%}
+.play-props i:nth-child(3){top:30%;inset-inline-start:4%;font-size:.82em;opacity:.8}
+.play-props i:nth-child(4){top:34%;inset-inline-end:5%;font-size:.82em;opacity:.8}
+.pp-cars i,.pp-snake i,.pp-tower i,.pp-adventure i,.pp-balloons i,.pp-salad i{font-size:clamp(16px,3.4vmin,28px);opacity:.75}
+.tap-pop{animation:yay .26s ease}
+#groot.play-yes .play-props i{animation:cheerhop .5s ease}
+#groot.play-no .play-props i{animation:shake .4s ease}
+#groot.play-yes .rs-animal,#groot.play-yes .sp-an,#groot.play-yes .dog,#groot.play-yes .dc-pat,#groot.play-yes .princess,#groot.play-yes .lt-owl,#groot.play-yes .spk-pic,#groot.play-yes .fl-scene,#groot.play-yes .mz-hero,#groot.play-yes .hd-an,#groot.play-yes .wx-actor,#groot.play-yes .mrn-actor,#groot.play-yes .sp-bk{animation:cheerhop .5s ease}
+#groot.play-no .rs-animal,#groot.play-no .sp-an,#groot.play-no .dog,#groot.play-no .dc-pat,#groot.play-no .lt-owl,#groot.play-no .spk-pic,#groot.play-no .mz-hero,#groot.play-no .wx-actor,#groot.play-no .mrn-actor{animation:shake .45s ease}
+#groot.play-yes .bln .sw{animation:cheerhop .45s ease}
+#groot.play-yes .gd-pot,#groot.play-yes .piece,#groot.play-yes .mt-ani,#groot.play-yes .td-item{animation:cheerhop .45s ease}
+#groot.life-enter .play-props{animation:fadeIn .4s ease both}
+
 @media (prefers-reduced-motion:reduce){
   .life-strip,.life-props span,.kid-bob,.kid .lid,.kid .arm,.kid.pose-wake .kid-svg,.kid.pose-brush .bubbles circle,
   .kid.pose-talk .mouth-open,.mrn-sun,.mrn-bird,.mrn-curtain,.mrn-zzz,.wx-sun,.wx-cloud,.wx-rain i,.wx-snow i,.wx-leaf,
   .wx.day-wind .wx-actor,.mt-ani,.fl-scene span,.sp-an,.lv-node,.gd-plant.s3,.kid.yay,
-  .spk-pic,.spk-pic::after,.sm-pad span,.card3d,.ld-sock,.sp-item,.mu-piano .key .ke,.lt-owl,.mt-plus{
+  .spk-pic,.spk-pic::after,.sm-pad span,.card3d,.ld-sock,.sp-item,.mu-piano .key .ke,.lt-owl,.mt-plus,.play-props i,.tap-pop{
     animation:none !important;
   }
   .kid.pose-wake .kid-svg{transform:none}
