@@ -135,7 +135,7 @@ const PLAY_PROPS = {
   laundry: ['✨', '🧦', '🧺', '💧']
 };
 
-const LIFE_SLIM = new Set(['cars', 'tower', 'adventure', 'snake', 'salad', 'paint', 'story', 'balloons', 'princess', 'dog']);
+const LIFE_SLIM = new Set(['cars', 'tower', 'adventure', 'snake', 'salad', 'paint', 'story', 'balloons', 'princess', 'dog', 'puzzle']);
 const LIFE_TALL = new Set(['feelings', 'speak', 'sentence', 'math', 'simon', 'garden', 'laundry']);
 const LIFE_OWN = new Set(['morning', 'weather']);
 
