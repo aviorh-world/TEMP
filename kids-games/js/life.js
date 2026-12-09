@@ -97,6 +97,44 @@ const LIFE_THEMES = {
   laundry: { pose: 'point', wear: '', top: '#e7f6ff', mid: '#f7fbff', ground: '#d5ecff', props: ['🧦', '🧺', '✨'], fx: '' }
 };
 
+/* אביזרים בתוך שטח המשחק, לא רק בפס למעלה */
+const PLAY_PROPS = {
+  restaurant: ['🍳', '✨', '🍅', '🥤'],
+  shop: ['🪙', '🍎', '✨', '🧺'],
+  treats: ['🍒', '✨', '🍦', '🍕'],
+  salad: ['🍅', '🥒', '✨', '🥕'],
+  dog: ['🦴', '🎾', '✨', '💖'],
+  doctor: ['💊', '⭐', '🩺', '💖'],
+  tidy: ['✨', '🧸', '📚', '👕'],
+  princess: ['✨', '👑', '💖', '❄️'],
+  feelings: ['💖', '⭐', '🤗', '✨'],
+  morning: ['✨', '🌤️', '💤', '⭐'],
+  weather: ['✨', '☁️', '🍃', '⭐'],
+  memory: ['✨', '💜', '⭐', '🃏'],
+  shapes: ['✨', '⭐', '🔷', '💛'],
+  simon: ['✨', '🐞', '🐸', '🐥'],
+  diff: ['🔍', '✨', '⭐', '🖼️'],
+  hide: ['✨', '🌳', '⭐', '🐰'],
+  puzzle: ['✨', '🧩', '⭐', '🖼️'],
+  dots: ['✨', '⭐', '1️⃣', '🖍️'],
+  letters: ['✨', '🦉', '⭐', '✏️'],
+  math: ['✨', '⭐', '🐑', '➕'],
+  speak: ['✨', '💬', '⭐', '🐱'],
+  sentence: ['✨', '👀', '⭐', '💬'],
+  cars: ['✨', '🏁', '⭐', '💨'],
+  tower: ['✨', '☁️', '⭐', '🏰'],
+  adventure: ['✨', '🍄', '⭐', '🍓'],
+  snake: ['✨', '🍎', '⭐', '🍃'],
+  maze: ['✨', '🧀', '⭐', '🐭'],
+  balloons: ['✨', '🎈', '⭐', '🎉'],
+  coloring: ['✨', '🖍️', '⭐', '🌈'],
+  paint: ['✨', '🖌️', '⭐', '🎨'],
+  music: ['✨', '🎵', '⭐', '🎶'],
+  story: ['✨', '📖', '⭐', '🌙'],
+  garden: ['✨', '🌱', '💧', '🌷'],
+  laundry: ['✨', '🧦', '🧺', '💧']
+};
+
 const LIFE_SLIM = new Set(['cars', 'tower', 'adventure', 'snake', 'salad', 'paint', 'story', 'balloons', 'princess', 'dog']);
 const LIFE_TALL = new Set(['feelings', 'speak', 'sentence', 'math', 'simon', 'garden', 'laundry']);
 const LIFE_OWN = new Set(['morning', 'weather']);
@@ -133,6 +171,15 @@ const Life = {
       void k.offsetWidth;
       k.classList.add(cls);
     });
+    const groot = document.getElementById('groot');
+    if (groot) {
+      const mark = kind === 'oops' ? 'play-no' : 'play-yes';
+      groot.classList.remove('play-yes', 'play-no');
+      void groot.offsetWidth;
+      groot.classList.add(mark);
+      clearTimeout(this._reactT);
+      this._reactT = setTimeout(() => groot.classList.remove('play-yes', 'play-no'), 650);
+    }
   },
   boot() {
     if (this._booted || typeof Sound === 'undefined') return;
@@ -148,6 +195,26 @@ const Life = {
     };
     ['ding', 'chime'].forEach(n => wrap(n, 'yay'));
     ['wrong', 'boing'].forEach(n => wrap(n, 'oops'));
+    document.addEventListener('pointerdown', e => {
+      const g = document.getElementById('groot');
+      if (!g || !g.contains(e.target)) return;
+      const b = e.target.closest('button, .food, .piece, .card3d, .tray, .sm-pad, .sp-item, .ld-sock');
+      if (!b || b.classList.contains('dragging')) return;
+      b.classList.remove('tap-pop');
+      void b.offsetWidth;
+      b.classList.add('tap-pop');
+      setTimeout(() => b.classList.remove('tap-pop'), 280);
+    }, true);
+  },
+  stamp(root, id) {
+    if (!root || !PLAY_PROPS[id] || root.querySelector('.play-props')) return;
+    const host = root.firstElementChild || root;
+    if (host && getComputedStyle(host).position === 'static') host.style.position = 'relative';
+    const layer = document.createElement('div');
+    layer.className = 'play-props pp-' + id;
+    layer.setAttribute('aria-hidden', 'true');
+    layer.innerHTML = PLAY_PROPS[id].map((p, i) => `<i style="--i:${i}">${p}</i>`).join('');
+    (host || root).appendChild(layer);
   },
   clear() {
     const game = document.getElementById('game');
@@ -167,6 +234,7 @@ const Life = {
     if (prev) prev.remove();
     game.dataset.life = g.id;
     game.dataset.mode = mode || 'play';
+    if (mode === 'play') this.stamp(groot, g.id);
     if (LIFE_OWN.has(g.id) && mode === 'play') {
       groot.classList.remove('life-enter');
       void groot.offsetWidth;
