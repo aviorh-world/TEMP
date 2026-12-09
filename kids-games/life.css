@@ -183,12 +183,15 @@
 
 @media (orientation:landscape){
   .mrn,.wx{flex-direction:row}
-  .mrn-bar,.wx-bar{width:min(210px,34vw);overflow:auto;display:flex;flex-direction:column;justify-content:center}
-  .mrn-tray,.wx-tray{flex-direction:column;align-items:center}
+  .mrn-bar,.wx-bar{width:min(210px,34vw);max-height:100%;min-height:0;box-sizing:border-box;overflow:auto;display:flex;flex-direction:column;justify-content:center}
+  .mrn-tray,.wx-tray{flex-direction:column;align-items:center;min-height:0}
+  .wx-tray{flex:1;justify-content:center;overflow-y:auto}
   .mrn-tray button,.wx-tray button{width:72px;height:64px;font-size:32px}
   .mrn-actor{height:min(82%,300px);width:min(34vh,200px)}
+  .mrn-actor .kid-svg{max-width:100%;width:auto}
   .wx-world{width:auto;height:100%}
   .wx-actor{height:min(78%,260px);width:min(34vh,190px)}
+  .wx-tray button{flex:0 0 64px}
   .life-strip{height:84px}
   .life-strip.tall{height:100px}
   .life-strip.slim{height:64px}
