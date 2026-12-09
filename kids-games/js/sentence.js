@@ -37,10 +37,10 @@ registerGame({
     const lv = s.level || 0;
     const rows = shuffle(lv === 1 ? SENT.want : lv === 2 ? SENT.order : SENT.see);
     const tr = t => (typeof I18n !== 'undefined' ? I18n.t(t) : t);
-    let i = 0, job = 0, micStop = () => {}, deafUntil = 0;
+    let i = 0, job = 0, micStop = () => {}, deafUntil = 0, mineForMic = 0;
     root.innerHTML = `<div class="spk">
       <div class="spk-dots">${rows.map(() => '<i></i>').join('')}</div>
-      <div class="spk-phase"></div>
+      <div class="spk-phase" aria-live="polite"></div>
       <button type="button" class="spk-pic"></button>
       <div class="spk-slots" hidden></div>
       <div class="spk-word" dir="ltr"></div>
@@ -53,57 +53,42 @@ registerGame({
     s.cleanups.push(stopMic);
 
     function sayLine(text, rate, done) { Voice.foreign(text, SENT.code(), rate, done); }
+    const captureError = error => window.MicCapture.micMessage(error, (he, en, es) => I18n.lang === 'he' ? he : I18n.lang === 'es' ? es : en);
     function listen(onHeard) {
       stopMic();
-      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
-      let stopped = false;
-      micStop = () => { stopped = true; };
-      navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(stream => {
-        if (stopped || !s.alive) { stream.getTracks().forEach(t => t.stop()); return; }
-        const AC = window.AudioContext || window.webkitAudioContext;
-        const ctx = new AC();
-        const src = ctx.createMediaStreamSource(stream);
-        const an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
-        const data = new Uint8Array(an.fftSize);
-        let loud = 0, last = performance.now(), raf = 0;
-        const loop = now => {
-          if (stopped || !s.alive) return;
-          an.getByteTimeDomainData(data);
-          let sum = 0;
-          for (let k = 0; k < data.length; k++) { const v = (data[k] - 128) / 128; sum += v * v; }
-          const rms = Math.sqrt(sum / data.length);
-          const dt = Math.min(80, now - last); last = now;
-          if (!s.paused && now >= deafUntil && rms > .07) loud += dt; else loud *= .55;
-          if (loud > 450) { onHeard(); return; }
-          raf = requestAnimationFrame(loop);
-        };
-        raf = requestAnimationFrame(loop);
-        micStop = () => { stopped = true; cancelAnimationFrame(raf); stream.getTracks().forEach(t => t.stop()); ctx.close().catch(() => {}); };
-      }).catch(() => {});
+      if (!window.MicCapture) { phase.textContent = I18n.lang === 'he' ? 'אין גישה למיקרופון. אפשר ללחוץ על 🎤 כדי להתקדם בלי להקליט.' : I18n.lang === 'es' ? 'El micrófono no está disponible. Toca 🎤 para continuar sin grabar.' : 'Microphone is unavailable. Tap 🎤 to continue without recording.'; return; }
+      mineForMic = job;
+      micStop = window.MicCapture.startMic(onHeard, error => {
+        if (job === mineForMic) { phase.textContent = captureError(error); go.classList.add('pulse'); }
+      }, () => !s.paused && performance.now() >= deafUntil);
     }
     function paintDots() { $$('.spk-dots i', root).forEach((d, n) => d.classList.toggle('on', n < i)); }
 
     function sayPhase(row) {
       const text = SENT.text(row), mine = ++job, emoji = row.e || row.parts.join('');
+      mineForMic = mine;
       let done = false;
       stopMic();
       pic.hidden = false; pic.textContent = emoji; slots.hidden = true; choices.hidden = true;
       phase.textContent = tr('עכשיו את'); wordEl.textContent = text;
       go.hidden = false; go.classList.remove('pulse'); go.textContent = '🎤';
       go.setAttribute('aria-label', tr('אמרתי!'));
+      go.setAttribute('title', tr('לחצי אם אין מיקרופון'));
       if (window.Life) Life.setPose('talk');
       const pass = () => {
         if (done || mine !== job || !s.alive) return;
-        done = true; stopMic(); Sound.chime();
+        done = true; stopMic();
+        phase.textContent = tr('יופי, אמרת!');
+        Sound.chime();
         praise(center(pic).x, center(pic).y, ['יופי, אמרת!']);
         i++; paintDots();
         s.later(next, 900);
       };
       go.onclick = () => { Sound.pop(); pass(); };
       pic.onclick = () => { if (mine !== job) return; Sound.init(); deafUntil = performance.now() + 1200; sayLine(text, .85); };
-      deafUntil = performance.now() + 900;
+      deafUntil = performance.now() + 5000;
       listen(pass);
-      sayLine(text, .85);
+      sayLine(text, .85, () => { deafUntil = performance.now() + 300; });
       s.later(() => { if (!done && mine === job) go.classList.add('pulse'); }, 2500);
     }
 

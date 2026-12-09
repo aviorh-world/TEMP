@@ -80,6 +80,12 @@ const I18n = {
     ['מאה', 'One hundred', 'Cien'], ['עשרים', 'Twenty', 'Veinte'], ['שלושים', 'Thirty', 'Treinta'], ['ארבעים', 'Forty', 'Cuarenta'], ['חמישים', 'Fifty', 'Cincuenta'], ['שישים', 'Sixty', 'Sesenta'], ['שבעים', 'Seventy', 'Setenta'], ['שמונים', 'Eighty', 'Ochenta'], ['תשעים', 'Ninety', 'Noventa'],
     ['בואי נשחק!', "Let's play!", '¡Vamos a jugar!'],
     ['כתבת', 'You wrote', 'Escribiste'], ['כתבת!', 'You wrote!', '¡Escribiste!'], ['אורי', 'Ori', 'Ori'],
+    ['המיקרופון חסום. הפעילי הרשאה בהגדרות הדפדפן או המכשיר, ואז נסי שוב.', 'Microphone access is blocked. Allow it in your browser or device settings, then try again.', 'El acceso al micrófono está bloqueado. Permítelo en los ajustes del navegador o del dispositivo y vuelve a intentarlo.'],
+    ['לא נמצא מיקרופון. אפשר ללחוץ על כפתור המיקרופון כדי להמשיך בלי הקלטה.', 'No microphone was found. Tap the microphone button to continue without recording.', 'No se encontró ningún micrófono. Toca el botón del micrófono para continuar sin grabar.'],
+    ['לא ניתן להפעיל את המיקרופון. בדקי את ההרשאות ונסי שוב, או לחצי על כפתור המיקרופון כדי להמשיך.', 'Could not start the microphone. Check permissions and try again, or tap the microphone button to continue.', 'No se pudo iniciar el micrófono. Comprueba los permisos e inténtalo de nuevo, o toca el botón del micrófono para continuar.'],
+    ['לחצי אם אין מיקרופון', 'Tap if there is no microphone', 'Toca si no hay micrófono'],
+    ['יופי, אמרת!', 'Nice speaking!', '¡Muy bien dicho!'],
+    ['אין גישה למיקרופון. אפשר ללחוץ על 🎤 כדי להתקדם בלי להקליט.', 'Microphone is unavailable. Tap 🎤 to continue without recording.', 'El micrófono no está disponible. Toca 🎤 para continuar sin grabar.'],
     ['אלף כמו אריה', 'Aleph as in lion', 'Álef como león'], ['גימל כמו גמל', 'Gimel as in camel', 'Guímel como camello'], ['הא כמו הר', 'He as in mountain', 'He como montaña'], ['זין כמו זברה', 'Zayin as in zebra', 'Zayin como cebra'], ['טית כמו טלפון', 'Tet as in telephone', 'Tet como teléfono'], ['יוד כמו יד', 'Yod as in hand', 'Yod como mano'], ['מם כמו מטריה', 'Mem as in umbrella', 'Mem como paraguas'], ['נון כמו נר', 'Nun as in candle', 'Nun como vela'], ['סמך כמו סוס', 'Samekh as in horse', 'Sámej como caballo'], ['צדי כמו צב', 'Tsadi as in turtle', 'Tsadi como tortuga'], ['קוף כמו קוף', 'Qof as in monkey', 'Qof como mono'], ['ריש כמו רכבת', 'Resh as in train', 'Resh como tren'], ['תו כמו תפוח', 'Tav as in apple', 'Tav como manzana'],
 
     ['עצור', 'Stop', 'Para'],
