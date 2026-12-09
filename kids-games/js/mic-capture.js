@@ -3,21 +3,131 @@ const NO_SOUND_TIMEOUT_MS = 8000;
 const CONTEXT_START_TIMEOUT_MS = 2500;
 
 function micMessage(error, tr) {
+  const say = (he, en, es) => tr(he, en, es);
   if (error && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError' || error.name === 'SecurityError')) {
-    return tr('המיקרופון חסום. אפשר להפעיל אותו בהגדרות המכשיר.', 'Microphone access is blocked. You can allow it in device settings.', 'El acceso al micrófono está bloqueado. Puedes permitirlo en los ajustes del dispositivo.');
+    return say('המיקרופון חסום. אפשר להפעיל אותו בהגדרות המכשיר.', 'Microphone access is blocked. You can allow it in device settings.', 'El acceso al micrófono está bloqueado. Puedes permitirlo en los ajustes del dispositivo.');
   }
   if (error && error.name === 'NotFoundError') {
-    return tr('לא נמצא מיקרופון. אפשר להמשיך בלי מיקרופון.', 'No microphone was found. You can continue without one.', 'No se encontró ningún micrófono. Puedes continuar sin él.');
+    return say('לא נמצא מיקרופון. אפשר להמשיך בלי מיקרופון.', 'No microphone was found. You can continue without one.', 'No se encontró ningún micrófono. Puedes continuar sin él.');
   }
   if (error && error.name === 'MicrophoneTimeoutError') {
-    return tr('המיקרופון לא הגיב. אפשר לנסות שוב או להמשיך בלי מיקרופון.', 'The microphone did not respond. You can try again or continue without it.', 'El micrófono no respondió. Puedes intentarlo otra vez o continuar sin él.');
+    return say('המיקרופון לא הגיב. אפשר לנסות שוב או להמשיך בלי מיקרופון.', 'The microphone did not respond. You can try again or continue without it.', 'El micrófono no respondió. Puedes intentarlo otra vez o continuar sin él.');
   }
-  if (error && error.name === 'AudioAnalysisError') {
-    return tr('לא ניתן לבדוק קול במכשיר הזה. אפשר לנסות שוב או להמשיך בלי מיקרופון.', 'This device could not measure sound. You can try again or continue without the microphone.', 'Este dispositivo no pudo medir el sonido. Puedes intentarlo otra vez o continuar sin micrófono.');
+  if (error && (error.name === 'AudioAnalysisError' || error.name === 'AudioRecordingError')) {
+    return say('לא ניתן להקליט או להשמיע קול במכשיר הזה. אפשר לנסות שוב או להמשיך בלי הקלטה.', 'This device could not record or play audio. You can try again or continue without a recording.', 'Este dispositivo no pudo grabar o reproducir audio. Puedes intentarlo otra vez o continuar sin grabación.');
   }
-  return tr('לא ניתן להפעיל את המיקרופון. אפשר לבדוק את ההרשאות, לנסות שוב או להמשיך בלי מיקרופון.', 'Could not start the microphone. You can check permissions, try again, or continue without it.', 'No se pudo iniciar el micrófono. Puedes comprobar los permisos, volver a intentarlo o continuar sin él.');
+  return say('לא ניתן להפעיל את המיקרופון. אפשר לבדוק את ההרשאות, לנסות שוב או להמשיך בלי מיקרופון.', 'Could not start the microphone. You can check permissions, try again, or continue without it.', 'No se pudo iniciar el micrófono. Puedes comprobar los permisos, volver a intentarlo o continuar sin él.');
 }
 
+function startRecording(callbacks, canListen = () => true, options = {}) {
+  const onRecorded = callbacks && callbacks.onRecorded || (() => {});
+  const onUnavailable = callbacks && callbacks.onUnavailable || (() => {});
+  const onNoSound = callbacks && callbacks.onNoSound || (() => {});
+  const onListening = callbacks && callbacks.onListening || (() => {});
+  const media = navigator.mediaDevices;
+  if (!media || typeof media.getUserMedia !== 'function' || typeof MediaRecorder === 'undefined') {
+    const error = new Error('Audio recording is unavailable in this browser context.');
+    error.name = 'AudioRecordingError'; onUnavailable(error); return () => {};
+  }
+
+  const noSoundTimeoutMs = Number.isFinite(options.noSoundTimeoutMs) ? Math.max(100, options.noSoundTimeoutMs) : NO_SOUND_TIMEOUT_MS;
+  const silenceAfterSpeechMs = Number.isFinite(options.silenceAfterSpeechMs) ? Math.max(250, options.silenceAfterSpeechMs) : 900;
+  const maxSpeechMs = Number.isFinite(options.maxSpeechMs) ? Math.max(1000, options.maxSpeechMs) : 12000;
+  let stopped = false, discarding = false, outcome = '', stream = null, raf = 0, permissionTimer = 0, contextTimer = 0, ctx = null, recorder = null;
+  let listening = false, heardSpeech = false, loudMs = 0, quietMs = 0, last = 0, activeMs = 0, speechMs = 0, resumeRequested = false;
+  const chunks = [];
+  const clearTimers = () => { clearTimeout(permissionTimer); clearTimeout(contextTimer); };
+  const release = () => {
+    clearTimers();
+    if (raf) cancelAnimationFrame(raf);
+    if (stream) stream.getTracks().forEach(track => { track.onended = null; track.stop(); });
+    if (ctx && ctx.state !== 'closed') { try { const closing = ctx.close(); if (closing && closing.catch) closing.catch(() => {}); } catch (e) {} }
+  };
+  const notifyUnavailable = error => {
+    if (stopped) return;
+    stopped = true; discarding = true; outcome = 'error'; clearTimers();
+    if (raf) cancelAnimationFrame(raf);
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
+    release(); onUnavailable(error);
+  };
+  const stop = () => {
+    if (stopped) return;
+    stopped = true; discarding = true; outcome = 'cancelled'; clearTimers();
+    if (raf) cancelAnimationFrame(raf);
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) {} }
+    release();
+  };
+  const finishRecording = () => {
+    if (discarding) { release(); if (outcome === 'no-sound') onNoSound(); return; }
+    stopped = true; outcome = 'recorded';
+    const type = recorder && recorder.mimeType || (chunks[0] && chunks[0].type) || 'audio/webm';
+    const blob = new Blob(chunks, { type });
+    release();
+    if (blob.size) onRecorded(blob);
+    else { const error = new Error('The recording was empty.'); error.name = 'AudioRecordingError'; onUnavailable(error); }
+  };
+  const endRecording = () => {
+    if (stopped) return;
+    stopped = true; outcome = 'recorded'; clearTimers();
+    if (raf) cancelAnimationFrame(raf);
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) { release(); } }
+    else finishRecording();
+  };
+  const stopWithNoSound = () => {
+    if (stopped) return;
+    stopped = true; discarding = true; outcome = 'no-sound'; clearTimers();
+    if (raf) cancelAnimationFrame(raf);
+    if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (e) { release(); onNoSound(); } }
+    else { release(); onNoSound(); }
+  };
+
+  try {
+    const types = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/ogg;codecs=opus'];
+    const mimeType = types.find(type => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type));
+    permissionTimer = setTimeout(() => { const error = new Error('Microphone permission or device request timed out.'); error.name = 'MicrophoneTimeoutError'; notifyUnavailable(error); }, CAPTURE_TIMEOUT_MS);
+    media.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(openStream => {
+      if (stopped) { openStream.getTracks().forEach(track => track.stop()); return; }
+      stream = openStream; clearTimeout(permissionTimer);
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (!AudioCtx) { const error = new Error('Audio analysis is unavailable.'); error.name = 'AudioAnalysisError'; notifyUnavailable(error); return; }
+      try { ctx = new AudioCtx(); } catch (error) { error.name = 'AudioAnalysisError'; notifyUnavailable(error); return; }
+      contextTimer = setTimeout(() => { if (ctx && ctx.state !== 'running') { const error = new Error('Audio analysis did not start.'); error.name = 'AudioAnalysisError'; notifyUnavailable(error); } }, CONTEXT_START_TIMEOUT_MS);
+      let analyser;
+      try {
+        const src = ctx.createMediaStreamSource(stream); analyser = ctx.createAnalyser(); analyser.fftSize = 1024; src.connect(analyser);
+        recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      } catch (error) { error.name = 'AudioRecordingError'; notifyUnavailable(error); return; }
+      recorder.addEventListener('dataavailable', event => { if (event.data && event.data.size) chunks.push(event.data); });
+      recorder.addEventListener('stop', finishRecording);
+      recorder.addEventListener('error', event => { const error = event.error || new Error('Audio recording failed.'); error.name = 'AudioRecordingError'; notifyUnavailable(error); }, { once: true });
+      const data = new Uint8Array(analyser.fftSize);
+      stream.getTracks().forEach(track => { track.onended = () => { if (!stopped) { const error = new Error('Microphone stream ended.'); error.name = 'AudioAnalysisError'; notifyUnavailable(error); } }; });
+      const loop = now => {
+        if (stopped) return;
+        if (ctx.state === 'suspended' && !resumeRequested) { resumeRequested = true; ctx.resume().catch(() => {}); }
+        if (ctx.state === 'running') { clearTimeout(contextTimer); contextTimer = 0; }
+        else if (!contextTimer) contextTimer = setTimeout(() => { const error = new Error('Audio analysis stopped.'); error.name = 'AudioAnalysisError'; notifyUnavailable(error); }, CONTEXT_START_TIMEOUT_MS);
+        try { analyser.getByteTimeDomainData(data); } catch (error) { error.name = 'AudioAnalysisError'; notifyUnavailable(error); return; }
+        const rms = Math.sqrt(data.reduce((sum, sample) => { const value = (sample - 128) / 128; return sum + value * value; }, 0) / data.length);
+        const dt = last ? Math.min(80, now - last) : 0; last = now;
+        let eligible = false;
+        try { eligible = canListen(); } catch (error) { notifyUnavailable(error); return; }
+        if (eligible && ctx.state === 'running') {
+          if (!listening) { listening = true; try { recorder.start(250); } catch (error) { error.name = 'AudioRecordingError'; notifyUnavailable(error); return; } onListening(); }
+          else if (recorder.state === 'paused') { try { recorder.resume(); } catch (error) { error.name = 'AudioRecordingError'; notifyUnavailable(error); return; } }
+          activeMs += dt;
+          if (rms > .07) { loudMs += dt; quietMs = 0; if (loudMs >= 180) heardSpeech = true; }
+          else { loudMs = 0; if (heardSpeech) quietMs += dt; }
+          if (!heardSpeech && activeMs >= noSoundTimeoutMs) { stopWithNoSound(); return; }
+          if (heardSpeech) { speechMs += dt; if (quietMs >= silenceAfterSpeechMs || speechMs >= maxSpeechMs) { endRecording(); return; } }
+        } else if (listening && recorder.state === 'recording') { try { recorder.pause(); } catch (error) { error.name = 'AudioRecordingError'; notifyUnavailable(error); return; } }
+        raf = requestAnimationFrame(loop);
+      };
+      raf = requestAnimationFrame(loop);
+    }).catch(error => { if (!stopped) notifyUnavailable(error); });
+  } catch (error) { notifyUnavailable(error); }
+  return stop;
+}
 function startMic(callbacks, canListen = () => true, options = {}) {
   const onHeard = callbacks && callbacks.onHeard || (() => {});
   const onUnavailable = callbacks && callbacks.onUnavailable || (() => {});
@@ -131,5 +241,5 @@ function startMic(callbacks, canListen = () => true, options = {}) {
   return stop;
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { startMic, micMessage };
-if (typeof window !== 'undefined') window.MicCapture = { startMic, micMessage };
+if (typeof module !== 'undefined' && module.exports) module.exports = { startRecording, startMic, micMessage };
+if (typeof window !== 'undefined') window.MicCapture = { startRecording, startMic, micMessage };
