@@ -157,7 +157,7 @@ registerGame({
       const bctx = bg.getContext('2d'), ictx = ink.getContext('2d');
       const check = document.createElement('canvas'), cctx = check.getContext('2d', { willReadFrequently: true });
       let idx = 0, step = null, cur = null, W = 0, H = 0, DPR = 1, pts = [], fs = 0, done = false, hue = 0, lastP = null, drawId = null, idleT = 0, saidHalf = false, moves = 0;
-
+      let autoNextT = 0;
       // text = מה שמוצג בבועה, voice = מה שנאמר (משפט או רשימת משפטים מוקלטים)
       function talk(text, voice) {
         bubble.textContent = text; bubble.classList.remove('bounce'); void bubble.offsetWidth; bubble.classList.add('bounce');
@@ -237,7 +237,7 @@ registerGame({
       const wordSay = w => step.custom ? ['בואי נכתוב את המילה', w] : `בואי נכתוב ${w}`;
 
       function start() {
-        done = false; step = seq[idx];
+        done = false; clearTimeout(autoNextT); step = seq[idx];
         cur = step.kind === 'word' ? { ch: step.ch } : info(step.ch);
         lt.classList.toggle('wordmode', step.kind === 'word');
         lt.classList.toggle('picmode', !!step.pic);
@@ -302,10 +302,11 @@ registerGame({
         FX.burst(r.left + r.width / 2, r.top + r.height / 2, ['⭐', '✨', '💖'], 12, 40);
         const praise = pick(PRAISE);
         const last = idx === seq.length - 1;
+        let nextDelay = 3400;
         if (step.kind === 'word') {
           $$('.lt-pass i', root)[step.pass].classList.add('on');
           if (step.pic && last) { wordEl.innerHTML = `<span>${step.pic}</span>${step.ch}`; wordEl.classList.add('on'); talk(`${praise} ${step.ch} ${step.pic}`, [praise, step.ch]); }
-          else if (!last) talk(`${praise} ✔️`, praise);
+          else if (!last) { talk(`${praise} ✔️`, praise); nextDelay = 1300; }
         } else if (isName) {
           const sp = $$('.lt-name span', root)[idx]; sp.classList.remove('cur'); sp.classList.add('ok');
           talk(`${praise} ${cur.show} ✔️`, [praise, `האות ${cur.name}`]);
@@ -315,10 +316,11 @@ registerGame({
           $$('.sh-dots i', root)[idx].classList.add('on');
         }
         Stars.add(r.left + r.width / 2, r.top + r.height / 3, 1);
-        s.later(next, 3400);
+        autoNextT = s.later(next, nextDelay);
       }
 
       function next() {
+        clearTimeout(autoNextT); autoNextT = 0;
         if (mode === 'one') {
           celebrate({ emoji: cur.ch, title: 'יופי של אות!', stars: 2, again: letterPicker });
           return;
@@ -381,6 +383,7 @@ registerGame({
       $('.lt-next', root).onclick = () => {
         Sound.tap();
         if (done) return;
+        clearTimeout(autoNextT); autoNextT = 0;
         const { cov } = coverage();
         if (cov < 0.12) { Voice.say('ציירי על הקווים עם האצבע'); owl.classList.add('wiggle'); return; }
         clearTimeout(idleT); next();
