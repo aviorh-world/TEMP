@@ -1002,3 +1002,35 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .wx-worn{font-size:clamp(40px,10vmin,64px);letter-spacing:4px}
 .wx-tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
 .wx-tray button{font-size:clamp(40px,10vmin,64px);width:clamp(84px,22vw,120px);height:clamp(84px,16vh,120px);border-radius:24px;background:#fff;box-shadow:0 6px 0 rgba(59,47,74,.12)}
+
+/* Keep the next action visible on short landscape screens. */
+@media (orientation:landscape) and (max-height:480px){
+  .gbar{gap:6px;padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
+  .gbar .icon-btn,.gbar .pill{height:40px}
+  .gbar .icon-btn{width:40px}
+  .fl,.mt{gap:4px;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
+  .fl-scene{font-size:clamp(44px,10vmin,72px)}
+  .fl-text,.mt-text{font-size:clamp(16px,3.5vmin,24px);padding:6px 12px}
+  .fl-q{font-size:clamp(16px,3.2vmin,22px)}
+  .fl-opts{gap:6px}
+  .fl-o{min-width:clamp(76px,14vmin,108px);padding:4px 8px;gap:2px;font-size:clamp(14px,2.8vmin,18px)}
+  .fl-o span{font-size:clamp(32px,7vmin,48px)}
+  .fl-tip{font-size:clamp(14px,3vmin,20px)}
+  .mt-q{gap:5px;padding:4px}
+  .mt-groups{gap:3px}
+  .mt-ani{font-size:clamp(26px,6vmin,38px)}
+  .mt-plus{font-size:clamp(22px,5vmin,32px)}
+  .mt-eq{gap:6px;font-size:clamp(26px,6vmin,40px)}
+  .mt-num{min-width:42px;padding:2px 8px}
+  .mt-opts{gap:clamp(6px,1.5vmin,12px);margin-top:4px}
+  .mt-opt{min-width:64px;min-height:48px;font-size:clamp(23px,5vmin,34px)}
+  .mt-opt-pics{font-size:clamp(12px,2.4vmin,16px)}
+  .mt-help{padding:4px 12px;font-size:clamp(15px,3.2vmin,20px)}
+  .spk{gap:4px;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
+  .spk-phase{font-size:clamp(18px,4vmin,26px)}
+  .spk-pic{font-size:clamp(56px,15vmin,100px);height:min(21vh,120px)}
+  .spk-word{font-size:clamp(23px,5vmin,34px)}
+  .spk-go{min-height:48px;margin-top:2px;padding:4px 14px;font-size:clamp(18px,4vmin,26px)}
+  .spk-choices{gap:8px}
+  .spk-choices button{font-size:clamp(42px,11vmin,72px);width:clamp(64px,18vw,100px);height:clamp(56px,15vh,76px)}
+}
