@@ -990,8 +990,6 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .spk-phase{font-size:clamp(22px,4.8vmin,32px);min-height:1.3em;text-align:center}
 .spk-pic{font-size:clamp(72px,20vmin,140px);line-height:1;width:min(64vw,220px);height:min(30vh,200px);border-radius:40px;background:#fff;box-shadow:0 10px 0 rgba(59,47,74,.12)}
 .spk-word{font-size:clamp(28px,6vmin,44px);font-weight:700;min-height:1.2em;direction:ltr}
-.spk-go{margin-top:auto;min-width:min(78vw,280px);min-height:72px;padding:8px 18px;border-radius:24px;background:#fff;font-size:clamp(22px,5vmin,32px);box-shadow:0 6px 0 rgba(59,47,74,.15)}
-.spk-go.pulse{animation:pulse .8s ease-in-out infinite}
 .spk-choices{display:flex;gap:clamp(10px,3vw,20px);justify-content:center;width:100%}
 .spk-choices button{font-size:clamp(64px,16vmin,108px);width:clamp(88px,26vw,148px);height:clamp(88px,22vh,148px);border-radius:28px;background:#fff;box-shadow:0 8px 0 rgba(59,47,74,.12)}
 .spk [hidden]{display:none !important}
@@ -1048,7 +1046,6 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
   .spk-phase{font-size:clamp(18px,4vmin,26px)}
   .spk-pic{font-size:clamp(56px,15vmin,100px);height:min(21vh,120px)}
   .spk-word{font-size:clamp(23px,5vmin,34px)}
-  .spk-go{min-height:48px;margin-top:2px;padding:4px 14px;font-size:clamp(18px,4vmin,26px)}
   .spk-choices{gap:8px}
   .spk-choices button{font-size:clamp(42px,11vmin,72px);width:clamp(64px,18vw,100px);height:clamp(56px,15vh,76px)}
   .gd-tools{gap:10px;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
@@ -1061,3 +1058,14 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
   .pz-board{max-width:100%;max-height:100%}
   .pz-tray{overflow:auto;align-content:flex-start;overscroll-behavior:contain}
 }
+.spk-actions{display:flex;gap:10px;width:min(92vw,560px);margin-top:auto}
+.spk-actions button{flex:1;min-width:0;min-height:64px;padding:8px 12px;border-radius:20px;background:#fff;font-size:clamp(17px,3.8vmin,24px);font-weight:700;line-height:1.15;box-shadow:0 5px 0 rgba(59,47,74,.14)}
+.spk-actions .spk-start{background:#e4f7ff}
+.spk-actions .spk-retry{background:#e4f7ff}
+.spk-actions .spk-continue{background:#fff4cc}
+.spk-actions[hidden]{display:none !important}
+.spk-word{cursor:pointer;touch-action:manipulation}
+.spk[data-mic-state="listening"] .spk-phase{color:#168a58}
+.spk[data-mic-state="heard"] .spk-phase{color:#168a58}
+.spk[data-mic-state="problem"] .spk-phase{color:#8b5700}
+@media (max-height:500px){.spk-actions button{min-height:46px;padding:4px 8px}.spk-actions{gap:8px}}
