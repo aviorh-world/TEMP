@@ -1069,3 +1069,26 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .spk[data-mic-state="heard"] .spk-phase{color:#168a58}
 .spk[data-mic-state="problem"] .spk-phase{color:#8b5700}
 @media (max-height:500px){.spk-actions button{min-height:46px;padding:4px 8px}.spk-actions{gap:8px}}
+
+/* 🦜 התוכי החוזר */
+.ech{height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2vh,16px);padding:8px 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto}
+.ech [hidden]{display:none !important}
+.ech-phase{font-size:clamp(22px,4.8vmin,32px);min-height:1.3em;text-align:center}
+.ech-stage{display:grid;place-items:center;width:min(64vw,230px);height:min(30vh,210px);border-radius:44px;background:#fff;box-shadow:0 10px 0 rgba(59,47,74,.12)}
+.ech-face{font-size:clamp(80px,22vmin,150px);line-height:1;display:block}
+.ech[data-state="playing"] .ech-face{animation:ech-talk .32s ease-in-out infinite alternate}
+.ech[data-state="listening"] .ech-face{animation:ech-listen 1s ease-in-out infinite}
+@keyframes ech-talk{from{transform:scale(1) rotate(-7deg)}to{transform:scale(1.16,.9) rotate(7deg)}}
+@keyframes ech-listen{50%{transform:scale(1.07)}}
+.ech-chars{display:flex;flex-wrap:wrap;gap:clamp(8px,2vw,14px);justify-content:center;width:min(94vw,620px)}
+.ech-chars button{display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(78px,26vw,120px);padding:8px 4px;border-radius:22px;background:#fff;box-shadow:0 6px 0 rgba(59,47,74,.12);touch-action:manipulation}
+.ech-chars button span{font-size:clamp(38px,10vmin,60px);line-height:1}
+.ech-chars button b{font-size:clamp(15px,3.2vmin,20px)}
+.ech-chars button.on{background:#fff4cc;outline:4px solid #ffd23f}
+.ech-actions{display:flex;gap:10px;width:min(92vw,560px);margin-top:auto}
+.ech-actions button{flex:1;min-width:0;min-height:64px;padding:8px 12px;border-radius:20px;background:#fff;font-size:clamp(17px,3.8vmin,24px);font-weight:700;line-height:1.15;box-shadow:0 5px 0 rgba(59,47,74,.14)}
+.ech-actions .ech-rec{background:#e4f7ff}
+.ech-actions .ech-again{background:#fff4cc}
+.ech[data-state="listening"] .ech-phase{color:#168a58}
+.ech[data-state="problem"] .ech-phase{color:#8b5700}
+@media (max-height:500px){.ech{gap:4px;padding:4px 8px}.ech-stage{height:min(22vh,120px);width:min(30vw,140px)}.ech-face{font-size:clamp(50px,14vmin,90px)}.ech-chars button{width:clamp(60px,12vw,84px);padding:4px 2px}.ech-chars button span{font-size:clamp(28px,8vmin,40px)}.ech-chars button b{font-size:13px}.ech-actions button{min-height:46px}}
