@@ -44,9 +44,15 @@ const I18n = {
     [/^בואי נכתוב את השם (.+)!$/, { en: w => `Let's write the name ${w}!`, es: w => `¡Vamos a escribir el nombre ${w}!` }],
     [/^בואי נכתוב (.+)$/, { en: w => `Let's write ${w}`, es: w => `Vamos a escribir ${w}` }],
     [/^ועכשיו נכתוב את כל השם (.+), במסך אחד!$/, { en: n => `Now let's write the whole name ${n} on one screen!`, es: n => `¡Ahora escribamos el nombre completo ${n} en una pantalla!` }],
-    [/^ועכשיו לבד! כתבי (.+)\. את יכולה!$/, { en: n => `Now on your own! Write ${n}. You can do it!`, es: n => `¡Ahora tú sola! Escribe ${n}. ¡Tú puedes!` }],
+    [/^ועכשיו לבד! כתבי (.+)\. את יכולה!$/, {
+      en: n => `Now on your own! Write ${n}. You can do it!`,
+      es: n => (typeof Gender !== 'undefined' && Gender.boy) ? `¡Ahora tú solo! Escribe ${n}. ¡Tú puedes!` : `¡Ahora tú sola! Escribe ${n}. ¡Tú puedes!`
+    }],
     [/^כתבי (.+) עם האצבע$/, { en: n => `Write ${n} with your finger`, es: n => `Escribe ${n} con el dedo` }],
-    [/^וואו! כתבת את השם שלך לבד! (.+)!$/, { en: n => `Wow! You wrote your name all by yourself! ${n}!`, es: n => `¡Guau! ¡Escribiste tu nombre tú sola! ¡${n}!` }],
+    [/^וואו! כתבת את השם שלך לבד! (.+)!$/, {
+      en: n => `Wow! You wrote your name all by yourself! ${n}!`,
+      es: n => (typeof Gender !== 'undefined' && Gender.boy) ? `¡Guau! ¡Escribiste tu nombre tú solo! ¡${n}!` : `¡Guau! ¡Escribiste tu nombre tú sola! ¡${n}!`
+    }],
     [/^עכשיו האות (.+)$/, { en: w => `Now the letter ${w}`, es: w => `Ahora la letra ${w}` }],
     [/^זו האות (.+)$/, { en: w => `This is the letter ${w}`, es: w => `Esta es la letra ${w}` }],
     [/^האות (.+)$/, { en: w => `The letter ${w}`, es: w => `La letra ${w}` }],

@@ -44,7 +44,7 @@
   "counts": {
     "he": 178,
     "en": 379,
-    "es": 388
+    "es": 390
   },
   "clips": [
     {
@@ -4624,7 +4624,7 @@
     },
     {
       "lang": "es",
-      "gender": null,
+      "gender": "f",
       "text": "¡Ahora tú sola! Escribe Ori. ¡Tú puedes!",
       "key": "¡Ahora tú sola! Escribe Ori. ¡Tú puedes!",
       "path": "kids-games/audio/el/es/2a916ebaf9fffb.mp3",
@@ -4633,6 +4633,18 @@
       "registry": "window.VOICE_LANG_EL.es",
       "registryFile": "kids-games/audio/voices-el.js",
       "registryValue": "el/es/2a916ebaf9fffb.mp3"
+    },
+    {
+      "lang": "es",
+      "gender": "m",
+      "text": "¡Ahora tú solo! Escribe Ori. ¡Tú puedes!",
+      "key": "¡Ahora tú solo! Escribe Ori. ¡Tú puedes!",
+      "path": "kids-games/audio/el/es/38188696b1908b.mp3",
+      "filename": "38188696b1908b.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.es",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/es/38188696b1908b.mp3"
     },
     {
       "lang": "es",
@@ -5560,7 +5572,7 @@
     },
     {
       "lang": "es",
-      "gender": null,
+      "gender": "f",
       "text": "¡Guau! ¡Escribiste tu nombre tú sola! ¡Ori!",
       "key": "¡Guau! ¡Escribiste tu nombre tú sola! ¡Ori!",
       "path": "kids-games/audio/el/es/36251dd9118f45.mp3",
@@ -5569,6 +5581,18 @@
       "registry": "window.VOICE_LANG_EL.es",
       "registryFile": "kids-games/audio/voices-el.js",
       "registryValue": "el/es/36251dd9118f45.mp3"
+    },
+    {
+      "lang": "es",
+      "gender": "m",
+      "text": "¡Guau! ¡Escribiste tu nombre tú solo! ¡Ori!",
+      "key": "¡Guau! ¡Escribiste tu nombre tú solo! ¡Ori!",
+      "path": "kids-games/audio/el/es/af1dcfa65d0fe0.mp3",
+      "filename": "af1dcfa65d0fe0.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.es",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/es/af1dcfa65d0fe0.mp3"
     },
     {
       "lang": "es",

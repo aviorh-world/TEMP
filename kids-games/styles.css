@@ -465,7 +465,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .lt-name span.ok{color:#ff70a6}
 .lt-name.win span{color:var(--c,#ff70a6);animation:hop .8s ease-in-out infinite}
 .lt-name.win span:nth-child(2){animation-delay:.12s;color:#ffc300}.lt-name.win span:nth-child(3){animation-delay:.24s;color:#2ec27e}.lt-name.win span:nth-child(4){animation-delay:.36s;color:#3a86ff}
-.lt-board{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:6px}
+.lt-board{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden}
 .lt-board canvas{position:absolute;border-radius:28px}
 .lt-bg{background:#fff;box-shadow:0 8px 0 rgba(123,97,255,.18),0 12px 30px rgba(0,0,0,.06)}
 .lt-ink{touch-action:none;cursor:crosshair}

@@ -395,6 +395,19 @@ registerGame({
         clearTimeout(idleT); next();
       };
       onWin('resize', () => { if (cur && !done) { size(); buildMask(); drawLetter(false); clearInk(); } });
+      if (window.ResizeObserver) {
+        let lastBox = '';
+        const ro = new ResizeObserver(() => {
+          if (!cur || done) return;
+          const r = board.getBoundingClientRect();
+          const key = Math.round(r.width) + 'x' + Math.round(r.height);
+          if (key === lastBox) return;
+          lastBox = key;
+          size(); buildMask(); drawLetter(false);
+        });
+        ro.observe(board);
+        s.cleanups.push(() => ro.disconnect());
+      }
 
       const ready = document.fonts && document.fonts.load ? document.fonts.load(`100px ${FONT}`, 'אבג') : Promise.resolve();
       ready.catch(() => {}).then(() => { if (s.alive) requestAnimationFrame(start); });
