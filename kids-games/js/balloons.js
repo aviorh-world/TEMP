@@ -65,9 +65,9 @@ registerGame({
       if (paused || !area || $$('.bln', area).length >= (goal === 100 ? 13 : 9)) return;
       const col = pick(COLORS), b = el('div', 'bln');
       const inside = Math.random() < .2 ? pick(INSIDE) : '';
-      b.innerHTML = `<div class="sw">${balloonSVG(col.c)}${inside ? `<span class="inner">${inside}</span>` : ''}</div>`;
+      b.innerHTML = `<div class="bl-sway">${balloonSVG(col.c)}${inside ? `<span class="inner">${inside}</span>` : ''}</div>`;
       b.style.left = rand(2, 84) + '%'; b.style.animationDuration = rand(goal === 100 ? 5 : 6, goal === 100 ? 8 : 9.5) + 's';
-      b.querySelector('.sw').style.animationDelay = rand(-2, 0) + 's';
+      b.querySelector(".bl-sway").style.animationDelay = rand(-2, 0) + 's';
       b.addEventListener('animationend', e => { if (e.target === b) b.remove(); });
       b.addEventListener('pointerdown', e => { e.preventDefault(); pop(b, col, inside); });
       area.appendChild(b);
@@ -92,7 +92,7 @@ registerGame({
       Voice.say(he(count));
       if (count === goal) {
         paused = true;
-        s.later(() => celebrate({ emoji: '🎈', title: 'כל הכבוד!', say: String(goal), stars: 3, again: () => App.restart() }), 1100);
+        s.later(() => celebrate({ emoji: '🎈', title: 'כל הכבוד!', say: BALLOONS.he(goal), stars: 3, again: () => App.restart() }), 1100);
       } else if (count % 10 === 0) {   // כל עשרה – חגיגה קטנה
         FX.confetti(x, y, 40); Sound.chime(); Stars.add(x, y, 1);
       }

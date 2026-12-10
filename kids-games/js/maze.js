@@ -49,6 +49,7 @@ registerGame({
       clearWin();
       const sizes = [6, 8, 11, 14], n = sizes[lv] || 8, name = (LEVELS[Math.min(lv, 2)] || LEVELS[0]).name, [hero, goalE, intro] = HEROES[Math.min(lv, 2)];
       const walls = gen(n), goal = n * n - 1;
+      let lastMove = performance.now(), helped = 0;
       let pos = 0, busy = false, saidHalf = false, saidNear = false, visited = new Set([0]);
       // מרחק מכל תא ליעד (לעידוד "כמעט הגעת")
       const distTo = (() => { const d = Array(n * n).fill(1e9), q = [goal]; d[goal] = 0; while (q.length) { const c = q.shift(); nbrs(c).forEach(k => { if (d[k] > d[c] + 1) { d[k] = d[c] + 1; q.push(k); } }); } return d; })();
@@ -84,7 +85,7 @@ registerGame({
 
       function moveTo(k) {
         if (busy || k === pos) return;
-        pos = k; visited.add(k); Sound.tone(600 + Math.random() * 200, .05, { type: 'triangle', vol: .08 });
+        pos = k; visited.add(k); lastMove = performance.now(); Sound.tone(600 + Math.random() * 200, .05, { type: 'triangle', vol: .08 });
         heroEl.classList.remove('hop'); void heroEl.offsetWidth; heroEl.classList.add('hop');
         draw();
         if (!saidHalf && distTo[pos] <= total / 2) { saidHalf = true; Voice.say('חצי דרך! ממשיכים'); }
@@ -139,12 +140,15 @@ registerGame({
         return;
       }
       Voice.say([name, intro, 'גררי עם האצבע על השביל']);
-      s.later(() => {
-        if (!s.alive || busy || pos === goal) return;
+      // עזרה רק כשהילדה לא זזה זמן מה: צעד אחד בכיוון הנכון (דרך moveTo, כך שגם ניצחון נספר)
+      s.every(() => {
+        if (!s.alive || busy || pos === goal || helped >= 6) return;
+        if (performance.now() - lastMove < 15000) return;
         const next = nbrs(pos).slice().sort((a, b) => distTo[a] - distTo[b])[0];
         if (next == null) return;
-        pos = next; visited.add(pos); place(); Sound.chime(); Voice.say('כמעט הגעת!');
-      }, 22000);
+        helped++; Sound.chime(); moveTo(next); lastMove = performance.now();
+        if (pos !== goal) Voice.say('גררי עם האצבע על השביל');
+      }, 2000);
     }
     play(s.level || 0);
   }

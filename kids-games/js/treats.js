@@ -35,7 +35,7 @@ function animalSVG(type) {
 const TREAT_HUNGRY = ['יאמי! אני כל כך רעב!', 'וואו, זה נראה טעים!', 'תני לי ביס!'];
 registerGame({
   lines: [...TREAT_HUNGRY, 'תות', 'שוקולד', 'וניל', 'מנטה', 'אוכמניות', 'מנגו', 'בננה', 'מסטיק', 'זיתים', 'פטריות', 'תירס', 'פלפל', 'עגבניות', 'אננס', 'בזיליקום',
-    'וואו, זה מספיק גבוה!', 'קודם כדור גלידה!', 'רוטב עגבניות', 'גבינה!', 'אופים בתנור!', 'דינג! הפיצה מוכנה!', 'מי יאכל?', 'אממממ...', 'אופס! סליחה! היה טעים מאוד!', 'היה טעים!'],
+    'וואו, זה מספיק גבוה!', 'קודם כדור גלידה!', 'רוטב עגבניות', 'גבינה!', 'אופים בתנור!', 'דינג! הפיצה מוכנה!', 'מי יאכל?', 'אממממ...', 'אופס! סליחה! היה טעים מאוד!', 'היה טעים!', 'בחרי טעם גלידה', 'רוטב, גבינה ותוספות, ואז לתנור!', 'קודם נשים משהו על הפיצה'],
   id: 'treats', name: 'גלידה ופיצה', emoji: '🍦', color: '#ff9ec4', say: 'מה נכין היום? גלידה או פיצה?',
   levels: [
     { name: 'גלידה', emoji: '🍦' },
@@ -58,7 +58,11 @@ registerGame({
       const done = el('button', 'tb', '✅');
       done.setAttribute('aria-label', I18n.t('סיימתי'));
       done.style.cssText = 'min-width:72px;min-height:56px;border-radius:18px;background:#fff;font-size:28px;margin:8px auto';
-      done.onclick = () => feed(stage.innerHTML || '🍦', cls === 'pizza' ? 'pizza' : 'ice');
+      done.onclick = () => {
+        const fb = $('.tb.big', root);
+        if (fb && fb.classList.contains('hide')) { Sound.boing(); Voice.say(cls === 'pizza' ? 'קודם נשים משהו על הפיצה' : 'קודם כדור גלידה!'); return; }
+        feed(stage.innerHTML, cls === 'pizza' ? 'pizza' : 'ice');
+      };
       $('.tr', root).appendChild(done);
       return { stage, r1: $('.r1', root), r2: $('.r2', root) };
     }
@@ -98,6 +102,7 @@ registerGame({
       ['🍪', '🍓', '⭐', '🍬', '🫐'].forEach(e => btn(r2, e, '#ffc300', b => { if (needScoop()) return; if (st.extras.length < 5) st.extras.push(e); render(); Sound.pop(); bump(b); }));
       const feedBtn = btn(r2, '😋 להאכיל', '#1f8a4f', () => feed(stage.innerHTML, 'ice'), 'big hide');
       render();
+      Voice.say('בחרי טעם גלידה');
     }
 
     /* ---------- פיצה ---------- */
@@ -131,9 +136,10 @@ registerGame({
       btn(r1, '🥫', '#d63a2a', b => { st.sauce = true; render(); Sound.whoosh(); Voice.say('רוטב עגבניות'); bump(b); });
       btn(r1, '🧀', '#ffc300', b => { st.cheese = true; st.cheeseNew = true; render(); Sound.pop(); Voice.say('גבינה!'); bump(b); });
       btn(r1, '🔥', '#ff8c1a', () => {
-        if (st.baked) { Sound.tap(); return; }
+        if (st.baked || st.baking) { Sound.tap(); return; }
+        st.baking = true;
         const o = el('div', 'oven', '<span>🔥</span>'); stage.appendChild(o); Sound.whoosh(); Voice.say('אופים בתנור!');
-        s.later(() => { o.remove(); st.baked = true; render(); Sound.ding(7); Sound.ding(12); Voice.say('דינג! הפיצה מוכנה!'); const c = center(stage); FX.burst(c.x, c.y, ['✨', '⭐'], 10, 34); }, 2200);
+        s.later(() => { o.remove(); st.baked = true; st.baking = false; render(); Sound.ding(7); Sound.ding(12); Voice.say('דינג! הפיצה מוכנה!'); const c = center(stage); FX.burst(c.x, c.y, ['✨', '⭐'], 10, 34); }, 2200);
       });
       Object.entries(TOP).forEach(([k, [name, g]]) => btn(r2, `<svg viewBox="-20 -20 40 40" width="70%">${g}</svg>`, '#ffb347', b => {
         if (st.tops.length > 60) { Sound.boing(); return; }
@@ -148,10 +154,12 @@ registerGame({
       }));
       const feedBtn = btn(r1, '😋 להאכיל', '#1f8a4f', () => feed(stage.innerHTML, 'pizza'), 'big hide');
       render();
+      Voice.say('רוטב, גבינה ותוספות, ואז לתנור!');
     }
 
     /* ---------- האכלה + גרפס ---------- */
     function feed(foodHTML, kind) {
+      if ($('.feed', root)) return;
       Sound.chime();
       const f = el('div', 'feed');
       f.innerHTML = `<div class="picker" style="background:transparent"><h3>מי יאכל? 🍽️</h3><div class="opts">
@@ -161,10 +169,10 @@ registerGame({
       $$('.opt', f).forEach(b => b.onclick = () => { Sound.pop(); eat(b.dataset.k); });
 
       function eat(type) {
-        f.innerHTML = `<div class="animal">${animalSVG(type)}</div><div class="table"><div class="plate"><div class="food">${foodHTML}</div><div class="tapme">👆</div></div></div>`;
-        const an = $('.animal', f), plate = $('.plate', f), food = $('.food', f);
+        f.innerHTML = `<div class="animal">${animalSVG(type)}</div><div class="table"><div class="plate"><div class="tr-food">${foodHTML}</div><div class="tapme">👆</div></div></div>`;
+        const an = $('.animal', f), plate = $('.plate', f), food = $('.tr-food', f);
         food.style.transition = 'transform .3s';
-        const sty = el('style'); sty.textContent = '.feed .food .ic{font-size:clamp(5px,.8vh,8px)}.feed .food .pz{width:min(30vmin,22vh)}';
+        const sty = el('style'); sty.textContent = '.feed .tr-food .ic{font-size:clamp(5px,.8vh,8px)}.feed .tr-food .pz{width:min(30vmin,22vh)}';
         f.appendChild(sty);
         Voice.say(pick(TREAT_HUNGRY));
         let bites = 0, busy = false;

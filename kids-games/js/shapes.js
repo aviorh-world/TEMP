@@ -24,7 +24,7 @@ function shapeSVG(k, fill, face = true) {
 }
 
 registerGame({
-  lines: () => [...Object.values(SHAPES).map(x => x.n), ...COLORS.map(c => c.n), 'כל הכבוד!', 'מעולה!', 'יופי!', 'איזה יופי!', 'את אלופה של צורות וצבעים!', 'עכשיו גררי כל כדור לדלי בצבע שלו'],
+  lines: () => [...Object.values(SHAPES).map(x => x.n), ...COLORS.map(c => c.n), 'כל הכבוד!', 'מעולה!', 'יופי!', 'איזה יופי!', 'את אלופה של צורות וצבעים!', 'עכשיו גררי כל כדור לדלי בצבע שלו', 'עכשיו גררי כל צורה למקום שלה'],
   id: 'shapes', name: 'צורות וצבעים', emoji: '🔷', color: '#4cc9f0', say: 'צורות וצבעים! גררי כל צורה למקום שלה',
   levels: [
     { name: 'קל', emoji: '🔷' },
@@ -134,7 +134,9 @@ registerGame({
     function start() {
       const [type, n] = ROUNDS[r];
       if (type === 'shape') shapeRound(n); else colorRound(n);
-      if (r === 1) s.later(() => Voice.say('עכשיו גררי כל כדור לדלי בצבע שלו'), 300);
+      misses = 0;
+      const prev = r ? ROUNDS[r - 1][0] : 'shape';
+      if (type !== prev) s.later(() => Voice.say(type === 'color' ? 'עכשיו גררי כל כדור לדלי בצבע שלו' : 'עכשיו גררי כל צורה למקום שלה'), 300);
     }
     start();
   }

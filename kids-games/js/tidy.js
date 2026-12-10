@@ -1,11 +1,11 @@
 'use strict';
 /* 🧸 מסדרים את החדר – צעצועים לקופסה, בגדים לארון, ספרים למדף */
 const TIDY = (() => {
-  const BINS = [['toy', '🧺', 'קופסת הצעצועים', 'צעצועים לקופסה'], ['cloth', '🚪', 'הארון', 'בגדים לארון'], ['book', '📚', 'המדף', 'ספרים למדף']];
+  const BINS = [['toy', '🧺', 'קופסת הצעצועים', 'צעצועים לקופסה', 'לקופסת הצעצועים'], ['cloth', '🚪', 'הארון', 'בגדים לארון', 'לארון'], ['book', '📚', 'המדף', 'ספרים למדף', 'למדף']];
   const ITEMS = [['🧸', 'toy', 'דובי'], ['🚗', 'toy', 'מכונית'], ['⚽', 'toy', 'כדור'], ['🧩', 'toy', 'פאזל'], ['🪀', 'toy', 'יויו'], ['🦆', 'toy', 'ברווז'],
     ['👕', 'cloth', 'חולצה'], ['👗', 'cloth', 'שמלה'], ['🧦', 'cloth', 'גרביים'], ['👟', 'cloth', 'נעל'], ['🧢', 'cloth', 'כובע'], ['👖', 'cloth', 'מכנסיים'],
     ['📕', 'book', 'ספר אדום'], ['📗', 'book', 'ספר ירוק'], ['📘', 'book', 'ספר כחול'], ['📙', 'book', 'ספר כתום']];
-  const lines = () => ['בואי נסדר את החדר!', ...BINS.map(b => b[3]), ...BINS.map(b => `זה הולך ל${b[2]}`), ...ITEMS.map(i => i[2]), 'איזה חדר נקי!', 'עוד קצת ונגמר!', 'החדר מסודר! כל הכבוד!'];
+  const lines = () => ['בואי נסדר את החדר!', ...BINS.map(b => b[3]), ...BINS.map(b => `זה הולך ${b[4]}`), ...ITEMS.map(i => i[2]), 'איזה חדר נקי!', 'עוד קצת ונגמר!', 'החדר מסודר! כל הכבוד!'];
   return { BINS, ITEMS, lines };
 })();
 
@@ -48,11 +48,12 @@ registerGame({
             if (!bin) return false;
             if (bin.dataset.k !== k) {
               misses++; Sound.wrong(); bin.classList.remove('shake'); void bin.offsetWidth; bin.classList.add('shake');
-              Voice.say(`זה הולך ל${BINS.find(b => b[0] === k)[2]}`);
+              Voice.say(`זה הולך ${BINS.find(b => b[0] === k)[4]}`);
               if (misses >= 2) { const good = $$('.td-bin', root).find(b => b.dataset.k === k); if (good) good.classList.add('lv-hint'); }
               return false;
             }
             it.remove(); left--;
+            misses = 0; $$('.td-bin', root).forEach(b => b.classList.remove('lv-hint'));
             bin.classList.remove('ok'); void bin.offsetWidth; bin.classList.add('ok');
             $('.bc', bin).textContent += e;
             const c = center(bin); Sound.ding(n - left);

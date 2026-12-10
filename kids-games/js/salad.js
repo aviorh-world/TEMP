@@ -51,7 +51,7 @@ registerGame({
     const pt = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     function cutAlong(a, b) {
       for (const it of items) {
-        if (it.cut) continue;
+        if (it.cut || it.bounced) continue;
         const [ax, ay] = a, [bx, by] = b, dx = bx - ax, dy = by - ay, L2 = dx * dx + dy * dy || 1;
         const k = Math.max(0, Math.min(1, ((it.x - ax) * dx + (it.y - ay) * dy) / L2));
         if (Math.hypot(ax + dx * k - it.x, ay + dy * k - it.y) < SZ() * .55) slice(it, Math.atan2(dy, dx));
@@ -90,7 +90,7 @@ registerGame({
         s.later(chew, 500);
         s.later(() => Voice.say('יאמי! תודה על הסלט הטעים!'), 2900);
       }, 1400);
-      s.later(() => { const c2 = center(wrap); Stars.add(c2.x, c2.y, 2); celebrate({ emoji: '🥗', title: 'את טבחית מעולה!', stars: 3, again: () => App.restart() }); }, 7200);
+      s.later(() => { celebrate({ emoji: '🥗', title: 'את טבחית מעולה!', stars: 3, again: () => App.restart() }); }, 7200);
     }
 
     function update(dt) {

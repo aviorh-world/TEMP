@@ -423,7 +423,8 @@ registerGame({
           s.later(() => celebrate({ emoji: '📖', title: 'הסוף! איזה סיפור יפה', say: 'עוד פעם את הסיפור?', stars: 2, again: () => App.restart() }), 7000);
         }
       }
-      nextB.onclick = () => { Sound.tap(); const nx = st.P[page][2]; if (typeof nx === 'number' && nx) show(nx); };
+      let lastNext = 0;
+      nextB.onclick = () => { const now = Date.now(); if (now - lastNext < 700) return; lastNext = now; Sound.tap(); const nx = st.P[page][2]; if (typeof nx === 'number' && nx) show(nx); };
       $('.st-again', root).onclick = () => { Sound.tap(); sayPage(); };
       show(1);
     }

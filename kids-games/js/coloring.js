@@ -140,7 +140,7 @@ registerGame({
       const fills = saved[pg.id] || [];
       root.innerHTML = `<div class="cpg"><div class="cp-stage">${svgOf(pg, fills)}</div>
         <div class="cp-bar"><div class="cp-pal">${PALETTE.map(([n, c], i) => `<button class="sw" data-i="${i}" style="--c:${c}" aria-label="${n}"></button>`).join('')}</div>
-        <div class="cp-tools"><button class="tool erase" aria-label="מחק">🧽</button><button class="tool magic" aria-label="קסם">🪄</button><button class="tool save" aria-label="שמור">💾</button><button class="tool done" aria-label="סיימתי">✅</button></div></div></div>`;
+        <div class="cp-tools"><button class="tool erase" aria-label="מחק">🧽</button><button class="tool magic" aria-label="קסם">🪄</button><button class="tool fresh" aria-label="דף חדש">📄</button><button class="tool save" aria-label="שמור">💾</button><button class="tool done" aria-label="סיימתי">✅</button></div></div></div>`;
       const svg = $('svg.cp', root), regs = $$('.r', svg);
       let color = PALETTE[0][1], erasing = false, won = regs.every(r => r.getAttribute('fill') !== '#ffffff');
       const sws = $$('.sw', root);
@@ -178,7 +178,19 @@ registerGame({
         regs.filter(r => r.getAttribute('fill') === '#ffffff').forEach((r, i) => s.later(() => paint(r, pick(PALETTE.slice(0, 11))[1]), i * 70));
         s.later(() => { store(); checkDone(); }, regs.length * 70 + 100);
       };
-      $('.done', root).onclick = () => { Sound.tada(); celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 3, again: () => App.restart() }); };
+      $('.done', root).onclick = () => {
+        // דף ריק עוד לא "סיימתי": מזכירים מה עושים במקום לתת כוכבים
+        if (regs.every(r => r.getAttribute('fill') === '#ffffff')) { Sound.boing(); Voice.say('בחרי צבע ונגעי בציור'); return; }
+        won = true; Sound.tada(); celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 2, again: () => App.restart() });
+      };
+      // דף חדש: מוחקים את הצבעים ומתחילים שוב (ציור שכבר נצבע כולו מקבל ניצנוץ על הכפתור)
+      const fresh = $('.fresh', root);
+      fresh.onclick = () => {
+        Sound.whoosh(); fresh.classList.remove('lv-hint');
+        regs.forEach((r, i) => s.later(() => r.setAttribute('fill', '#ffffff'), i * 30));
+        s.later(() => { store(); won = false; Voice.say('בחרי צבע ונגעי בציור'); }, regs.length * 30 + 60);
+      };
+      if (won) fresh.classList.add('lv-hint');
       $('.save', root).onclick = () => { Sound.coin(); saveSVG(svg, pg.name); Voice.say('איזה יופי!'); };
       Voice.say('בחרי צבע ונגעי בציור');
     }

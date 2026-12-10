@@ -13,7 +13,7 @@ const MATH = (() => {
     return [
       'חשבון! בואי נספור!', 'כמה ביחד?', 'נכון! כל הכבוד!', 'כמעט! בואי נספור ביחד',
       'ועוד', 'שווה', 'לחצי על החיה כדי לספור', 'ספרי את החיות',
-      'מה התשובה?', 'בואי ננסה עוד אחת', 'סיימת! את אלופה בחשבון!',
+      'מה התשובה?', 'בואי ננסה עוד אחת', 'כמעט! נסי שוב', 'סיימת! את אלופה בחשבון!',
       '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'
     ];
   }
@@ -28,7 +28,7 @@ registerGame({
     const lv = s.level || 0;
     const stage = MATH.STAGES[Math.min(lv, MATH.STAGES.length - 1)];
     const animal = pick(MATH.ANIMALS);
-    let round = 0, totalRounds = 6, correct = 0;
+    let round = 0, totalRounds = 6, correct = 0, qid = 0;
 
     function makeQ() {
       // שאלה: a + b, כך ש-a>=1, b>=1 ו-a+b <= max
@@ -55,6 +55,8 @@ registerGame({
     function showQuestion() {
       round++;
       if (round > totalRounds) { win(); return; }
+      const my = ++qid;
+      let answered = false;
       const q = makeQ();
       const opts = wrongOptions(q.ans);
 
@@ -135,7 +137,11 @@ registerGame({
       $$('.mt-opt', root).forEach(btn => {
         btn.onclick = () => {
           const v = +btn.dataset.v;
+          if (answered || my !== qid) return;
           if (v === q.ans) {
+            // נגיעה כפולה מהירה לא מדלגת על שאלה ולא פותחת חגיגה פעמיים
+            answered = true;
+            $$('.mt-opt', root).forEach(b => { b.disabled = true; });
             Sound.chime();
             btn.classList.add('mt-ok');
             const r = btn.getBoundingClientRect();
@@ -151,11 +157,20 @@ registerGame({
             Sound.wrong();
             btn.classList.add('mt-wrong');
             btn.disabled = true;
-            // ספירה משותפת
+            // ספירה משותפת. בשלב "מספרים + עזרה" פותחים קודם את הציורים.
+            const pics = $('.mt-help-pics', root);
+            if (pics) pics.hidden = false;
+            const anis = $$('.mt-ani', root).filter(a => a.offsetParent !== null || !a.closest('[hidden]'));
+            if (!anis.length) {
+              // שלב "רק מספרים": אין ציורים לספור, אז אומרים את התרגיל שוב
+              Voice.say(['כמעט! נסי שוב', String(q.a), 'ועוד', String(q.b), 'מה התשובה?']);
+              return;
+            }
             Voice.say('כמעט! בואי נספור ביחד');
             let cnt = 0;
-            $$('.mt-ani', root).forEach((a, i) => {
+            anis.forEach((a, i) => {
               s.later(() => {
+                if (my !== qid) return;
                 cnt = i + 1;
                 a.classList.add('counted');
                 a.style.transform = 'scale(1.4)';
@@ -172,6 +187,9 @@ registerGame({
       // הקראה
       if (stage.showPics && !stage.showNums) {
         Voice.say('ספרי את החיות');
+      } else if (!stage.showPics) {
+        // ילדה שלא קוראת שומעת את התרגיל עצמו
+        Voice.say([String(q.a), 'ועוד', String(q.b), 'מה התשובה?']);
       } else if (round === 1) {
         Voice.say('מה התשובה?');
       }

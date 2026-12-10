@@ -22,7 +22,7 @@ const SHOP = (() => {
     { id: 'bakery', pack: 'stall-bakery', e: '🧁', name: 'המאפייה', items: BAKERY, phrases: false },
     { id: 'flowers', pack: 'stall-flowers', e: '🌷', name: 'הפרחים', items: FLOWERS, phrases: false }
   ];
-  const lines = () => ['החנות פתוחה!', 'אני רוצה', 'וגם', 'איזה דוכן?', ...ITEMS.flatMap(i => i[1]), ...BAKERY.map(i => i[1]), ...FLOWERS.map(i => i[1]), 'זה יותר מדי, תוציאי אחד', 'לא הזמנתי את זה', 'בדיוק!', 'ביפ!', 'תודה רבה! להתראות!', 'הלקוח הבא!', 'את מוכרת מצוינת!', 'גררי את הפריטים לסל', ...NUMS];
+  const lines = () => ['החנות פתוחה!', 'אני רוצה', 'וגם', 'איזה דוכן?', ...ITEMS.flatMap(i => i[1]), ...BAKERY.map(i => i[1]), ...FLOWERS.map(i => i[1]), 'יש כבר מספיק', 'לא הזמנתי את זה', 'בדיוק!', 'ביפ!', 'תודה רבה! להתראות!', 'הלקוח הבא!', 'את מוכרת מצוינת!', 'גררי את הפריטים לסל', ...NUMS];
   return { ITEMS, NUMS, STALLS, lines };
 })();
 
@@ -80,7 +80,7 @@ registerGame({
       }
       if (count(i) >= want) {
         Sound.wrong(); bk.classList.remove('shake'); void bk.offsetWidth; bk.classList.add('shake');
-        Voice.say('זה יותר מדי, תוציאי אחד'); return false;
+        Voice.say('יש כבר מספיק'); return false;
       }
       basket[i] = count(i) + 1; paintBasket(); paintOrder();
       Sound.pop(); Voice.say(NUMS[count(i) - 1]);
@@ -116,6 +116,8 @@ registerGame({
     const bar = el('div', 'sp-stalls', stalls.map((st, i) => `<button data-i="${i}" class="${st.id === stall.id ? 'on' : ''}">${st.e}</button>`).join(''));
     $('.sp', root).insertAdjacentElement('afterbegin', bar);
     $$('button', bar).forEach(b => b.onclick = () => {
+      // באמצע תשלום או כניסת לקוח לא מחליפים דוכן, אחרת הטיימרים הישנים מסיימים את השלב בלי מכירה
+      if (busy) { Sound.tap(); return; }
       Sound.pop(); stall = stalls[+b.dataset.i]; ITEMS = stall.items; paintShelf();
       $$('button', bar).forEach(x => x.classList.toggle('on', x === b));
       served = 0; nextCustomer();

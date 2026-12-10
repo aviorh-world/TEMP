@@ -28,9 +28,9 @@ registerGame({
       ],
       [
         { key: 'a', c: '#3a86ff', stripes: 2 },
-        { key: 'b', c: '#4cc9f0', stripes: 3 },
-        { key: 'c', c: '#4361ee', stripes: 2 },
-        { key: 'd', c: '#4895ef', stripes: 3 }
+        { key: 'b', c: '#3a86ff', stripes: 4 },
+        { key: 'c', c: '#ff4d6d', stripes: 2 },
+        { key: 'd', c: '#ff4d6d', stripes: 4 }
       ],
       [
         { key: 'an', c: '#ffe5ec', mark: '🐶' },
@@ -42,7 +42,7 @@ registerGame({
       ],
       [
         { key: 'p2', c: '#9b5de5', stripes: 2, mark: '' },
-        { key: 'p3', c: '#b388ff', stripes: 3, mark: '' },
+        { key: 'p3', c: '#9b5de5', stripes: 4, mark: '' },
         { key: 'an', c: '#fff', mark: '🐶' },
         { key: 'fl', c: '#fff', mark: '🌸' },
         { key: 'fd', c: '#fff6e0', mark: '🍪' }
@@ -55,8 +55,11 @@ registerGame({
     root.innerHTML = `<div class="ld"><h3>🧦</h3><div class="ld-floor"></div><div class="ld-basket">🧺 <b>0</b>/${goal}</div></div>`;
     const floor = $('.ld-floor', root), count = $('.ld-basket b', root);
     function face(sk) {
-      const stripes = sk.spec.stripes ? `repeating-linear-gradient(180deg, ${sk.spec.c} 0 10px, #fff 10px 16px)` : sk.spec.c;
-      return stripes;
+      // מספר הפסים באמת נראה על הגרב (2 פסים רחבים מול 4 צרים), כדי שהשלב יהיה פתיר
+      const n = sk.spec.stripes;
+      if (!n) return sk.spec.c;
+      const band = 100 / (2 * n);
+      return `repeating-linear-gradient(180deg, ${sk.spec.c} 0 ${band}%, #fff ${band}% ${2 * band}%)`;
     }
     function paint() {
       floor.innerHTML = '';

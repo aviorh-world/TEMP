@@ -75,7 +75,8 @@ registerGame({
       showActions('problem');
       retry.textContent = tr('ניסיון נוסף'); proceed.textContent = tr('להמשיך בלי הקלטה');
       retry.onclick = () => { if (mine === job) { Sound.init(); Sound.pop(); retryAction(); } };
-      proceed.onclick = () => { if (mine === job) { Sound.init(); Sound.pop(); continueAction(); } };
+      // job++ מיד: נגיעה כפולה לא מדלגת על משפט ולא פותחת שתי חגיגות
+      proceed.onclick = () => { if (mine === job) { job++; Sound.init(); Sound.pop(); continueAction(); } };
     }
     function listen(mine, onRecorded, onProblem) {
       stopMic();
@@ -126,7 +127,10 @@ registerGame({
         phase.textContent = tr('מתחברים למיקרופון...'); root.dataset.micState = 'connecting';
         deafUntil = Infinity;
         listen(current, playBack, message => showMicChoices(message, current, beginListen, () => { stopMic(); i++; paintDots(); s.later(next, 0); }));
-        Voice.say('בואו נשמע אותך!', () => sayLine(text, .85, () => { if (current === job && root.dataset.micState === 'connecting') { deafUntil = performance.now() + 250; phase.textContent = tr('מקשיבה... דברי עכשיו.'); } }));
+        const openMic = () => { if (current === job && root.dataset.micState === 'connecting' && deafUntil === Infinity) { deafUntil = performance.now() + 250; phase.textContent = tr('מקשיבה... דברי עכשיו.'); } };
+        Voice.say('בואו נשמע אותך!', () => sayLine(text, .85, openMic));
+        // אם הקריינות לא סיימה (השהיה, קול מכשיר שנתקע) המיקרופון בכל זאת נפתח
+        s.later(openMic, 7000);
       };
       start.onclick = beginListen;
       pic.onclick = () => { if (current !== job) return; Sound.init(); deafUntil = performance.now() + 1200; sayLine(text, .85); };

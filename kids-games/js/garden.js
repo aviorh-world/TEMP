@@ -39,7 +39,8 @@ registerGame({
         if (lv < 3 || misses >= 2) { const good = $(`.gd-tools button[data-t="${need}"]`, root); if (good) good.classList.add('lv-hint'); }
         return;
       }
-      p.stage++; Sound.ding(p.stage * 2); paint();
+      p.stage++; misses = 0; Sound.ding(p.stage * 2); paint();
+      $$('.gd-tools .lv-hint', root).forEach(x => x.classList.remove('lv-hint'));
       const c = center(b); FX.burst(c.x, c.y - 20, ['✨', '💧', '☀️'], 6, 24);
       if (p.stage === 3) Voice.say('איזה פרח יפה!');
       if (pots.every(q => q.stage >= 3)) {
@@ -47,7 +48,7 @@ registerGame({
       }
     }
     $$('.gd-tools button', root).forEach(b => b.onclick = () => {
-      Sound.tap(); tool = b.dataset.t;
+      Sound.tap(); tool = b.dataset.t; b.classList.remove('lv-hint');
       $$('.gd-tools button', root).forEach(x => x.classList.toggle('on', x === b));
     });
     paint();

@@ -74,6 +74,7 @@ registerGame({
 
     function nextCustomer() {
       order = newOrder(); built = new Set(); busy = true;
+      misses = 0; $$('.tray', trays).forEach(t => t.classList.remove('lv-hint'));
       plate.classList.remove('serve'); plate.style.transition = 'none'; renderPlate();
       plate.style.opacity = 0; requestAnimationFrame(() => { plate.style.transition = ''; plate.style.opacity = 1; });
       animal.textContent = pick(ANIMALS);
@@ -106,6 +107,7 @@ registerGame({
         return;
       }
       built.add(k); lastAdded = k;
+      btn.classList.remove('lv-hint'); misses = 0;
       const isLayer = order.mid.includes(k);
       // השכבה החדשה נוחתת – מסמנים רק אותה
       renderPlate(isLayer ? null : 'side');
