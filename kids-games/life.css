@@ -47,6 +47,7 @@
 .kid.pose-brush .arm-r{animation:brush .28s linear infinite}
 .kid.pose-point .arm-l{transform:rotate(78deg)}
 .kid.pose-listen .arm-r{transform:rotate(-132deg)}
+.kid.pose-ear .arm-r{transform:rotate(158deg)}
 .kid.pose-think .arm-r{transform:rotate(-120deg)}
 .kid.pose-eat .arm-r{transform:rotate(-36deg)}
 .kid.pose-talk .arm-r{transform:rotate(-20deg)}

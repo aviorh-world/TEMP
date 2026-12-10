@@ -1078,3 +1078,58 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .spk[data-mic-state="heard"] .spk-phase{color:#168a58}
 .spk[data-mic-state="problem"] .spk-phase{color:#8b5700}
 @media (max-height:500px){.spk-actions button{min-height:46px;padding:4px 8px}.spk-actions{gap:8px}}
+
+/* דברי איתי: הקשבה, אמירה בקול, ואז תמונה. בלי גלילה ובלי טקסט חתוך. */
+#game[data-life="speak"] .gbar .gtitle{font-size:clamp(14px,3.6vw,26px);line-height:1.15;white-space:normal;overflow:hidden;max-height:2.5em}
+#game[data-life="speak"] .play-props{z-index:0}
+#game[data-life="speak"] .play-props i:nth-child(3),
+#game[data-life="speak"] .play-props i:nth-child(4){top:auto;bottom:6px;opacity:.7}
+#game[data-life="speak"] .spk{height:100%;min-height:0;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;justify-items:center;align-items:center;align-content:stretch;gap:clamp(4px,1.1vh,10px);padding:4px 10px max(8px,env(safe-area-inset-bottom));overflow:hidden}
+#game[data-life="speak"] .spk-top{width:min(100%,560px);display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;z-index:1}
+#game[data-life="speak"] .spk-flow{display:flex;align-items:center;gap:4px}
+#game[data-life="speak"] .spk-flow span{font-size:clamp(18px,4.5vmin,28px);line-height:1;opacity:.35;filter:grayscale(1)}
+#game[data-life="speak"] .spk-flow span.on{opacity:1;filter:none;scale:1.18;background:#fff;border-radius:999px;box-shadow:0 0 0 3px #4cc9f0}
+#game[data-life="speak"] .spk-flow b{width:14px;height:4px;border-radius:4px;background:rgba(59,47,74,.16)}
+#game[data-life="speak"] .spk-phase{position:relative;z-index:1;width:min(100%,640px);max-width:100%;min-height:0;margin:0;padding:0 6px;font-size:clamp(18px,4.6vmin,30px);line-height:1.2;text-align:center;overflow-wrap:anywhere}
+#game[data-life="speak"] .spk-main{min-height:0;width:100%;max-width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(4px,1vh,10px);position:relative;z-index:1}
+#game[data-life="speak"] .spk-pic{flex:0 1 auto;width:min(40vw,168px);height:min(20vh,140px);min-height:0;font-size:clamp(48px,14vmin,100px);border-radius:32px}
+#game[data-life="speak"] .spk-pic::after{inset:0;border-width:3px}
+#game[data-life="speak"] .spk-word{width:100%;max-width:100%;padding:0 8px;font-size:clamp(32px,8vmin,56px);line-height:1.05;text-align:center;overflow-wrap:anywhere;box-sizing:border-box}
+#game[data-life="speak"] .spk[data-step="say"] .spk-word,
+#game[data-life="speak"] .spk[data-step="hearing"] .spk-word,
+#game[data-life="speak"] .spk[data-step="confirm"] .spk-word{font-size:clamp(46px,13vmin,88px)}
+#game[data-life="speak"] .spk[data-step="say"] .spk-pic,
+#game[data-life="speak"] .spk[data-step="hearing"] .spk-pic,
+#game[data-life="speak"] .spk[data-step="confirm"] .spk-pic{width:min(26vw,96px);height:min(12vh,84px);font-size:clamp(36px,10vmin,64px)}
+#game[data-life="speak"] .spk-mic{display:grid;place-items:center;flex:0 0 auto;width:clamp(96px,26vmin,148px);height:clamp(96px,26vmin,148px);border-radius:50%;background:#e7f8ff;font-size:clamp(52px,14vmin,80px);line-height:1;box-shadow:0 8px 0 rgba(59,47,74,.14);touch-action:manipulation}
+#game[data-life="speak"] .spk[data-step="say"] .spk-mic{animation:spk-mic 1.05s ease-in-out infinite;background:#e4f7ff}
+#game[data-life="speak"] .spk[data-step="hearing"] .spk-mic{animation:spk-mic .7s ease-in-out infinite;background:#d9ffe8}
+#game[data-life="speak"] .spk-mic:disabled{opacity:1}
+@keyframes spk-mic{50%{scale:1.07;box-shadow:0 0 0 12px rgba(76,201,240,.4),0 8px 0 rgba(59,47,74,.14)}}
+#game[data-life="speak"] .spk[data-step="hearing"] .spk-phase{color:#168a58}
+#game[data-life="speak"] .spk-actions{width:min(100%,520px);max-width:100%;margin-top:0;position:relative;z-index:1}
+#game[data-life="speak"] .spk-actions button{min-height:64px;font-size:clamp(18px,4.4vmin,24px)}
+#game[data-life="speak"] .spk-actions .spk-said{background:#d9ffe8;font-size:clamp(20px,5vmin,28px)}
+#game[data-life="speak"] .spk[data-step="confirm"] .spk-said{animation:spk-mic 1.15s ease-in-out infinite}
+#game[data-life="speak"] .spk-choices{width:100%;max-width:520px;box-sizing:border-box;padding:0 4px;gap:clamp(6px,2vw,16px)}
+#game[data-life="speak"] .spk-choices button{flex:1 1 0;width:auto;min-width:0;max-width:148px;height:auto;aspect-ratio:1;min-height:76px;font-size:clamp(42px,13vmin,92px)}
+@media (max-height:900px){
+  #game[data-life="speak"] .life-strip.tall{height:clamp(88px,16vh,140px)}
+}
+@media (orientation:landscape) and (max-height:500px){
+  #game[data-life="speak"] .life-strip.tall{height:56px}
+  #game[data-life="speak"] .spk{gap:2px;padding-top:2px}
+  #game[data-life="speak"] .spk-phase{font-size:clamp(15px,3.6vh,20px)}
+  #game[data-life="speak"] .spk-pic,#game[data-life="speak"] .spk[data-step="say"] .spk-pic,#game[data-life="speak"] .spk[data-step="hearing"] .spk-pic,#game[data-life="speak"] .spk[data-step="confirm"] .spk-pic{width:min(18vw,72px);height:min(16vh,60px);font-size:clamp(28px,8vh,44px)}
+  #game[data-life="speak"] .spk-word,#game[data-life="speak"] .spk[data-step="say"] .spk-word{font-size:clamp(26px,7vh,40px)}
+  #game[data-life="speak"] .spk-mic{width:72px;height:72px;font-size:36px}
+  #game[data-life="speak"] .spk-actions button{min-height:52px}
+  #game[data-life="speak"] .spk-choices button{min-height:60px;font-size:clamp(32px,9vh,52px)}
+  #game[data-life="speak"] .spk-flow span{font-size:16px}
+}
+@media (prefers-reduced-motion:reduce){
+  #game[data-life="speak"] .spk-mic,#game[data-life="speak"] .spk-said{animation:none}
+  #game[data-life="speak"] .spk[data-step="say"] .spk-mic,#game[data-life="speak"] .spk[data-step="hearing"] .spk-mic{
+    box-shadow:0 0 0 8px rgba(76,201,240,.45),0 8px 0 rgba(59,47,74,.14)
+  }
+}
