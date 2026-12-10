@@ -83,16 +83,28 @@ const Voice = {
   /* קודם מנגנים קטע קול מוקלט מראש (audio/manifest.js), ורק אם אין – קול המכשיר */
   el: null, token: 0, fix: {}, he: null, loaded: false, missing: new Set(),
   key(t) { return String(t).replace(/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}\u{200D}\u{2190}-\u{21FF}]/gu, '').replace(/\s+/g, ' ').trim(); },
-  clip(t) {
+  /* ניקוד הוא לתצוגה ולקול המכשיר. מפתח הקלטה נשאר בלי ניקוד, כמו בקובץ הקיים. */
+  keys(t) {
     const k = this.key(t);
+    const bare = k.replace(/[\u0591-\u05C7]/g, '');
+    return bare === k ? [k] : [k, bare];
+  },
+  lookup(map, t) {
+    if (!map) return null;
+    for (const k of this.keys(t)) if (map[k]) return map[k];
+    return null;
+  },
+  clip(t) {
     const lang = (typeof I18n !== 'undefined' && I18n.lang) || 'he';
     // ElevenLabs recordings (audio/voices-el.js) first, then the Piper clips (audio/voices-lang.js)
     const el = window.VOICE_LANG_EL && window.VOICE_LANG_EL[lang];
-    if (el && el[k]) return el[k];
+    const hit = this.lookup(el, t);
+    if (hit) return hit;
     const pack = window.VOICE_LANG && window.VOICE_LANG[lang];
-    if (pack && pack[k]) return pack[k];
+    const piper = this.lookup(pack, t);
+    if (piper) return piper;
     // רק הקלטה של אותו ניסוח. אין נפילה לניסוח של המגדר השני.
-    if (lang === 'he' && window.VOICE_MANIFEST && window.VOICE_MANIFEST[k]) return window.VOICE_MANIFEST[k];
+    if (lang === 'he') return this.lookup(window.VOICE_MANIFEST, t);
     return null;
   },
   unlock() {
@@ -165,10 +177,9 @@ const Voice = {
      בלי cancel() באותה פנייה: באנדרואיד זה בולע את הדיבור ו-onend לא נקרא. */
   foreign(text, lang, rate, done) {
     if (!Sound.on) { if (done) done(); return; }
-    const key = this.key(text);
     const prefix = String(lang || 'en').slice(0, 2).toLowerCase();
     const pack = window.VOICE_LANG_EL && window.VOICE_LANG_EL[prefix];
-    const file = pack && key && pack[key];
+    const file = this.lookup(pack, text);
     if (file && this.el) {
       let finished = false, handed = false;
       const finish = () => { if (finished || handed) return; finished = true; if (done) done(); };

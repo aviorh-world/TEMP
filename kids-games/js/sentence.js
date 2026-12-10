@@ -123,7 +123,7 @@ registerGame({
       const beginListen = () => {
         if (current !== job || !s.alive) return;
         Sound.init(); Sound.pop(); actions.hidden = true;
-        phase.textContent = tr('מתחברת למיקרופון...'); root.dataset.micState = 'connecting';
+        phase.textContent = tr('מתחברים למיקרופון...'); root.dataset.micState = 'connecting';
         deafUntil = Infinity;
         listen(current, playBack, message => showMicChoices(message, current, beginListen, () => { stopMic(); i++; paintDots(); s.later(next, 0); }));
         Voice.say('בואו נשמע אותך!', () => sayLine(text, .85, () => { if (current === job && root.dataset.micState === 'connecting') { deafUntil = performance.now() + 250; phase.textContent = tr('מקשיבה... דברי עכשיו.'); } }));

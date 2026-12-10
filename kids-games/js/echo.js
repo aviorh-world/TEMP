@@ -95,6 +95,7 @@ registerGame({
     function showAfter() {
       if (!s.alive) return;
       setState('after'); phase.textContent = tr('אפשר לבחור דמות אחרת, או להקליט שוב');
+      Voice.say('אפשר לבחור דמות אחרת, או להקליט שוב');
       rec.hidden = false; again.hidden = false;
       rec.textContent = '🎤'; again.textContent = '🔊'; rec.setAttribute('aria-label', tr('הקלטה חדשה')); again.setAttribute('aria-label', tr('שמעו שוב'));
     }
@@ -102,6 +103,7 @@ registerGame({
       if (!s.alive) return;
       stopMic(); stopPlayback();
       setState('problem'); phase.textContent = tr(message);
+      Voice.say(message);
       rec.hidden = false; again.hidden = true; rec.textContent = '🎤'; rec.setAttribute('aria-label', tr('ניסיון נוסף'));
     }
     function finishPlay(mine) {
@@ -193,6 +195,7 @@ registerGame({
       const mine = ++job;
       setState('prompt'); paintChar();
       phase.textContent = tr('בחרו דמות ואז לחצו על הכפתור ודברו');
+      Voice.say('בחרו דמות ואז לחצו על הכפתור ודברו');
       rec.hidden = false; again.hidden = true; rec.textContent = '🎤'; rec.setAttribute('aria-label', tr('לדבר עכשיו'));
     }
     rec.onclick = () => { Sound.init(); Sound.pop(); begin(); };

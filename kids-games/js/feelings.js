@@ -51,7 +51,7 @@ registerGame({
       scene.innerHTML = glyphs && glyphs.length ? glyphs.map((e, i) => `<span style="--i:${i}">${e}</span>`).join('') : sc;
       text.textContent = sent; q.textContent = fem ? 'איך היא מרגישה?' : 'איך הוא מרגיש?'; tip.textContent = ''; tip.classList.remove('on');
       const choices = shuffle([feel, ...shuffle(Object.keys(F).filter(k => k !== feel)).slice(0, 2)]);
-      opts.innerHTML = choices.map(k => `<button class="fl-o" data-k="${k}"><span>${F[k][1]}</span>${fem ? F[k][3].replace('היא ', '') : F[k][0]}</button>`).join('');
+      opts.innerHTML = choices.map(k => `<button class="fl-o" data-k="${k}"><span>${F[k][1]}</span>${heNikud(fem ? F[k][3].replace('היא ', '') : F[k][0])}</button>`).join('');
       $$('.sh-dots i', root).forEach((d, i) => d.classList.toggle('on', i < round));
       Voice.say([sent, fem ? 'איך היא מרגישה?' : 'איך הוא מרגיש?']);
       const mood = { happy: 'cheer', sad: 'sad', angry: 'angry', surprised: 'oh', scared: 'sad' }[feel] || 'idle';
