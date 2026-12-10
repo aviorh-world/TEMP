@@ -10,6 +10,32 @@ const ECHO_CHARS = [
   { id: 'dragon', e: '🐲', name: 'דרקון', rate: .5, drive: 14, low: 2200, gain: 1.3 }
 ];
 
+const ECHO_CSS = `.ech{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2vh,16px);padding:8px 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto}
+.ech [hidden]{display:none !important}
+.ech-phase{font-size:clamp(22px,4.8vmin,32px);min-height:1.3em;text-align:center}
+.ech-stage{display:grid;place-items:center;width:min(64vw,230px);height:min(30vh,210px);border-radius:44px;background:#fff;box-shadow:0 10px 0 rgba(59,47,74,.12)}
+.ech-face{font-size:clamp(80px,22vmin,150px);line-height:1;display:block}
+.ech[data-state="playing"] .ech-face{animation:ech-talk .32s ease-in-out infinite alternate}
+.ech[data-state="listening"] .ech-face{animation:ech-listen 1s ease-in-out infinite}
+@keyframes ech-talk{from{transform:scale(1) rotate(-7deg)}to{transform:scale(1.16,.9) rotate(7deg)}}
+@keyframes ech-listen{50%{transform:scale(1.07)}}
+.ech-chars{display:flex;flex-wrap:wrap;gap:clamp(8px,2vw,14px);justify-content:center;width:min(94vw,620px)}
+.ech-chars button{display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(72px,28vw,110px);height:clamp(72px,28vw,110px);justify-content:center;padding:4px;border-radius:22px;background:#fff;box-shadow:0 6px 0 rgba(59,47,74,.12);touch-action:manipulation}
+.ech-chars button span{font-size:clamp(44px,13vmin,68px);line-height:1}
+.ech-chars button.on{background:#fff4cc;outline:4px solid #ffd23f}
+.ech-actions{display:flex;gap:10px;width:min(92vw,560px);margin-top:auto}
+.ech-actions button{flex:1;min-width:0;min-height:64px;padding:8px 12px;border-radius:20px;background:#fff;font-size:clamp(17px,3.8vmin,24px);font-weight:700;line-height:1.15;box-shadow:0 5px 0 rgba(59,47,74,.14)}
+.ech-actions .ech-rec{background:#e4f7ff;font-size:clamp(34px,9vmin,52px)}
+.ech-actions .ech-again{font-size:clamp(34px,9vmin,52px)}
+.ech-actions .ech-again{background:#fff4cc}
+.ech[data-state="listening"] .ech-phase{color:#168a58}
+.ech[data-state="problem"] .ech-phase{color:#8b5700}
+@media (max-height:500px){.ech{gap:4px;padding:4px 8px}.ech-stage{height:min(22vh,120px);width:min(30vw,140px)}.ech-face{font-size:clamp(50px,14vmin,90px)}.ech-chars button{width:clamp(52px,10vw,72px);height:clamp(52px,10vw,72px)}.ech-chars button span{font-size:clamp(28px,8vmin,40px)}.ech-actions button{min-height:46px}}`;
+function echoInjectCss() {
+  if (document.getElementById('echo-css')) return;
+  const st = document.createElement('style'); st.id = 'echo-css'; st.textContent = ECHO_CSS; document.head.appendChild(st);
+}
+
 registerGame({
   id: 'echo', name: 'התוכי החוזר', emoji: '🦜', color: '#7bd88f', say: 'דברו, והתוכי יחזור אחריכם',
   lines: ['בחרו דמות ואז לחצו על הכפתור ודברו', 'מקשיבים... דברו עכשיו!', 'שומעים איך זה יוצא!', 'אפשר לבחור דמות אחרת, או להקליט שוב', 'לא שמענו קול. נסו שוב!', 'לא ניתן להשמיע את ההקלטה. נסו שוב.', 'הקלטה חדשה', 'שמעו שוב'],
@@ -21,10 +47,11 @@ registerGame({
     };
     let cur = ECHO_CHARS[0], job = 0, micStop = () => {}, deafUntil = 0, ctx = null, buffer = null, lastBlob = null;
     let playing = null, playTimer = 0, fallbackUrl = null, fallbackAudio = null;
+    echoInjectCss();
     root.innerHTML = `<div class="ech" data-state="prompt">
       <div class="ech-phase" aria-live="polite"></div>
       <div class="ech-stage"><span class="ech-face"></span></div>
-      <div class="ech-chars">${ECHO_CHARS.map((c, i) => `<button type="button" data-i="${i}" aria-label="${c.name}"><span>${c.e}</span><b>${c.name}</b></button>`).join('')}</div>
+      <div class="ech-chars">${ECHO_CHARS.map((c, i) => `<button type="button" data-i="${i}" aria-label="${c.name}"><span>${c.e}</span></button>`).join('')}</div>
       <div class="ech-actions"><button type="button" class="ech-rec"></button><button type="button" class="ech-again" hidden></button></div>
     </div>`;
     const box = $('.ech', root), phase = $('.ech-phase', root), face = $('.ech-face', root);
@@ -69,13 +96,13 @@ registerGame({
       if (!s.alive) return;
       setState('after'); phase.textContent = tr('אפשר לבחור דמות אחרת, או להקליט שוב');
       rec.hidden = false; again.hidden = false;
-      rec.textContent = tr('הקלטה חדשה'); again.textContent = tr('שמעו שוב');
+      rec.textContent = '🎤'; again.textContent = '🔊'; rec.setAttribute('aria-label', tr('הקלטה חדשה')); again.setAttribute('aria-label', tr('שמעו שוב'));
     }
     function showProblem(message) {
       if (!s.alive) return;
       stopMic(); stopPlayback();
       setState('problem'); phase.textContent = tr(message);
-      rec.hidden = false; again.hidden = true; rec.textContent = tr('ניסיון נוסף');
+      rec.hidden = false; again.hidden = true; rec.textContent = '🎤'; rec.setAttribute('aria-label', tr('ניסיון נוסף'));
     }
     function finishPlay(mine) {
       stopPlayback();
@@ -158,18 +185,15 @@ registerGame({
       rec.hidden = true; again.hidden = true;
       setState('connecting'); phase.textContent = tr('מתחברים למיקרופון...');
       if (window.Life) Life.setPose('listen');
-      deafUntil = Infinity;
+      deafUntil = 0;
       listen(mine);
-      const open = () => { if (mine === job && deafUntil === Infinity) deafUntil = performance.now() + 250; };
-      Voice.say('דברו עכשיו!', open);
-      s.later(open, 3500);
+      s.later(() => { if (mine === job && box.dataset.state === 'connecting') showProblem('המיקרופון לא הגיב. אפשר לנסות שוב או להמשיך בלי מיקרופון.'); }, 7000);
     }
     function intro() {
       const mine = ++job;
       setState('prompt'); paintChar();
       phase.textContent = tr('בחרו דמות ואז לחצו על הכפתור ודברו');
-      rec.hidden = false; again.hidden = true; rec.textContent = tr('לדבר עכשיו');
-      s.later(() => { if (mine === job && box.dataset.state === 'prompt') Voice.say('בחרו דמות ואז לחצו על הכפתור ודברו'); }, 200);
+      rec.hidden = false; again.hidden = true; rec.textContent = '🎤'; rec.setAttribute('aria-label', tr('לדבר עכשיו'));
     }
     rec.onclick = () => { Sound.init(); Sound.pop(); begin(); };
     again.onclick = () => { if (buffer || lastBlob) { Sound.init(); Sound.pop(); play(cur, ++job); } };
