@@ -89,6 +89,7 @@ const LIFE_THEMES = {
   salad: { pose: 'eat', wear: '', top: '#e5ffd8', mid: '#f4ffee', ground: '#8fd176', props: ['🍅', '🥒', '🥕'], fx: 'sun' },
   snake: { pose: 'cheer', wear: '', top: '#e7ffd4', mid: '#f4ffea', ground: '#9be07a', props: ['🐍', '🍎', '🌿'], fx: '' },
   math: { pose: 'point', wear: '', top: '#c5ecff', mid: '#f3fbff', ground: '#b6e38a', props: ['🐄', '🐑', '➕'], fx: 'sun' },
+  echo: { pose: 'listen', wear: '', top: '#dcfbe0', mid: '#f4fff5', ground: '#b9ecb0', props: ['🦜', '🐮', '🎤'], fx: '' },
   speak: { pose: 'listen', wear: '', top: '#d5f3ff', mid: '#f5fcff', ground: '#c6e7ff', props: ['🐱', '🍎', '🗣️'], fx: '' },
   sentence: { pose: 'talk', wear: '', top: '#d7f4ff', mid: '#f6fcff', ground: '#c9e8ff', props: ['👀', '🐶', '🍎'], fx: '' },
   morning: { pose: 'stretch', wear: 'wear-pjs', top: '#ffe7c4', mid: '#fff6ea', ground: '#e7c08a', props: ['🛏️', '☀️', '🧸'], fx: 'sun' },
@@ -120,6 +121,7 @@ const PLAY_PROPS = {
   letters: ['✨', '🦉', '⭐', '✏️'],
   math: ['✨', '⭐', '🐑', '➕'],
   speak: ['✨', '💬', '⭐', '🐱'],
+  echo: ['✨', '🦜', '⭐', '🎤'],
   sentence: ['✨', '👀', '⭐', '💬'],
   cars: ['✨', '🏁', '⭐', '💨'],
   tower: ['✨', '☁️', '⭐', '🏰'],
@@ -135,7 +137,7 @@ const PLAY_PROPS = {
   laundry: ['✨', '🧦', '🧺', '💧']
 };
 
-const LIFE_SLIM = new Set(['cars', 'tower', 'adventure', 'snake', 'salad', 'paint', 'story', 'balloons', 'princess', 'dog', 'puzzle']);
+const LIFE_SLIM = new Set(['cars', 'tower', 'adventure', 'snake', 'salad', 'paint', 'story', 'balloons', 'princess', 'dog', 'puzzle', 'echo']);
 const LIFE_TALL = new Set(['feelings', 'speak', 'sentence', 'math', 'simon', 'garden', 'laundry']);
 const LIFE_OWN = new Set(['morning', 'weather']);
 
