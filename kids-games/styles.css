@@ -457,7 +457,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .lt-owl.talk{animation:owltalk .5s ease-in-out 3}
 .lt-owl.wiggle{animation:wob .8s ease-in-out infinite}
 @keyframes owltalk{50%{transform:translateY(-6px) rotate(-6deg) scale(1.05)}}
-.lt-bubble{position:relative;flex:1;background:#fff;border-radius:24px;padding:12px 18px;font-size:clamp(18px,3.6vmin,30px);box-shadow:var(--shadow);min-height:1.6em}
+.lt-bubble{position:relative;flex:1;background:#fff;border-radius:24px;padding:12px 18px;font-size:clamp(18px,3.6vmin,30px);line-height:1.45;box-shadow:var(--shadow);min-height:1.6em}
 .lt-bubble::after{content:'';position:absolute;top:50%;margin-top:-11px;inset-inline-start:-18px;border:11px solid transparent;border-inline-end-color:#fff}
 .lt-name{display:flex;gap:.15em;font-size:clamp(34px,7vmin,60px);line-height:1.1;padding:2px 0}
 .lt-name span{color:#d9d1f2;transition:.3s}
@@ -465,7 +465,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .lt-name span.ok{color:#ff70a6}
 .lt-name.win span{color:var(--c,#ff70a6);animation:hop .8s ease-in-out infinite}
 .lt-name.win span:nth-child(2){animation-delay:.12s;color:#ffc300}.lt-name.win span:nth-child(3){animation-delay:.24s;color:#2ec27e}.lt-name.win span:nth-child(4){animation-delay:.36s;color:#3a86ff}
-.lt-board{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:6px}
+.lt-board{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden}
 .lt-board canvas{position:absolute;border-radius:28px}
 .lt-bg{background:#fff;box-shadow:0 8px 0 rgba(123,97,255,.18),0 12px 30px rgba(0,0,0,.06)}
 .lt-ink{touch-action:none;cursor:crosshair}
@@ -490,7 +490,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .lt-wc{position:relative;aspect-ratio:1;border-radius:26px;background:#fff;box-shadow:0 7px 0 #b9eccf,0 10px 18px rgba(0,0,0,.06);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;
   animation:popIn .45s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--i)*.05s)}
 .lt-wc .we{font-size:clamp(46px,10vmin,76px);line-height:1}
-.lt-wc .ww{font-size:clamp(22px,4.4vmin,34px)}
+.lt-wc .ww{font-size:clamp(22px,4.4vmin,34px);line-height:1.45}
 .lt-wc i{position:absolute;top:6px;inset-inline-end:8px;font-style:normal;font-size:24px}
 .lt-wc.mine{box-shadow:0 7px 0 #ffc2dd,0 10px 18px rgba(0,0,0,.06)}
 .lt-wc:active{transform:translateY(5px)}
@@ -777,7 +777,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .fl-text,.mt-text{font-size:clamp(20px,4.4vmin,32px);text-align:center;background:#fff;border-radius:22px;padding:10px 18px;box-shadow:var(--shadow);max-width:680px}
 .fl-q{font-size:clamp(20px,4vmin,28px);opacity:.75}
 .fl-opts,.mt-opts{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(10px,2.4vmin,20px)}
-.fl-o{min-width:clamp(100px,20vmin,150px);padding:10px 14px;border-radius:24px;background:#fff;box-shadow:0 6px 0 #e4d7f2;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(17px,3.4vmin,24px)}
+.fl-o{min-width:clamp(100px,20vmin,150px);padding:10px 14px;border-radius:24px;background:#fff;box-shadow:0 6px 0 #e4d7f2;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:clamp(17px,3.4vmin,24px);line-height:1.4}
 .fl-o span{font-size:clamp(46px,10vmin,80px);line-height:1}
 .fl-o.yes{background:#d8f8e4;box-shadow:0 0 0 4px #2ec27e,0 6px 0 #2ec27e;animation:bnc .5s}
 .fl-o.no{opacity:.4;animation:shake .45s}
@@ -869,7 +869,7 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .lt-let{width:clamp(68px,12vmin,96px);height:clamp(68px,12vmin,96px);border-radius:22px;background:#fff;box-shadow:0 6px 0 #d9ccff;font-size:clamp(32px,6vmin,48px)}
 .lt-let:active{transform:translateY(4px)}
 .lt-ex{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:8px 12px 0}
-.lt-ex button{min-width:108px;min-height:76px;border-radius:22px;background:#fff;box-shadow:0 5px 0 #e4d9ff;display:flex;flex-direction:column;align-items:center;font-size:clamp(16px,3vmin,22px)}
+.lt-ex button{min-width:108px;min-height:76px;border-radius:22px;background:#fff;box-shadow:0 5px 0 #e4d9ff;display:flex;flex-direction:column;align-items:center;font-size:clamp(16px,3vmin,22px);line-height:1.4}
 .lt-ex span{font-size:1.8em;line-height:1}
 .lt-ex-word{position:relative}
 .lt-ex-word small{position:absolute;bottom:2px;left:2px;font-size:14px;opacity:.5}
@@ -1057,6 +1057,15 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
   .mz-svg{max-width:100%;max-height:calc(100% - 12px);overflow:hidden}
   .pz-board{max-width:100%;max-height:100%}
   .pz-tray{overflow:auto;align-content:flex-start;overscroll-behavior:contain}
+  #game[data-life="letters"] .life-strip{height:44px}
+  .lt-top{padding:2px 8px;gap:6px}
+  .lt-owl{font-size:32px}
+  .lt-bubble{padding:4px 10px;font-size:15px;min-height:0}
+  .lt-ex{gap:6px;padding:2px 8px 0}
+  .lt-ex button{min-height:46px;min-width:64px}
+  .lt-ctrl{gap:8px;padding:2px 0 4px}
+  .lt-ctrl button{width:42px;height:42px;font-size:20px}
+  .lt-board{min-height:88px}
 }
 .spk-actions{display:flex;gap:10px;width:min(92vw,560px);margin-top:auto}
 .spk-actions button{flex:1;min-width:0;min-height:64px;padding:8px 12px;border-radius:20px;background:#fff;font-size:clamp(17px,3.8vmin,24px);font-weight:700;line-height:1.15;box-shadow:0 5px 0 rgba(59,47,74,.14)}

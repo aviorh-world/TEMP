@@ -14,7 +14,7 @@ const LT = (() => {
   // 10 מילים נפוצות עם איור
   const WORDS = [['בלון', '🎈'], ['אבא', '👨'], ['אמא', '👩'], ['שלום', '👋'], ['בית', '🏠'], ['כלב', '🐶'], ['חתול', '🐱'], ['שמש', '☀️'], ['פרח', '🌸'], ['אוטו', '🚗']];
   const EN_L = [['A', 'A', 'A', 'apple', '🍎'], ['B', 'B', 'B', 'ball', '🎈'], ['C', 'C', 'C', 'cat', '🐱'], ['D', 'D', 'D', 'dog', '🐶'], ['E', 'E', 'E', 'egg', '🥚'], ['F', 'F', 'F', 'fish', '🐟'], ['G', 'G', 'G', 'goat', '🐐'], ['H', 'H', 'H', 'hat', '🎩'], ['I', 'I', 'I', 'ice', '🍦'], ['J', 'J', 'J', 'jam', '🍓'], ['K', 'K', 'K', 'kite', '🪁'], ['L', 'L', 'L', 'lion', '🦁'], ['M', 'M', 'M', 'moon', '🌙'], ['N', 'N', 'N', 'nest', '🪺'], ['O', 'O', 'O', 'orange', '🍊'], ['P', 'P', 'P', 'pig', '🐷'], ['Q', 'Q', 'Q', 'queen', '👑'], ['R', 'R', 'R', 'rain', '🌧️'], ['S', 'S', 'S', 'sun', '☀️'], ['T', 'T', 'T', 'tree', '🌳'], ['U', 'U', 'U', 'umbrella', '☂️'], ['V', 'V', 'V', 'van', '🚐'], ['W', 'W', 'W', 'water', '💧'], ['X', 'X', 'X', 'fox', '🦊'], ['Y', 'Y', 'Y', 'yo-yo', '🪀'], ['Z', 'Z', 'Z', 'zoo', '🦁']];
-  const ES_L = [['A', 'A', 'A', 'árbol', '🌳'], ['B', 'B', 'B', 'barco', '⛵'], ['C', 'C', 'C', 'casa', '🏠'], ['D', 'D', 'D', 'dedo', '👆'], ['E', 'E', 'E', 'estrella', '⭐'], ['F', 'F', 'F', 'flor', '🌸'], ['G', 'G', 'G', 'gato', '🐱'], ['H', 'H', 'H', 'hoja', '🍃'], ['I', 'I', 'I', 'isla', '🏝️'], ['J', 'J', 'J', 'jugo', '🧃'], ['K', 'K', 'K', 'koala', '🐨'], ['L', 'L', 'L', 'luna', '🌙'], ['M', 'M', 'M', 'mamá', '👩'], ['N', 'N', 'N', 'nube', '☁️'], ['Ñ', 'Ñ', 'Ñ', 'ñandú', '🐦'], ['O', 'O', 'O', 'oso', '🐻'], ['P', 'P', 'P', 'perro', '🐶'], ['Q', 'Q', 'Q', 'queso', '🧀'], ['R', 'R', 'R', 'rana', '🐸'], ['S', 'S', 'S', 'sol', '☀️'], ['T', 'T', 'T', 'taza', '☕'], ['U', 'U', 'U', 'uva', '🍇'], ['V', 'V', 'V', 'vaca', '🐄'], ['W', 'W', 'W', 'waffle', '🧇'], ['X', 'X', 'X', 'xilófono', '🎵'], ['Y', 'Y', 'Y', 'yoyo', '🪀'], ['Z', 'Z', 'Z', 'zapato', '👟']];
+  const ES_L = [['A', 'A', 'A', 'árbol', '🌳'], ['B', 'B', 'B', 'barco', '⛵'], ['C', 'C', 'C', 'casa', '🏠'], ['D', 'D', 'D', 'dedo', '👆'], ['E', 'E', 'E', 'estrella', '⭐'], ['F', 'F', 'F', 'flor', '🌸'], ['G', 'G', 'G', 'gato', '🐱'], ['H', 'H', 'H', 'hoja', '🍃'], ['I', 'I', 'I', 'isla', '🏝️'], ['J', 'J', 'J', 'jugo', '🧃'], ['K', 'K', 'K', 'koala', '🐨'], ['L', 'L', 'L', 'luna', '🌙'], ['M', 'M', 'M', 'mamá', '👩'], ['N', 'N', 'N', 'nube', '☁️'], ['Ñ', 'Ñ', 'Ñ', 'ñandú', '🐦'], ['O', 'O', 'O', 'oso', '🐻'], ['P', 'P', 'P', 'perro', '🐶'], ['Q', 'Q', 'Q', 'queso', '🧀'], ['R', 'R', 'R', 'rana', '🐸'], ['S', 'S', 'S', 'sol', '☀️'], ['T', 'T', 'T', 'taza', '☕'], ['U', 'U', 'U', 'uva', '🍇'], ['V', 'V', 'V', 'vaca', '🐄'], ['W', 'W', 'W', 'waffle', '🧇'], ['X', 'X', 'X', 'xilófono', '🎵'], ['Y', 'Y', 'Y', 'yoyó', '🪀'], ['Z', 'Z', 'Z', 'zapato', '👟']];
   const EN_W = [['sun', '☀️'], ['mom', '👩'], ['dad', '👨'], ['dog', '🐶'], ['cat', '🐱'], ['ball', '🎈'], ['home', '🏠'], ['car', '🚗'], ['fish', '🐟'], ['star', '⭐']];
   const ES_W = [['sol', '☀️'], ['mamá', '👩'], ['papá', '👨'], ['perro', '🐶'], ['gato', '🐱'], ['globo', '🎈'], ['casa', '🏠'], ['auto', '🚗'], ['flor', '🌸'], ['hola', '👋']];
   function pack() {
@@ -65,8 +65,10 @@ registerGame({
     const FONT = '"Varela Round", "Arial Hebrew", Arial, sans-serif';
     const ROUND = 5, NEED = (s.level || 0) === 0 ? .72 : .78;
     const plain = t => t.replace(/[֑-ׇ]/g, '');
+    const read = w => (typeof heNikud === 'function' ? heNikud(w) : w);
+    const nameRead = () => (/[֑-ׇ]/.test(nameSay) ? nameSay : read(kidName));
 
-    // השם מוצג ומוקלט בלי ניקוד; לקול של המכשיר (גיבוי) שומרים גרסה עם ניקוד: אוֹרִי = Ori
+    // השם מוצג עם ניקוד. ההקלטה נשארת בלי ניקוד. לקול המכשיר (גיבוי) שומרים את מה שהוקלד, למשל אוֹרִי.
     let nameSay = Store.get(pack.nameKey, pack.fallback);
     if (I18n.lang === 'he' ? !/[\u0590-\u05FF]/.test(nameSay) : /[\u0590-\u05FF]/.test(nameSay)) nameSay = pack.fallback;
     let kidName = plain(nameSay);
@@ -83,7 +85,7 @@ registerGame({
         <button class="opt" data-k="words" style="--c:#2ec27e;--i:2"><span class="oe">🎈</span>מילים</button>
         <button class="opt" data-k="name" style="--c:#ff70a6;--i:3"><span class="oe">👧</span><span class="nm"></span></button></div>
         <button class="lt-rename">✏️ לשנות שם</button></div>`;
-      $('.nm', root).textContent = kidName;
+      $('.nm', root).textContent = nameRead();
       $$('.opt', root).forEach(b => b.onclick = () => {
         Sound.pop();
         const k = b.dataset.k;
@@ -97,7 +99,7 @@ registerGame({
         const n = (prompt(I18n.t('מה השם? בעברית. אפשר עם ניקוד כדי שגם קול המכשיר יקרא נכון (למשל אוֹרִי)'), nameSay) || '').trim();
         const nameOk = I18n.lang === 'he' ? /^[֑-ׇא-ת ]{1,20}$/ : /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{1,20}$/;
         if (n && nameOk.test(n) && plain(n).trim()) {
-          nameSay = n; kidName = plain(n); Store.set(pack.nameKey, n); Voice.fix[kidName] = nameSay; $('.nm', root).textContent = kidName;
+          nameSay = n; kidName = plain(n); Store.set(pack.nameKey, n); Voice.fix[kidName] = nameSay; $('.nm', root).textContent = nameRead();
         }
       };
       Voice.say('מה נלמד היום?');
@@ -119,7 +121,7 @@ registerGame({
     function wordPicker() {
       const doneW = Store.get('wordsDone', {});
       root.innerHTML = `<div class="picker lt-words"><h3>🦉 איזו מילה נכתוב?</h3><div class="lt-wgrid">
-        ${WORDS.map(([w, e], i) => `<button class="lt-wc" data-i="${i}" style="--i:${i}"><span class="we">${e}</span><span class="ww">${w}</span>${doneW[w] ? '<i>⭐</i>' : ''}</button>`).join('')}
+        ${WORDS.map(([w, e], i) => `<button class="lt-wc" data-i="${i}" style="--i:${i}"><span class="we">${e}</span><span class="ww">${read(w)}</span>${doneW[w] ? '<i>⭐</i>' : ''}</button>`).join('')}
         <button class="lt-wc mine" style="--i:10"><span class="we">✍️</span><span class="ww">מילה משלי</span></button></div></div>`;
       $$('.lt-wc', root).forEach(b => b.onclick = () => {
         Sound.pop();
@@ -170,6 +172,7 @@ registerGame({
         const r = board.getBoundingClientRect();
         if (step.kind === 'word') { W = Math.floor(Math.min(r.width - 12, 1000)); H = Math.floor(Math.min(r.height - 12, W * .6)); }
         else { W = H = Math.floor(Math.min(r.width - 12, r.height - 12)); }
+        W = Math.max(0, W); H = Math.max(0, H);
         DPR = Math.min(2, window.devicePixelRatio || 1);
         [bg, ink].forEach(c => { c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; });
         bctx.setTransform(DPR, 0, 0, DPR, 0, 0); ictx.setTransform(DPR, 0, 0, DPR, 0, 0);
@@ -209,6 +212,7 @@ registerGame({
 
       // נקודות דגימה בתוך האות – לפיהן בודקים כמה כוסה
       function buildMask() {
+        if (W < 8 || H < 8) { pts = []; cur.wide = new Uint8ClampedArray(0); return; }
         cctx.clearRect(0, 0, W, H); cctx.fillStyle = '#000';
         const y = place(cctx); cctx.fillText(cur.ch, W / 2, y);
         const d = cctx.getImageData(0, 0, W, H).data, st = Math.max(3, Math.round(fs / 90));
@@ -224,6 +228,7 @@ registerGame({
       }
 
       function coverage() {
+        if (W < 8 || H < 8 || !pts.length) return { cov: 0, out: 0 };
         const d = cctx.getImageData(0, 0, W, H).data;
         let hitN = 0; for (const [x, y] of pts) if (d[(y * W + x) * 4 + 3] > 0) hitN++;
         let inkN = 0, out = 0; const st = 6;
@@ -247,27 +252,28 @@ registerGame({
         if (step.kind === 'word') {
           $$('.lt-name span', root).forEach(e => { e.classList.remove('cur'); e.classList.add('ok'); });
           $$('.lt-pass i', root).forEach((e, i) => { e.classList.toggle('on', i < step.pass); e.classList.toggle('cur', i === step.pass); });
-          if (step.pic) {
-            if (step.pass === 0) talk(`בואי נכתוב: ${step.ch} ${step.pic}`, wordSay(step.ch));
-            else talk('עוד פעם! הקווים חלשים יותר 👀', 'עוד פעם! הפעם הקווים קצת יותר חלשים');
+            if (step.pic) {
+            if (step.pass === 0) talk(`בואי נכתוב: ${read(step.ch)} ${step.pic}`, wordSay(step.ch));
+            else talk(`${read(step.ch)} · עוד פעם! הקווים חלשים יותר 👀`, 'עוד פעם! הפעם הקווים קצת יותר חלשים');
           } else {
+            const shown = nameRead();
             const lines = [
-              [`עכשיו כל השם ${kidName} במסך אחד! ✍️`, `ועכשיו נכתוב את כל השם ${kidName}, במסך אחד!`],
-              ['שוב! הקווים קצת יותר חלשים 👀', 'עוד פעם! הפעם הקווים קצת יותר חלשים'],
-              ['עוד פעם... הקווים כמעט נעלמו! 🙈', 'עוד פעם! הקווים כמעט נעלמו'],
-              [`ועכשיו לבד! כתבי ${kidName} 💪`, `ועכשיו לבד! כתבי ${kidName}. את יכולה!`]
+              [`עכשיו כל השם ${shown} במסך אחד! ✍️`, `ועכשיו נכתוב את כל השם ${kidName}, במסך אחד!`],
+              [`${shown} · שוב! הקווים קצת יותר חלשים 👀`, 'עוד פעם! הפעם הקווים קצת יותר חלשים'],
+              [`${shown} · עוד פעם... הקווים כמעט נעלמו! 🙈`, 'עוד פעם! הקווים כמעט נעלמו'],
+              [`ועכשיו לבד! כתבי ${shown} 💪`, `ועכשיו לבד! כתבי ${kidName}. את יכולה!`]
             ][step.pass];
             talk(lines[0], lines[1]);
           }
         } else if (isName) {
           $$('.lt-name span', root).forEach((e, i) => e.classList.toggle('cur', i === idx));
-          if (idx === 0) talk(`בואי נכתוב את השם ${kidName}! האות הראשונה: ${cur.show}`, [`בואי נכתוב את השם ${kidName}!`, `האות ${cur.name}`]);
+          if (idx === 0) talk(`בואי נכתוב את השם ${nameRead()}! האות הראשונה: ${cur.show}`, [`בואי נכתוב את השם ${kidName}!`, `האות ${cur.name}`]);
           else talk(`עכשיו האות ${cur.show}`, `עכשיו האות ${cur.name}`);
         } else if (mode === 'one') {
           const ex = examplesFor(cur.ch);
           const box = $('.lt-ex', root);
           if (box) {
-            box.innerHTML = ex.map(([w, e], i) => `<button class="lt-ex-word" data-i="${i}"><span>${e}</span><b>${w}</b><small>✍️</small></button>`).join('');
+            box.innerHTML = ex.map(([w, e], i) => `<button class="lt-ex-word" data-i="${i}"><span>${e}</span><b>${read(w)}</b><small>✍️</small></button>`).join('');
             $$('.lt-ex-word', box).forEach(b => {
               b.onclick = () => { Sound.pop(); const [w, e] = ex[+b.dataset.i]; playWord(w, e, false); };
             });
@@ -279,7 +285,7 @@ registerGame({
           const tip = I18n.lang === 'es' ? 'Dibuja la letra con el dedo' : 'Trace the letter with your finger';
           talk(`${cur.ch} ${cur.emo} ${cur.word}`, [line, tip]);
         } else {
-          talk(`${cur.ch} – ${cur.show}, כמו ${cur.word} ${cur.emo}`, [`זו האות ${cur.name}`, `${cur.name} כמו ${cur.word}`, 'ציירי אותה עם האצבע']);
+          talk(`${cur.ch} – ${cur.show}, כמו ${read(cur.word)} ${cur.emo}`, [`זו האות ${cur.name}`, `${cur.name} כמו ${cur.word}`, 'ציירי אותה עם האצבע']);
         }
         resetIdle();
       }
@@ -305,14 +311,14 @@ registerGame({
         let nextDelay = 3400;
         if (step.kind === 'word') {
           $$('.lt-pass i', root)[step.pass].classList.add('on');
-          if (step.pic && last) { wordEl.innerHTML = `<span>${step.pic}</span>${step.ch}`; wordEl.classList.add('on'); talk(`${praise} ${step.ch} ${step.pic}`, [praise, step.ch]); }
+          if (step.pic && last) { wordEl.innerHTML = `<span>${step.pic}</span>${read(step.ch)}`; wordEl.classList.add('on'); talk(`${praise} ${read(step.ch)} ${step.pic}`, [praise, step.ch]); }
           else if (!last) { talk(`${praise} ✔️`, praise); nextDelay = 1300; }
         } else if (isName) {
           const sp = $$('.lt-name span', root)[idx]; sp.classList.remove('cur'); sp.classList.add('ok');
           talk(`${praise} ${cur.show} ✔️`, [praise, `האות ${cur.name}`]);
         } else {
-          wordEl.innerHTML = `<span>${cur.emo}</span>${cur.word}`; wordEl.classList.add('on');
-          talk(`${praise} ${cur.ch} כמו ${cur.word} ${cur.emo}`, [praise, `${cur.name} כמו ${cur.word}`]);
+          wordEl.innerHTML = `<span>${cur.emo}</span>${read(cur.word)}`; wordEl.classList.add('on');
+          talk(`${praise} ${cur.ch} כמו ${read(cur.word)} ${cur.emo}`, [praise, `${cur.name} כמו ${cur.word}`]);
           $$('.sh-dots i', root)[idx].classList.add('on');
         }
         Stars.add(r.left + r.width / 2, r.top + r.height / 3, 1);
@@ -328,12 +334,12 @@ registerGame({
         idx++;
         if (idx < seq.length) { start(); return; }
         if (isName) {
-          talk(`${kidName}! כתבת את השם שלך לבד! 🎉`, `וואו! כתבת את השם שלך לבד! ${kidName}!`);
+          talk(`${nameRead()}! כתבת את השם שלך לבד! 🎉`, `וואו! כתבת את השם שלך לבד! ${kidName}!`);
           lt.classList.remove('wordmode'); $('.lt-name', root).classList.add('win');
-          s.later(() => celebrate({ emoji: '👧', title: `${kidName}, את כותבת!`, stars: 3, again: chooser }), 3200);
+          s.later(() => celebrate({ emoji: '👧', title: `${nameRead()}, את כותבת!`, stars: 3, again: chooser }), 3200);
         } else if (mode === 'word') {
           const w = seq[0].ch, dw = Store.get('wordsDone', {}); dw[w] = 1; Store.set('wordsDone', dw);
-          s.later(() => celebrate({ emoji: seq[0].pic, title: `כתבת ${w}!`, say: seq[0].custom ? ['כתבת', w] : `כתבת ${w}!`, stars: 2, again: wordPicker }), 1800);
+          s.later(() => celebrate({ emoji: seq[0].pic, title: `כתבת ${read(w)}!`, say: seq[0].custom ? ['כתבת', w] : `כתבת ${w}!`, stars: 2, again: wordPicker }), 1800);
         } else celebrate({ emoji: '🦉', title: 'למדת אותיות!', stars: 3, again: chooser });
       }
 
@@ -389,6 +395,19 @@ registerGame({
         clearTimeout(idleT); next();
       };
       onWin('resize', () => { if (cur && !done) { size(); buildMask(); drawLetter(false); clearInk(); } });
+      if (window.ResizeObserver) {
+        let lastBox = '';
+        const ro = new ResizeObserver(() => {
+          if (!cur || done) return;
+          const r = board.getBoundingClientRect();
+          const key = Math.round(r.width) + 'x' + Math.round(r.height);
+          if (key === lastBox) return;
+          lastBox = key;
+          size(); buildMask(); drawLetter(false);
+        });
+        ro.observe(board);
+        s.cleanups.push(() => ro.disconnect());
+      }
 
       const ready = document.fonts && document.fonts.load ? document.fonts.load(`100px ${FONT}`, 'אבג') : Promise.resolve();
       ready.catch(() => {}).then(() => { if (s.alive) requestAnimationFrame(start); });

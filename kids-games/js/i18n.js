@@ -14,6 +14,19 @@ const I18n = {
   /* תבניות למשפטים עם מילה או מספר באמצע */
   patterns: [
     [/^ספרת עד (\d+)!$/, { en: n => `You counted to ${n}!`, es: n => `¡Contaste hasta ${n}!` }],
+    [/^(אחת|שתים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע) עשרה$/, {
+      en: w => ({ אחת: 'eleven', שתים: 'twelve', שלוש: 'thirteen', ארבע: 'fourteen', חמש: 'fifteen', שש: 'sixteen', שבע: 'seventeen', שמונה: 'eighteen', תשע: 'nineteen' }[w]),
+      es: w => ({ אחת: 'once', שתים: 'doce', שלוש: 'trece', ארבע: 'catorce', חמש: 'quince', שש: 'dieciséis', שבע: 'diecisiete', שמונה: 'dieciocho', תשע: 'diecinueve' }[w])
+    }],
+    [/^(עשרים|שלושים|ארבעים|חמישים|שישים|שבעים|שמונים|תשעים) ו(אחת|שתיים|שלוש|ארבע|חמש|שש|שבע|שמונה|תשע)$/, {
+      en: (ten, one) => ({ עשרים: 'twenty', שלושים: 'thirty', ארבעים: 'forty', חמישים: 'fifty', שישים: 'sixty', שבעים: 'seventy', שמונים: 'eighty', תשעים: 'ninety' }[ten]) + '-' + ({ אחת: 'one', שתיים: 'two', שלוש: 'three', ארבע: 'four', חמש: 'five', שש: 'six', שבע: 'seven', שמונה: 'eight', תשע: 'nine' }[one]),
+      es: (ten, one) => {
+        const t = { עשרים: 'veinti', שלושים: 'treinta', ארבעים: 'cuarenta', חמישים: 'cincuenta', שישים: 'sesenta', שבעים: 'setenta', שמונים: 'ochenta', תשעים: 'noventa' }[ten];
+        const o = { אחת: 'uno', שתיים: 'dos', שלוש: 'tres', ארבע: 'cuatro', חמש: 'cinco', שש: 'seis', שבע: 'siete', שמונה: 'ocho', תשע: 'nueve' }[one];
+        if (ten === 'עשרים') return { אחת: 'veintiuno', שתיים: 'veintidós', שלוש: 'veintitrés', ארבע: 'veinticuatro', חמש: 'veinticinco', שש: 'veintiséis', שבע: 'veintisiete', שמונה: 'veintiocho', תשע: 'veintinueve' }[one];
+        return t + ' y ' + o;
+      }
+    }],
     [/^כתבת (.+)!$/, { en: w => `You wrote ${w}!`, es: w => `¡Escribiste ${w}!` }],
     [/^יש (אחד|שניים|שלושה|ארבעה|חמישה) הבדלים$/, {
       en: w => ({ אחד: '1', שניים: '2', שלושה: '3', ארבעה: '4', חמישה: '5' }[w] || w) + ' differences',
@@ -23,9 +36,23 @@ const I18n = {
       en: w => ({ אחד: '1', שניים: '2', שלושה: '3', ארבעה: '4' }[w]) + ' more!',
       es: w => '¡' + ({ אחד: '1', שניים: '2', שלושה: '3', ארבעה: '4' }[w]) + ' más!'
     }],
+    [/^בואי ננגן את (.+)!$/, {
+      en: name => `Let's play ${(I18n.phrases.en && I18n.phrases.en[name]) || name}!`,
+      es: name => `¡Vamos a tocar ${(I18n.phrases.es && I18n.phrases.es[name]) || name}!`
+    }],
     [/^בואי נכתוב: (.+)$/, { en: w => `Let's write: ${w}`, es: w => `Vamos a escribir: ${w}` }],
-    [/^בואי נכתוב (.+)$/, { en: w => `Let's write ${w}`, es: w => `Vamos a escribir ${w}` }],
     [/^בואי נכתוב את השם (.+)!$/, { en: w => `Let's write the name ${w}!`, es: w => `¡Vamos a escribir el nombre ${w}!` }],
+    [/^בואי נכתוב (.+)$/, { en: w => `Let's write ${w}`, es: w => `Vamos a escribir ${w}` }],
+    [/^ועכשיו נכתוב את כל השם (.+), במסך אחד!$/, { en: n => `Now let's write the whole name ${n} on one screen!`, es: n => `¡Ahora escribamos el nombre completo ${n} en una pantalla!` }],
+    [/^ועכשיו לבד! כתבי (.+)\. את יכולה!$/, {
+      en: n => `Now on your own! Write ${n}. You can do it!`,
+      es: n => (typeof Gender !== 'undefined' && Gender.boy) ? `¡Ahora tú solo! Escribe ${n}. ¡Tú puedes!` : `¡Ahora tú sola! Escribe ${n}. ¡Tú puedes!`
+    }],
+    [/^כתבי (.+) עם האצבע$/, { en: n => `Write ${n} with your finger`, es: n => `Escribe ${n} con el dedo` }],
+    [/^וואו! כתבת את השם שלך לבד! (.+)!$/, {
+      en: n => `Wow! You wrote your name all by yourself! ${n}!`,
+      es: n => (typeof Gender !== 'undefined' && Gender.boy) ? `¡Guau! ¡Escribiste tu nombre tú solo! ¡${n}!` : `¡Guau! ¡Escribiste tu nombre tú sola! ¡${n}!`
+    }],
     [/^עכשיו האות (.+)$/, { en: w => `Now the letter ${w}`, es: w => `Ahora la letra ${w}` }],
     [/^זו האות (.+)$/, { en: w => `This is the letter ${w}`, es: w => `Esta es la letra ${w}` }],
     [/^האות (.+)$/, { en: w => `The letter ${w}`, es: w => `La letra ${w}` }],
@@ -73,7 +100,7 @@ const I18n = {
     ['מתחילים באחת', 'Start at one', 'Empieza por el uno'], ['חפשי את המספר', 'Find the number', 'Busca el número'],
     ['ורד', 'Rose', 'Rosa'],
     ['זה הולך להארון', 'This goes in the wardrobe', 'Esto va en el armario'], ['זה הולך להמדף', 'This goes on the shelf', 'Esto va en el estante'],
-    ['זה הולך לקופסת הצעצועים', 'This goes in the toy box', 'Esto va en la caja de juguetes'], ['קופסת הצעצועים', 'Toy box', 'Caja de juguetes'], ['קופסת צעצועים', 'Toy box', 'Caja de juguetes'], ['הארון', 'The wardrobe', 'El armario'], ['ארון', 'Wardrobe', 'Armario'], ['המדף', 'The shelf', 'El estante'], ['מדף', 'Shelf', 'Estante'],, ['דובי', 'Teddy bear', 'Osito'], ['יויו', 'Yo-yo', 'Yoyó'], ['ברווז', 'Duck', 'Pato'], ['חולצה', 'Shirt', 'Camiseta'], ['נעל', 'Shoe', 'Zapato'], ['כובע', 'Hat', 'Gorro'], ['מכנסיים', 'Trousers', 'Pantalones'],
+    ['זה הולך לקופסת הצעצועים', 'This goes in the toy box', 'Esto va en la caja de juguetes'], ['קופסת הצעצועים', 'Toy box', 'Caja de juguetes'], ['קופסת צעצועים', 'Toy box', 'Caja de juguetes'], ['הארון', 'The wardrobe', 'El armario'], ['ארון', 'Wardrobe', 'Armario'], ['המדף', 'The shelf', 'El estante'], ['מדף', 'Shelf', 'Estante'], ['דובי', 'Teddy bear', 'Osito'], ['יויו', 'Yo-yo', 'Yoyó'], ['ברווז', 'Duck', 'Pato'], ['חולצה', 'Shirt', 'Camiseta'], ['נעל', 'Shoe', 'Zapato'], ['כובע', 'Hat', 'Gorro'], ['מכנסיים', 'Trousers', 'Pantalones'],
     ['חפשי את מה שמנצנץ', 'Find the sparkling item', 'Busca lo que brilla'], ['החום ירד!', 'The fever is gone!', '¡Ya no tienes fiebre!'], ['אאוץ׳! נפלתי וקיבלתי מכה', 'Ouch! I fell and got a bump', '¡Ay! Me caí y me hice daño'], ['בואי נמרח משחה', "Let's put on some ointment", 'Vamos a poner un poco de pomada'], ['עכשיו פלסטר', 'Now a bandage', 'Ahora una tirita'], ['הפלסטר במקום!', 'The bandage is on!', '¡La tirita está puesta!'], ['התלכלכתי בבוץ!', 'I got muddy!', '¡Me he llenado de barro!'], ['בואי נסבן עם סבון', "Let's wash with soap", 'Vamos a lavar con jabón'], ['עכשיו מקלחת', 'Now a bath', 'Ahora un baño'], ['איזה נקי!', 'All clean!', '¡Qué limpio!'], ['כואבת לי הבטן', 'My tummy hurts', 'Me duele la barriga'], ['בואי נקשיב עם הסטטוסקופ', "Let's listen with the stethoscope", 'Vamos a escuchar con el estetoscopio'], ['עכשיו כפית סירופ', 'Now a spoonful of syrup', 'Ahora una cucharadita de jarabe'], ['הבטן כבר לא כואבת!', 'My tummy feels better!', '¡Ya no me duele la barriga!'], ['אפצ׳י! אני מצונן', 'Achoo! I have a cold', '¡Achís! Estoy resfriado'], ['בואי נשים צעיף חם', "Let's put on a warm scarf", 'Vamos a poner una bufanda calentita'], ['ועכשיו תה חם', 'And now some warm tea', 'Y ahora un té calentito'], ['איזה חמים ונעים!', 'So warm and cozy!', '¡Qué calentito y agradable!'],
     ['מחבואים', 'Hide and seek', 'Escondite'], ['איפה מתחבא הארנב?', 'Where is the rabbit hiding?', '¿Dónde se esconde el conejo?'], ['מצאת את הארנב!', 'You found the rabbit!', '¡Encontraste al conejo!'], ['זה לא אני, אני הארנב', "It's not me, I'm the rabbit", 'No soy yo, soy el conejo'], ['איפה מתחבא החתול?', 'Where is the cat hiding?', '¿Dónde se esconde el gato?'], ['מצאת את החתול!', 'You found the cat!', '¡Encontraste al gato!'], ['זה לא אני, אני החתול', "It's not me, I'm the cat", 'No soy yo, soy el gato'], ['איפה מתחבא הכלב?', 'Where is the dog hiding?', '¿Dónde se esconde el perro?'], ['מצאת את הכלב!', 'You found the dog!', '¡Encontraste al perro!'], ['זה לא אני, אני הכלב', "It's not me, I'm the dog", 'No soy yo, soy el perro'], ['איפה מתחבא הדובי?', 'Where is the teddy bear hiding?', '¿Dónde se esconde el osito?'], ['מצאת את הדובי!', 'You found the teddy bear!', '¡Encontraste al osito!'], ['זה לא אני, אני הדובי', "It's not me, I'm the teddy bear", 'No soy yo, soy el osito'], ['איפה מתחבאת הפנדה?', 'Where is the panda hiding?', '¿Dónde se esconde la panda?'], ['מצאת את הפנדה!', 'You found the panda!', '¡Encontraste a la panda!'], ['זה לא אני, אני הפנדה', "It's not me, I'm the panda", 'No soy yo, soy la panda'], ['איפה מתחבאת הצפרדע?', 'Where is the frog hiding?', '¿Dónde se esconde la rana?'], ['מצאת את הצפרדע!', 'You found the frog!', '¡Encontraste a la rana!'], ['זה לא אני, אני הצפרדע', "It's not me, I'm the frog", 'No soy yo, soy la rana'], ['איפה מתחבא האפרוח?', 'Where is the chick hiding?', '¿Dónde se esconde el pollito?'], ['מצאת את האפרוח!', 'You found the chick!', '¡Encontraste al pollito!'], ['זה לא אני, אני האפרוח', "It's not me, I'm the chick", 'No soy yo, soy el pollito'], ['איפה מתחבא השועל?', 'Where is the fox hiding?', '¿Dónde se esconde el zorro?'], ['מצאת את השועל!', 'You found the fox!', '¡Encontraste al zorro!'], ['זה לא אני, אני השועל', "It's not me, I'm the fox", 'No soy yo, soy el zorro'], ['אין כאן אף אחד', 'Nobody is here', 'Aquí no hay nadie'], ['קוקו! מצאת אותי!', 'Peekaboo! You found me!', '¡Cucú! ¡Me encontraste!'], ['אחת, שתיים, שלוש, מוכנה או לא, הנה אני באה!', 'One, two, three, ready or not, here I come!', 'Una, dos, tres, estés lista o no, ¡allá voy!'], ['מצאת את כולם!', 'You found them all!', '¡Los encontraste a todos!'], ['עוד פעם!', 'Again!', '¡Otra vez!'], ['תסתכלי טוב איפה כולם מתחבאים!', 'Look carefully where everyone is hiding!', '¡Mira bien dónde se esconden todos!'],
     ['שלוש', 'Three', 'Tres'], ['ארבע', 'Four', 'Cuatro'], ['חמישה', 'Five', 'Cinco'], ['שישה', 'Six', 'Seis'],
@@ -312,6 +339,29 @@ const I18n = {
     ['מילה משלי', 'My own word', 'Mi palabra'],
     ['לשנות שם', 'Change name', 'Cambiar nombre'],
     ['ציירי אותה עם האצבע', 'Trace it with your finger', 'Repásala con el dedo'],
+    ['בואי נכתוב את המילה', "Let's write the word", 'Vamos a escribir la palabra'],
+    ['החזיקי את הטיל כדי לנסוע מהר!', 'Hold the rocket to go fast!', '¡Mantén el cohete para ir rápido!'],
+    ['ביפ ביפ! יש מכונית מלפנים', 'Beep beep! There is a car ahead', '¡Pip pip! Hay un coche delante'],
+    ['אוי, יש לי חום...', 'Oh, I have a fever...', 'Ay, tengo fiebre...'],
+    ['בואי נמדוד חום עם המדחום', "Let's check the fever with the thermometer", 'Vamos a mirar la fiebre con el termómetro'],
+    ['יש חום! עכשיו תרופה', 'There is a fever! Now some medicine', '¡Hay fiebre! Ahora un poco de medicina'],
+    ['זה כוכב!', 'It is a star!', '¡Es una estrella!'],
+    ['זה בית!', 'It is a house!', '¡Es una casa!'],
+    ['זה לב!', 'It is a heart!', '¡Es un corazón!'],
+    ['זה דג!', 'It is a fish!', '¡Es un pez!'],
+    ['זה סירה!', 'It is a boat!', '¡Es un barco!'],
+    ['זה עץ!', 'It is a tree!', '¡Es un árbol!'],
+    ['זה גלידה!', 'It is ice cream!', '¡Es un helado!'],
+    ['זה יהלום!', 'It is a diamond!', '¡Es un diamante!'],
+    ['איזה ציורים יפים!', 'What pretty pictures!', '¡Qué dibujos tan bonitos!'],
+    ['ספר אדום', 'Red book', 'Libro rojo'],
+    ['ספר ירוק', 'Green book', 'Libro verde'],
+    ['ספר כחול', 'Blue book', 'Libro azul'],
+    ['ספר כתום', 'Orange book', 'Libro naranja'],
+    ['עוד קצת ונגמר!', 'A little bit more and it is done!', '¡Un poco más y terminamos!'],
+    ['ספרת עד עשר!', 'You counted to ten!', '¡Contaste hasta diez!'],
+    ['ספרת עד עשרים!', 'You counted to twenty!', '¡Contaste hasta veinte!'],
+    ['ספרת עד מאה!', 'You counted to one hundred!', '¡Contaste hasta cien!'],
     ['ציירי על הקווים עם האצבע', 'Trace on the lines with your finger', 'Repasa las líneas con el dedo'],
     ['ציירי על הקווים עם האצבע ☝️', 'Trace on the lines with your finger', 'Repasa las líneas con el dedo'],
     ['אופס, נסי לצייר רק על האות', 'Oops, try to draw only on the letter', 'Ups, dibuja solo encima de la letra'],
@@ -654,6 +704,14 @@ const I18n = {
     ['איזה יופי של שמלה!', 'What a pretty dress!', '¡Qué vestido tan bonito!'],
     ['נסיכה מהממת!', 'A stunning princess!', '¡Una princesa preciosa!'],
     ['שמלת קרח', 'Ice dress', 'Vestido de hielo'],
+    ['שמלה ורודה', 'Pink dress', 'Vestido rosa'],
+    ['שמלה סגולה', 'Purple dress', 'Vestido morado'],
+    ['שמלה זהב', 'Gold dress', 'Vestido dorado'],
+    ['שמלה מנטה', 'Mint dress', 'Vestido de menta'],
+    ['שמלה קשת', 'Rainbow dress', 'Vestido arcoíris'],
+    ['שמלה אדומה', 'Red dress', 'Vestido rojo'],
+    ['שמלה לילה', 'Night dress', 'Vestido de noche'],
+    ['הכלב שבע', 'The dog is full', 'El perro está lleno'],
     ['ציורים', 'Pictures', 'Dibujos'],
     ['הציור שלי', 'My drawing', 'Mi dibujo'],
     ['התמונה שלי', 'My picture', 'Mi foto'],
@@ -790,7 +848,6 @@ const I18n = {
     ['שישה', 'Six', 'Seis'],
     ['עשרה', 'Ten', 'Diez'],
     ['רעב', 'Hungry', 'Hambriento'],
-    ['שבע', 'Full', 'Lleno'],
     ['כדור', 'Ball', 'Pelota'],
     ['חבר', 'Friend', 'Amigo'],
     ['שמלה', 'A dress', 'Un vestido'],
@@ -846,8 +903,10 @@ const I18n = {
   },
   t(s) {
     if (s == null) return s;
-    s = String(s);
-    if (this.lang === 'he') return (typeof Gender !== 'undefined' && Gender.boy) ? Gender.m(s) : s;
+    const original = String(s);
+    const bare = original.replace(/[\u0591-\u05C7]/g, '');
+    if (this.lang === 'he') return (typeof Gender !== 'undefined' && Gender.boy) ? Gender.m(bare) : original;
+    s = bare;
     const d = this.phrases[this.lang] || {};
     const hit = this.pick(d, s);
     if (hit) return hit;

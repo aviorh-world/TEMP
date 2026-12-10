@@ -7,7 +7,7 @@ registerGame({
   id: 'dog', name: 'הכלב שלי', emoji: '🐶', color: '#f4a259', say: 'הכלב שלי רעב! בואי נביא לו אוכל',
   levels: [
     { name: 'רעב', emoji: '🦴' },
-    { name: 'שבע', emoji: '🍖' },
+    { name: 'הכלב שבע', emoji: '🍖' },
     { name: 'כדור', emoji: '🎾' },
     { name: 'חבר', emoji: '🐶' }
   ],
