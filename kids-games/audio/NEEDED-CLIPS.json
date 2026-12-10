@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-10",
-  "note": "Every spoken line has an ElevenLabs clip, including the two Spanish boy name lines. This file stays empty until a new line is spoken. Do not run tools/make-voice.mjs.",
+  "note": "New spoken lines for Talk with me (דברי איתי): listen, then say the word out loud, praise, try again, and the no-recognition confirm. Piper files and device TTS do not count. Hebrew boy and girl share one entry when the spoken text is the same. gender is f, m, or null when the line is the same for both. These lines have no ElevenLabs file yet. Do not run tools/make-voice.mjs.",
   "voices": {
     "he": {
       "id": "cgSgspJ2msm6clMCkdW9",
@@ -42,9 +42,238 @@
     "Speak and sentence practice words use Voice.foreign. That path plays an ElevenLabs clip when VOICE_LANG_EL[lang][text] is set, and otherwise uses the device voice."
   ],
   "counts": {
-    "he": 0,
-    "en": 0,
-    "es": 0
+    "he": 9,
+    "en": 5,
+    "es": 5
   },
-  "clips": []
+  "clips": [
+    {
+      "lang": "he",
+      "gender": "f",
+      "text": "תקשיבי למילה.",
+      "key": "תקשיבי למילה.",
+      "path": "kids-games/audio/b4b1f9a06d0a63.mp3",
+      "filename": "b4b1f9a06d0a63.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_MANIFEST",
+      "registryFile": "kids-games/audio/manifest.js",
+      "registryValue": "b4b1f9a06d0a63.mp3"
+    },
+    {
+      "lang": "he",
+      "gender": "m",
+      "text": "תקשיב למילה.",
+      "key": "תקשיב למילה.",
+      "path": "kids-games/audio/ae74b2d432d4e0.mp3",
+      "filename": "ae74b2d432d4e0.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_MANIFEST",
+      "registryFile": "kids-games/audio/manifest.js",
+      "registryValue": "ae74b2d432d4e0.mp3"
+    },
+    {
+      "lang": "he",
+      "gender": "f",
+      "text": "עכשיו אמרי את המילה בקול רם!",
+      "key": "עכשיו אמרי את המילה בקול רם!",
+      "path": "kids-games/audio/b167116b1293cd.mp3",
+      "filename": "b167116b1293cd.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_MANIFEST",
+      "registryFile": "kids-games/audio/manifest.js",
+      "registryValue": "b167116b1293cd.mp3"
+    },
+    {
+      "lang": "he",
+      "gender": "m",
+      "text": "עכשיו אמור את המילה בקול רם!",
+      "key": "עכשיו אמור את המילה בקול רם!",
+      "path": "kids-games/audio/4695634ccf89e4.mp3",
+      "filename": "4695634ccf89e4.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_MANIFEST",
+      "registryFile": "kids-games/audio/manifest.js",
+      "registryValue": "4695634ccf89e4.mp3"
+    },
+    {
+      "lang": "he",
+      "gender": null,
+      "text": "יופי! אמרת את המילה!",
+      "key": "יופי! אמרת את המילה!",
+      "path": "kids-games/audio/f009e826a85a3e.mp3",
+      "filename": "f009e826a85a3e.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_MANIFEST",
+      "registryFile": "kids-games/audio/manifest.js",
+      "registryValue": "f009e826a85a3e.mp3"
+    },
+    {
+      "lang": "he",
+      "gender": "f",
+      "text": "כמעט! בואי נשמע שוב.",
+      "key": "כמעט! בואי נשמע שוב.",
+      "path": "kids-games/audio/7c7df2c82e9698.mp3",
+      "filename": "7c7df2c82e9698.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_MANIFEST",
+      "registryFile": "kids-games/audio/manifest.js",
+      "registryValue": "7c7df2c82e9698.mp3"
+    },
+    {
+      "lang": "he",
+      "gender": "m",
+      "text": "כמעט! בוא נשמע שוב.",
+      "key": "כמעט! בוא נשמע שוב.",
+      "path": "kids-games/audio/6a36f0404c804f.mp3",
+      "filename": "6a36f0404c804f.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_MANIFEST",
+      "registryFile": "kids-games/audio/manifest.js",
+      "registryValue": "6a36f0404c804f.mp3"
+    },
+    {
+      "lang": "he",
+      "gender": "f",
+      "text": "אמרי את המילה בקול רם. אחר כך לחצי אמרתי.",
+      "key": "אמרי את המילה בקול רם. אחר כך לחצי אמרתי.",
+      "path": "kids-games/audio/b01e267ca1ec65.mp3",
+      "filename": "b01e267ca1ec65.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_MANIFEST",
+      "registryFile": "kids-games/audio/manifest.js",
+      "registryValue": "b01e267ca1ec65.mp3"
+    },
+    {
+      "lang": "he",
+      "gender": "m",
+      "text": "אמור את המילה בקול רם. אחר כך לחץ אמרתי.",
+      "key": "אמור את המילה בקול רם. אחר כך לחץ אמרתי.",
+      "path": "kids-games/audio/0ccbea1497e496.mp3",
+      "filename": "0ccbea1497e496.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_MANIFEST",
+      "registryFile": "kids-games/audio/manifest.js",
+      "registryValue": "0ccbea1497e496.mp3"
+    },
+    {
+      "lang": "en",
+      "gender": null,
+      "text": "Listen to the word.",
+      "key": "Listen to the word.",
+      "path": "kids-games/audio/el/en/320ed6ba52e34a.mp3",
+      "filename": "320ed6ba52e34a.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.en",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/en/320ed6ba52e34a.mp3"
+    },
+    {
+      "lang": "en",
+      "gender": null,
+      "text": "Now say the word out loud!",
+      "key": "Now say the word out loud!",
+      "path": "kids-games/audio/el/en/6a835706284ff0.mp3",
+      "filename": "6a835706284ff0.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.en",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/en/6a835706284ff0.mp3"
+    },
+    {
+      "lang": "en",
+      "gender": null,
+      "text": "Nice! You said the word!",
+      "key": "Nice! You said the word!",
+      "path": "kids-games/audio/el/en/b26dbccae5e6c0.mp3",
+      "filename": "b26dbccae5e6c0.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.en",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/en/b26dbccae5e6c0.mp3"
+    },
+    {
+      "lang": "en",
+      "gender": null,
+      "text": "Almost! Let's hear it again.",
+      "key": "Almost! Let's hear it again.",
+      "path": "kids-games/audio/el/en/63540b03a5d5f7.mp3",
+      "filename": "63540b03a5d5f7.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.en",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/en/63540b03a5d5f7.mp3"
+    },
+    {
+      "lang": "en",
+      "gender": null,
+      "text": "Say the word out loud. Then tap I said it.",
+      "key": "Say the word out loud. Then tap I said it.",
+      "path": "kids-games/audio/el/en/6bac6600fb9bfa.mp3",
+      "filename": "6bac6600fb9bfa.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.en",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/en/6bac6600fb9bfa.mp3"
+    },
+    {
+      "lang": "es",
+      "gender": null,
+      "text": "Escucha la palabra.",
+      "key": "Escucha la palabra.",
+      "path": "kids-games/audio/el/es/4d1908884d34c0.mp3",
+      "filename": "4d1908884d34c0.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.es",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/es/4d1908884d34c0.mp3"
+    },
+    {
+      "lang": "es",
+      "gender": null,
+      "text": "¡Ahora di la palabra en voz alta!",
+      "key": "¡Ahora di la palabra en voz alta!",
+      "path": "kids-games/audio/el/es/b9153391fcd28c.mp3",
+      "filename": "b9153391fcd28c.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.es",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/es/b9153391fcd28c.mp3"
+    },
+    {
+      "lang": "es",
+      "gender": null,
+      "text": "¡Muy bien! ¡Dijiste la palabra!",
+      "key": "¡Muy bien! ¡Dijiste la palabra!",
+      "path": "kids-games/audio/el/es/e6d3b32115375c.mp3",
+      "filename": "e6d3b32115375c.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.es",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/es/e6d3b32115375c.mp3"
+    },
+    {
+      "lang": "es",
+      "gender": null,
+      "text": "¡Casi! Vamos a escucharla otra vez.",
+      "key": "¡Casi! Vamos a escucharla otra vez.",
+      "path": "kids-games/audio/el/es/7b1e65459deee8.mp3",
+      "filename": "7b1e65459deee8.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.es",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/es/7b1e65459deee8.mp3"
+    },
+    {
+      "lang": "es",
+      "gender": null,
+      "text": "Di la palabra en voz alta. Después toca «¡Ya lo dije!».",
+      "key": "Di la palabra en voz alta. Después toca «¡Ya lo dije!».",
+      "path": "kids-games/audio/el/es/6a61aea588f6df.mp3",
+      "filename": "6a61aea588f6df.mp3",
+      "fileExists": false,
+      "registry": "window.VOICE_LANG_EL.es",
+      "registryFile": "kids-games/audio/voices-el.js",
+      "registryValue": "el/es/6a61aea588f6df.mp3"
+    }
+  ]
 }
