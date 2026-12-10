@@ -1668,7 +1668,12 @@ window.VOICE_LANG_EL = {
   "Let's hear you! Say the word, then we'll play your recording.": "el/en/136e4fcdd6b12b.mp3",
   "This device cannot record audio. You can try again or continue without a recording.": "el/en/ce8983114d63bd.mp3",
   "The recording could not be played. You can try again or continue without a recording.": "el/en/fa61943f076a63.mp3",
-  "The microphone did not record sound. You can try again or continue without a recording.": "el/en/a64ed3c44ba9fa.mp3"
+  "The microphone did not record sound. You can try again or continue without a recording.": "el/en/a64ed3c44ba9fa.mp3",
+  "Listen to the word.": "el/en/320ed6ba52e34a.mp3",
+  "Now say the word out loud!": "el/en/6a835706284ff0.mp3",
+  "Nice! You said the word!": "el/en/b26dbccae5e6c0.mp3",
+  "Almost! Let's hear it again.": "el/en/63540b03a5d5f7.mp3",
+  "Say the word out loud. Then tap I said it.": "el/en/6bac6600fb9bfa.mp3"
 
  },
  "es": {
@@ -3369,7 +3374,12 @@ window.VOICE_LANG_EL = {
   "No se pudo reproducir la grabación. Puedes intentarlo de nuevo o continuar sin grabación.": "el/es/db341ec526245a.mp3",
   "Este dispositivo no puede grabar audio. Puedes intentarlo de nuevo o continuar sin grabación.": "el/es/9728ef3e337483.mp3",
   "¡Ahora tú solo! Escribe Ori. ¡Tú puedes!": "el/es/38188696b1908b.mp3",
-  "¡Guau! ¡Escribiste tu nombre tú solo! ¡Ori!": "el/es/af1dcfa65d0fe0.mp3"
+  "¡Guau! ¡Escribiste tu nombre tú solo! ¡Ori!": "el/es/af1dcfa65d0fe0.mp3",
+  "Escucha la palabra.": "el/es/4d1908884d34c0.mp3",
+  "¡Ahora di la palabra en voz alta!": "el/es/b9153391fcd28c.mp3",
+  "¡Muy bien! ¡Dijiste la palabra!": "el/es/e6d3b32115375c.mp3",
+  "¡Casi! Vamos a escucharla otra vez.": "el/es/7b1e65459deee8.mp3",
+  "Di la palabra en voz alta. Después toca «¡Ya lo dije!».": "el/es/6a61aea588f6df.mp3"
 
  }
 };
