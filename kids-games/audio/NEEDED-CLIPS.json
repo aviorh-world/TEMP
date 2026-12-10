@@ -1,6 +1,6 @@
 {
   "generated": "2026-12-10",
-  "note": "The 945 clips listed on 2026-12-10 were copied and registered. These two Spanish boy lines were added after that batch, so they still have no ElevenLabs clip. Piper files and device TTS do not count. Hebrew boy and girl share one entry when the spoken text is the same. gender is f, m, or null when the line is the same for both. ttsText, when present, is what to send to ElevenLabs. The registry key stays text. Display nikud is stripped before lookup.",
+  "note": "Every spoken line has an ElevenLabs clip, including the two Spanish boy name lines. This file stays empty until a new line is spoken. Do not run tools/make-voice.mjs.",
   "voices": {
     "he": {
       "id": "cgSgspJ2msm6clMCkdW9",
@@ -44,32 +44,7 @@
   "counts": {
     "he": 0,
     "en": 0,
-    "es": 2
+    "es": 0
   },
-  "clips": [
-    {
-      "lang": "es",
-      "gender": "m",
-      "text": "¡Ahora tú solo! Escribe Ori. ¡Tú puedes!",
-      "key": "¡Ahora tú solo! Escribe Ori. ¡Tú puedes!",
-      "path": "kids-games/audio/el/es/38188696b1908b.mp3",
-      "filename": "38188696b1908b.mp3",
-      "fileExists": false,
-      "registry": "window.VOICE_LANG_EL.es",
-      "registryFile": "kids-games/audio/voices-el.js",
-      "registryValue": "el/es/38188696b1908b.mp3"
-    },
-    {
-      "lang": "es",
-      "gender": "m",
-      "text": "¡Guau! ¡Escribiste tu nombre tú solo! ¡Ori!",
-      "key": "¡Guau! ¡Escribiste tu nombre tú solo! ¡Ori!",
-      "path": "kids-games/audio/el/es/af1dcfa65d0fe0.mp3",
-      "filename": "af1dcfa65d0fe0.mp3",
-      "fileExists": false,
-      "registry": "window.VOICE_LANG_EL.es",
-      "registryFile": "kids-games/audio/voices-el.js",
-      "registryValue": "el/es/af1dcfa65d0fe0.mp3"
-    }
-  ]
+  "clips": []
 }

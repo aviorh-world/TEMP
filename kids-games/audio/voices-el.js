@@ -3367,7 +3367,9 @@ window.VOICE_LANG_EL = {
   "¡Vamos a escucharte! Di la palabra y luego reproduciremos tu grabación.": "el/es/6b34e7673776c3.mp3",
   "El micrófono no grabó sonido. Puedes intentarlo de nuevo o continuar sin grabación.": "el/es/6fade1b9ab0c6c.mp3",
   "No se pudo reproducir la grabación. Puedes intentarlo de nuevo o continuar sin grabación.": "el/es/db341ec526245a.mp3",
-  "Este dispositivo no puede grabar audio. Puedes intentarlo de nuevo o continuar sin grabación.": "el/es/9728ef3e337483.mp3"
+  "Este dispositivo no puede grabar audio. Puedes intentarlo de nuevo o continuar sin grabación.": "el/es/9728ef3e337483.mp3",
+  "¡Ahora tú solo! Escribe Ori. ¡Tú puedes!": "el/es/38188696b1908b.mp3",
+  "¡Guau! ¡Escribiste tu nombre tú solo! ¡Ori!": "el/es/af1dcfa65d0fe0.mp3"
 
  }
 };
