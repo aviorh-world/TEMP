@@ -246,4 +246,42 @@ function startMic(callbacks, canListen = () => true, options = {}) {
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { startRecording, startMic, micMessage };
-if (typeof window !== 'undefined') window.MicCapture = { startRecording, startMic, micMessage, granted: () => micGranted };
+/* פעם אחת, לפני שהמיקרופון נפתח בפעם הראשונה: הסבר קצר להורים ואישור מאחורי תרגיל החשבון של ההורים.
+   ההקלטה נשארת במכשיר ולא נשלחת. בלי אישור המשחק ממשיך בלי מיקרופון (הילד או הילדה לוחצים "אמרתי"). */
+const MIC_PARENT_KEY = 'micParent';
+function parentNote(go, no) {
+  const ok = typeof Store === 'undefined' || Store.get(MIC_PARENT_KEY, false);
+  if (ok || typeof document === 'undefined') { go(); return () => {}; }
+  const lang = (typeof I18n !== 'undefined' && I18n.lang) || 'he';
+  const T = {
+    he: ['🎤 להורים: המיקרופון', 'במשחקי הדיבור הילד או הילדה אומרים מילה, והמשחק משמיע את ההקלטה בחזרה. ההקלטה נשארת במכשיר הזה בלבד, לא נשמרת ולא נשלחת לשום מקום.', 'אפשר מיקרופון', 'בלי מיקרופון'],
+    en: ['🎤 For parents: the microphone', 'In the talking games your child says a word and the game plays the recording back. The recording stays on this device only. It is not saved and is not sent anywhere.', 'Allow microphone', 'No microphone'],
+    es: ['🎤 Para padres: el micrófono', 'En los juegos de hablar, tu hijo o hija dice una palabra y el juego reproduce la grabación. La grabación se queda solo en este dispositivo. No se guarda ni se envía a ningún lugar.', 'Permitir micrófono', 'Sin micrófono']
+  }[lang] || null;
+  const t = T || ['🎤 להורים: המיקרופון', '', 'אפשר מיקרופון', 'בלי מיקרופון'];
+  const o = document.createElement('div');
+  o.className = 'gate mic-parent';
+  o.innerHTML = `<div class="gate-box"><h3>${t[0]}</h3><p>${t[1]}</p><div class="mp-btns"><button class="mp-yes">${t[2]}</button><button class="mp-no">${t[3]}</button></div></div>`;
+  document.body.appendChild(o);
+  let done = false;
+  const close = () => { if (o.parentNode) o.parentNode.removeChild(o); };
+  o.querySelector('.mp-no').onclick = () => { if (done) return; done = true; close(); no(); };
+  o.querySelector('.mp-yes').onclick = () => {
+    const pass = () => { if (done) return; done = true; close(); if (typeof Store !== 'undefined') Store.set(MIC_PARENT_KEY, true); go(); };
+    if (typeof parentGate === 'function') parentGate(pass); else pass();
+  };
+  return () => { done = true; close(); };
+}
+function gated(start) {
+  return (callbacks, canListen, options) => {
+    let inner = null, cancelled = false;
+    const cancel = parentNote(() => { if (!cancelled) inner = start(callbacks, canListen, options); }, () => {
+      if (cancelled) return;
+      const error = new Error('A parent chose to play without the microphone.');
+      error.name = 'NotAllowedError';
+      if (callbacks && callbacks.onUnavailable) callbacks.onUnavailable(error);
+    });
+    return () => { cancelled = true; cancel(); if (inner) inner(); };
+  };
+}
+if (typeof window !== 'undefined') window.MicCapture = { startRecording: gated(startRecording), startMic: gated(startMic), micMessage, parentNote, granted: () => micGranted };

@@ -9,19 +9,29 @@ const SENT = {
     { e: '🐱', en: 'I see a cat', es: 'Veo un gato' },
     { e: '🐶', en: 'I see a dog', es: 'Veo un perro' },
     { e: '🐰', en: 'I see a rabbit', es: 'Veo un conejo' },
-    { e: '🐦', en: 'I see a bird', es: 'Veo un pájaro' }
+    { e: '🐦', en: 'I see a bird', es: 'Veo un pájaro' },
+    { e: '🐟', en: 'I see a fish', es: 'Veo un pez' },
+    { e: '🦆', en: 'I see a duck', es: 'Veo un pato' },
+    { e: '🐸', en: 'I see a frog', es: 'Veo una rana' },
+    { e: '🐮', en: 'I see a cow', es: 'Veo una vaca' }
   ],
   want: [
     { e: '🍎', en: 'I want an apple', es: 'Quiero una manzana' },
     { e: '🍌', en: 'I want a banana', es: 'Quiero un plátano' },
     { e: '💧', en: 'I want water', es: 'Quiero agua' },
-    { e: '🍞', en: 'I want bread', es: 'Quiero pan' }
+    { e: '🍞', en: 'I want bread', es: 'Quiero pan' },
+    { e: '🥛', en: 'I want milk', es: 'Quiero leche' },
+    { e: '🍪', en: 'I want a cookie', es: 'Quiero una galleta' },
+    { e: '🍓', en: 'I want a strawberry', es: 'Quiero una fresa' },
+    { e: '🧃', en: 'I want juice', es: 'Quiero jugo' }
   ],
   order: [
     { parts: ['👀', '🐱'], extra: '🐶', en: 'I see a cat', es: 'Veo un gato' },
     { parts: ['👀', '🐶'], extra: '🐰', en: 'I see a dog', es: 'Veo un perro' },
     { parts: ['😋', '🍎'], extra: '🍌', en: 'I want an apple', es: 'Quiero una manzana' },
-    { parts: ['😋', '💧'], extra: '🍞', en: 'I want water', es: 'Quiero agua' }
+    { parts: ['😋', '💧'], extra: '🍞', en: 'I want water', es: 'Quiero agua' },
+    { parts: ['👀', '🐟'], extra: '🦆', en: 'I see a fish', es: 'Veo un pez' },
+    { parts: ['😋', '🍪'], extra: '🥛', en: 'I want a cookie', es: 'Quiero una galleta' }
   ]
 };
 
@@ -35,7 +45,8 @@ registerGame({
   lines: ['בואי נגיד משפט!', 'שימי לפי הסדר', 'יופי של משפט!', 'תורך לומר את המילה', 'בואו נשמע אותך! אמרי את המילה ואז נשמע את ההקלטה שלך.', 'מקשיבה... דברי עכשיו.', 'שומעים אותך! הנה ההקלטה שלך.', 'המיקרופון לא הקליט קול. אפשר לנסות שוב או להמשיך בלי הקלטה.', 'לא ניתן להקליט במכשיר הזה. אפשר לנסות שוב או להמשיך בלי הקלטה.', 'לא ניתן להשמיע את ההקלטה. אפשר לנסות שוב או להמשיך בלי הקלטה.', 'כל הכבוד!', 'להמשיך בלי הקלטה', 'ניסיון נוסף', 'געי במילה כדי לשמוע אותה שוב.'],
   mount(root, s) {
     const lv = s.level || 0;
-    const rows = shuffle(lv === 1 ? SENT.want : lv === 2 ? SENT.order : SENT.see);
+    // יותר תמונות לבחירה, אבל כל משחק נשאר קצר: 5 משפטים מתוך הרשימה
+    const rows = shuffle(lv === 1 ? SENT.want : lv === 2 ? SENT.order : SENT.see).slice(0, 5);
     const tr = t => {
       if (typeof I18n === 'undefined') return t;
       const genderText = I18n.lang === 'he' && typeof Gender !== 'undefined' ? Gender.t(t) : t;

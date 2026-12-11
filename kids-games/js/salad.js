@@ -33,7 +33,8 @@ registerGame({
     const paintNeed = () => { needEl.innerHTML = VEG.map(([e, , n]) => `<span class="${(got[e] || 0) >= n ? 'ok' : ''}">${e}<b>${Math.min(got[e] || 0, n)}/${n}</b></span>`).join(''); };
     paintNeed();
     // קצב: מתחיל מהר (1.25) ומאט עד 0.75 לאורך כ־40 שניות
-    const pace = () => Math.max([.95, .85, .75, .68][lv], [1.55, 1.35, 1.2, 1.1][lv] - t / 90);
+    // שלב "מהר" הואט: גיל 4 מספיק לחתוך כשהירקות לא בורחים
+    const pace = () => Math.max([.9, .8, .72, .66][lv], [1.4, 1.2, 1.02, .96][lv] - t / 90);
     const SZ = () => Math.max(56, Math.min(W, H) * .12);
 
     function launch() {
@@ -67,7 +68,12 @@ registerGame({
       Sound.noise(.12, { freq: 2200, to: 600, vol: .35 }); Sound.ding((got[e] || 0) + 3);
       if ((got[e] || 0) < n) {
         got[e] = (got[e] || 0) + 1; paintNeed();
-        const sp = el('span', '', e); bowlIn.appendChild(sp);
+        // החתיכה עפה בקשת אל הקערה ונוחתת בתוכה
+        const br = bowlIn.getBoundingClientRect(), fly = el('span', 'sl-fly', e);
+        fly.style.left = sx + 'px'; fly.style.top = sy + 'px';
+        fly.style.setProperty('--dx', (br.left + br.width / 2 - sx) + 'px'); fly.style.setProperty('--dy', (br.top + br.height / 2 - sy) + 'px');
+        FX.layer.appendChild(fly);
+        s.later(() => { fly.remove(); const sp = el('span', 'land', e); bowlIn.appendChild(sp); Sound.tone(700 + (got[e] || 0) * 60, .08, { type: 'sine', vol: .12 }); }, 620);
         if (!said[e]) { said[e] = 1; Voice.say(name + '!'); } else if (Math.random() < .25) praise(sx, sy);
         if (!need().length) finish();
         else if (need().length === 1 && !said.almost) { said.almost = 1; Voice.say('עוד קצת ירקות!'); }

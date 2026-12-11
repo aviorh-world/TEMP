@@ -66,6 +66,8 @@ const I18n = {
     ['1', '1', '1'], ['2', '2', '2'], ['3', '3', '3'], ['4', '4', '4'], ['5', '5', '5'],
     ['6', '6', '6'], ['7', '7', '7'], ['8', '8', '8'], ['9', '9', '9'], ['10', '10', '10'],
     ['חשבון! בואי נספור!', "Let's do some math! Let's count!", '¡Vamos a hacer matemáticas! ¡A contar!'],
+    ['עד 5', 'Up to 5', 'Hasta 5'],
+    ['עד 10', 'Up to 10', 'Hasta 10'],
     ['עד 5 ציור+מספר', 'Up to 5: pictures and numbers', 'Hasta 5: dibujos y números'],
     ['עד 10 ציור+מספר', 'Up to 10: pictures and numbers', 'Hasta 10: dibujos y números'],
     ['רק ציורים', 'Pictures only', 'Solo dibujos'],

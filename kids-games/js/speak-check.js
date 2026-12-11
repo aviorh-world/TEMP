@@ -146,9 +146,13 @@
     return list.some(t => matchesOne(t, target, set));
   }
 
+  /* זיהוי דיבור רק כשהוא רץ במכשיר עצמו (processLocally). זיהוי שנשלח לשרת לא בשימוש בכלל,
+     כדי שהקול של הילד או הילדה לא יוצא מהמכשיר. בלי זיהוי מקומי המשחק עובר להקלטה ושמיעה חוזרת. */
+  function local(Ctor) {
+    return typeof Ctor === 'function' && !!Ctor.prototype && 'processLocally' in Ctor.prototype;
+  }
   function available() {
-    const Ctor = root.SpeechRecognition || root.webkitSpeechRecognition;
-    return typeof Ctor === 'function';
+    return local(root.SpeechRecognition || root.webkitSpeechRecognition);
   }
 
   function blocked(code) {
@@ -170,9 +174,17 @@
     const onMiss = opts.onMiss || function () {};
     const onUnavailable = opts.onUnavailable || function () {};
     const Ctor = root.SpeechRecognition || root.webkitSpeechRecognition;
-    if (typeof Ctor !== 'function') {
+    if (!local(Ctor)) {
       onUnavailable(errorNamed('Unavailable'));
       return function () {};
+    }
+    // לפני הפעם הראשונה: ההסבר להורים (אם יש). אם ההורה בחר בלי מיקרופון, ממשיכים בלי
+    const MC = root.MicCapture;
+    if (MC && MC.parentNote && !opts._parentOk) {
+      let inner = null, gone = false;
+      const cancel = MC.parentNote(() => { if (!gone) inner = listen(Object.assign({}, opts, { _parentOk: true })); },
+        () => { if (!gone) onUnavailable(errorNamed('not-allowed')); });
+      return function () { gone = true; cancel(); if (inner) inner(); };
     }
     let rec;
     try { rec = new Ctor(); }
@@ -196,6 +208,7 @@
     };
     const judge = () => finish(matches(alts, opts.target, opts.blockers) ? 'match' : 'miss');
     rec.lang = opts.lang || 'en-US';
+    rec.processLocally = true;  // רק במכשיר. אם חבילת השפה לא מותקנת מגיעה שגיאה, ועוברים להקלטה
     rec.interimResults = true;
     rec.maxAlternatives = 5;
     rec.continuous = true;

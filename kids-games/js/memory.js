@@ -71,7 +71,7 @@ registerGame({
         }
       }
     }
-    const pairs = [3, 6, 8, 10][s.level || 0] || 3;
+    const pairs = [3, 4, 6, 8][s.level || 0] || 3;  // 6, 8, 12 ו-16 קלפים: מתחילים קטן לגיל 4
     play(pairs * 2);
   }
 });

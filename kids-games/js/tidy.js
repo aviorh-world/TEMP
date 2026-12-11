@@ -52,9 +52,14 @@ registerGame({
               if (misses >= 2) { const good = $$('.td-bin', root).find(b => b.dataset.k === k); if (good) good.classList.add('lv-hint'); }
               return false;
             }
+            // החפץ קופץ מהמקום שבו שחררו אותו אל תוך המיכל, ונוחת בקפיצה קטנה
+            const br = bin.getBoundingClientRect(), fly = el('span', 'td-fly', e);
+            fly.style.left = x + 'px'; fly.style.top = y + 'px';
+            fly.style.setProperty('--dx', (br.left + br.width / 2 - x) + 'px'); fly.style.setProperty('--dy', (br.top + br.height * .35 - y) + 'px');
+            FX.layer.appendChild(fly); setTimeout(() => fly.remove(), 520);
             it.remove(); left--;
             misses = 0; $$('.td-bin', root).forEach(b => b.classList.remove('lv-hint'));
-            bin.classList.remove('ok'); void bin.offsetWidth; bin.classList.add('ok');
+            s.later(() => { bin.classList.remove('ok'); void bin.offsetWidth; bin.classList.add('ok'); if (typeof Ambient !== 'undefined') Ambient.chime(n - left, .2); }, 420);
             $('.bc', bin).textContent += e;
             const c = center(bin); Sound.ding(n - left);
             if (left === 2) { FX.burst(c.x, c.y, ['✨'], 6, 24); Voice.say('עוד קצת ונגמר!'); }

@@ -94,7 +94,14 @@ registerGame({
       s.later(() => {
         $('.sp-reg', root).classList.remove('beep');
         const total = order.reduce((t, o) => t + o[1], 0), c = center($('.sp-reg', root));
-        for (let k = 0; k < total; k++) s.later(() => { coins++; coinsEl.textContent = coins; Sound.coin(); FX.burst(c.x, c.y, ['🪙'], 2, 30); }, k * 160);
+        // כל מטבע קופץ מהקופה ונופל אל הקופה הקטנה למעלה
+        const t = center(coinsEl);
+        for (let k = 0; k < total; k++) s.later(() => {
+          const f = el('span', 'sp-coinfly', '🪙'); f.style.left = c.x + 'px'; f.style.top = c.y + 'px';
+          f.style.setProperty('--dx', (t.x - c.x) + 'px'); f.style.setProperty('--dy', (t.y - c.y) + 'px');
+          FX.layer.appendChild(f); setTimeout(() => f.remove(), 700);
+          setTimeout(() => { coins++; coinsEl.textContent = coins; Sound.coin(); coinsEl.parentNode.classList.remove('bump'); void coinsEl.offsetWidth; coinsEl.parentNode.classList.add('bump'); }, 650);
+        }, k * 220);
         Voice.say('תודה רבה! להתראות!');
       }, 1500);
       s.later(() => { an.parentNode.classList.remove('enter'); an.parentNode.classList.add('bye'); served++; const c = center(an); Stars.add(c.x, c.y, 1); }, 3300);
