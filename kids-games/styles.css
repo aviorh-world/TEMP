@@ -52,7 +52,7 @@ svg{display:block}
   text-shadow:0 .05em 0 #fff,.035em 0 0 #fff,-.035em 0 0 #fff,0 -.035em 0 #fff,0 .12em .08em rgba(59,47,74,.12);
   animation:spRise 1.1s cubic-bezier(.2,.9,.3,1.15) both,spWave 4.8s ease-in-out infinite;
   animation-delay:calc(var(--i)*.08s),calc(1.4s + var(--i)*.18s)}
-.title .tsp{width:.35em;overflow:hidden;font-size:0;line-height:0;animation:none;text-shadow:none;color:transparent}
+.title .tsp{width:.3em;overflow:hidden;animation:none;text-shadow:none;color:transparent}
 @keyframes spRise{from{transform:translateY(.6em) scale(.7);opacity:0}}
 @keyframes spWave{0%,60%,100%{transform:none}30%{transform:translateY(-.08em)}}
 /* מבנה ישן שעדיין בשימוש בתפריט */
@@ -267,7 +267,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .sh-dots i{width:18px;height:18px;border-radius:50%;background:#e4dcec;transition:.4s}
 .sh-dots i.on{background:#ffcf6e;transform:scale(1.2)}
 .sh-board{position:relative;flex:1;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;align-content:center;gap:clamp(10px,3vmin,34px);padding:10px}
-.sh-board.wood{flex:0 1 auto;margin:auto auto 2vh;padding:clamp(12px,3vmin,26px) clamp(16px,4vmin,36px);border-radius:28px;
+.sh-board.wood{flex:0 1 auto;margin:auto;padding:clamp(12px,3vmin,26px) clamp(16px,4vmin,36px);border-radius:28px;
   background:repeating-linear-gradient(176deg,rgba(255,255,255,0) 0 18px,rgba(255,255,255,.08) 18px 21px,rgba(120,70,30,.05) 21px 26px),
     linear-gradient(#e7b98a,#d9a273);
   box-shadow:inset 0 3px 0 rgba(255,255,255,.35),inset 0 -6px 0 rgba(120,70,30,.18),0 10px 0 #b98055,0 16px 26px rgba(120,70,30,.22)}
