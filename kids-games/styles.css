@@ -888,6 +888,11 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .gd-pots{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,3vw,28px);padding:12px}
 .gd-pot{width:clamp(88px,20vw,150px);height:clamp(140px,28vh,220px);border-radius:28px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:clamp(54px,12vw,90px)}
 .gd-plant{font-size:.8em;min-height:1.1em;transition:transform .4s}
+/* עציץ ריק מצויר (האימוג'י 🪴 כבר מראה צמח לפני ששתלו) */
+.gd-base{display:block;position:relative;width:.95em;height:.72em;margin-top:-.08em;background:linear-gradient(180deg,#e07a4f,#b9542f);clip-path:polygon(0 0,100% 0,86% 100%,14% 100%);border-radius:0 0 .12em .12em}
+.gd-base::before{content:'';position:absolute;left:-.05em;right:-.05em;top:0;height:.2em;background:#c8643c;border-radius:.06em;box-shadow:inset 0 -.05em 0 rgba(0,0,0,.12)}
+.gd-base::after{content:'';position:absolute;left:.2em;right:.2em;top:.32em;height:.1em;border-radius:1em;background:var(--pc,#ff70a6);opacity:.55}
+
 .gd-plant.s1,.gd-plant.s2,.gd-plant.s3{animation:popIn .4s}
 .gd-tools{display:flex;justify-content:center;gap:16px;padding:12px 12px max(16px,env(safe-area-inset-bottom));background:rgba(255,255,255,.7)}
 .gd-tools button{width:clamp(76px,16vw,110px);height:clamp(76px,16vw,110px);border-radius:28px;background:#fff;box-shadow:0 7px 0 #b7e4a8;font-size:clamp(36px,8vw,56px)}
@@ -1160,7 +1165,7 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .fi-pond{position:relative;flex:1;min-height:0;margin:8px 10px 0;border-radius:36px 36px 0 0;overflow:hidden;background:linear-gradient(#5cc8f0,#2b8fd6 70%,#1f6fb8);box-shadow:inset 0 10px 0 rgba(255,255,255,.25)}
 .fi-weed{position:absolute;bottom:-6px;font-size:clamp(44px,9vmin,72px);transform-origin:bottom center;animation:sway 3s ease-in-out infinite;pointer-events:none}
 .fi-weed.w1{left:6%}.fi-weed.w2{left:46%;animation-delay:-1s}.fi-weed.w3{right:8%;animation-delay:-2s}
-.fi-fish{position:absolute;left:0;top:0;padding:0;background:none;border-radius:40%;transition:translate .6s ease-in,opacity .6s;touch-action:manipulation}
+.fi-fish{position:absolute;left:0;top:0;z-index:5;padding:0;background:none;border-radius:40%;transition:translate .6s ease-in,opacity .6s;touch-action:manipulation}
 .fi-fish.up{translate:0 -70vh;opacity:0}
 .fi-body{display:block;width:100%;height:100%;animation:popIn .4s backwards;animation-delay:calc(var(--i,0) * .08s)}
 .fi-body svg{display:block;width:100%;height:100%;filter:drop-shadow(0 4px 0 rgba(0,0,0,.12));transition:transform .2s}

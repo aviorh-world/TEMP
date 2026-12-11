@@ -189,7 +189,7 @@ registerGame({
       if (window.Life) Life.setPose('listen');
       deafUntil = 0;
       listen(mine);
-      s.later(() => { if (mine === job && box.dataset.state === 'connecting') showProblem('המיקרופון לא הגיב. אפשר לנסות שוב או להמשיך בלי מיקרופון.'); }, 7000);
+      s.later(() => { if (mine === job && box.dataset.state === 'connecting') showProblem('המיקרופון לא הגיב. אפשר לנסות שוב או להמשיך בלי מיקרופון.'); }, window.MicCapture && window.MicCapture.granted && window.MicCapture.granted() ? 7000 : 32000);
     }
     function intro() {
       const mine = ++job;

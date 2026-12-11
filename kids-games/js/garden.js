@@ -25,7 +25,7 @@ registerGame({
       </div></div>`;
     const row = $('.gd-pots', root);
     function paint() {
-      row.innerHTML = pots.map((p, i) => `<button class="gd-pot" data-i="${i}"><span class="gd-plant s${p.stage}">${p.stage >= 3 ? POTS[i].e : p.stage === 2 ? '🌿' : p.stage === 1 ? '🌱' : ''}</span><i>🪴</i></button>`).join('');
+      row.innerHTML = pots.map((p, i) => `<button class="gd-pot" data-i="${i}"><span class="gd-plant s${p.stage}">${p.stage >= 3 ? POTS[i].e : p.stage === 2 ? '🌿' : p.stage === 1 ? '🌱' : ''}</span><i class="gd-base" style="--pc:${POTS[i].c}"></i></button>`).join('');
       $$('.gd-pot', row).forEach(b => b.onclick = () => tap(+b.dataset.i, b));
     }
     function tap(i, b) {
