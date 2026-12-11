@@ -13,10 +13,16 @@ const SHAPES = (() => {
     hexagon: { n: 'משושה', d: hex }
   };
 })();
+function holeSVG(k) {
+  const d = SHAPES[k].d;
+  return `<svg viewBox="0 0 100 100"><path d="${d}" fill="#f3d9b1" stroke="#f3d9b1" stroke-width="9" stroke-linejoin="round"/>
+    <path d="${d}" fill="#8a5a38" stroke="#6f4529" stroke-width="3" stroke-linejoin="round"/>
+    <path d="${d}" fill="#5f3a22" opacity=".55" transform="translate(50 54) scale(.88) translate(-50 -50)"/></svg>`;
+}
 function shapeSVG(k, fill, face = true) {
   const sh = SHAPES[k];
-  const f = face ? `<g fill="#3b2f4a"><circle cx="40" cy="48" r="4.5"/><circle cx="60" cy="48" r="4.5"/></g>
-    <circle cx="41.5" cy="46.5" r="1.5" fill="#fff"/><circle cx="61.5" cy="46.5" r="1.5" fill="#fff"/>
+  const f = face ? `<g class="sh-eyes"><g fill="#3b2f4a"><circle cx="40" cy="48" r="4.5"/><circle cx="60" cy="48" r="4.5"/></g>
+    <circle cx="41.5" cy="46.5" r="1.5" fill="#fff"/><circle cx="61.5" cy="46.5" r="1.5" fill="#fff"/></g>
     <path d="M42,59 Q50,66 58,59" stroke="#3b2f4a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
     <circle cx="33" cy="58" r="4" fill="#fff" opacity=".35"/><circle cx="67" cy="58" r="4" fill="#fff" opacity=".35"/>` : '';
   return `<svg viewBox="0 0 100 100"><path d="${sh.d}" fill="${fill}" stroke="rgba(0,0,0,.18)" stroke-width="4" stroke-linejoin="round"/>
@@ -42,15 +48,17 @@ registerGame({
     ][lv];
     const NEAR = [{ n: 'אדום', c: '#ff4d4d' }, { n: 'אדום', c: '#ff9aa2' }, { n: 'כחול', c: '#3a86ff' }, { n: 'כחול', c: '#8eb6ff' }, { n: 'ירוק', c: '#2ec27e' }, { n: 'ירוק', c: '#8ee0b4' }];
     let misses = 0;
-    root.innerHTML = `<div class="sh"><div class="sh-dots">${ROUNDS.map(() => '<i></i>').join('')}</div>
+    root.innerHTML = `<div class="sh"><i class="sh-cloud" style="--y:6%;--d:70s;--o:-10s"></i><i class="sh-cloud" style="--y:18%;--d:95s;--o:-60s;--s:.7"></i>
+      <div class="sh-dots">${ROUNDS.map(() => '<i></i>').join('')}</div>
       <div class="sh-board"></div><div class="sh-tray"></div></div>`;
     const board = $('.sh-board', root), tray = $('.sh-tray', root);
     let r = 0, left = 0;
 
     function roundDone() {
       $$('.sh-dots i', root)[r].classList.add('on');
+      s.later(() => { board.classList.add('dance'); Life.react('yay'); }, 250);
       s.later(() => {
-        const c = center(board); FX.confetti(c.x, c.y, 40); Sound.chime();
+        const c = center(board); FX.confetti(c.x, c.y, 18); Sound.chime();
         Voice.say(pick(['כל הכבוד!', 'מעולה!', 'יופי!', 'איזה יופי!']));
         Stars.add(c.x, c.y, 1);
       }, 500);
@@ -61,8 +69,9 @@ registerGame({
       const keys = shuffle(Object.keys(SHAPES)).slice(0, n);
       const cols = shuffle(COLORS).slice(0, n);
       board.innerHTML = ''; tray.innerHTML = ''; left = n;
+      board.className = 'sh-board wood';
       keys.forEach((k, i) => {
-        const sil = el('div', 'sil', `<svg viewBox="0 0 100 100"><path d="${SHAPES[k].d}" fill="rgba(59,47,74,.10)" stroke="rgba(59,47,74,.35)" stroke-width="4" stroke-dasharray="9 7" stroke-linejoin="round"/></svg>`);
+        const sil = el('div', 'sil', holeSVG(k));
         sil.dataset.k = k; board.appendChild(sil);
       });
       shuffle(keys).forEach((k, i) => {
@@ -79,14 +88,21 @@ registerGame({
               if (misses >= 2) { const good = $$('.sil', board).find(e => !e.dataset.done && e.dataset.k === k); if (good) good.classList.add('lv-hint'); }
               return false;
             }
-            target.dataset.done = 1; target.innerHTML = shapeSVG(k, col.c); target.classList.add('ok');
-            p.remove(); Sound.ding(left); Voice.say(SHAPES[k].n);
-            const c = center(target); FX.burst(c.x, c.y, ['✨', '⭐'], 8, 30);
+            target.dataset.done = 1; target.innerHTML = holeSVG(k) + shapeSVG(k, col.c); target.classList.add('ok');
+            target.style.setProperty('--i', n - left);
+            p.remove(); Sound.ding(left); Ambient.chime(n - left + 2, 0.22); Voice.say(SHAPES[k].n);
+            ripple(target, col.c);
             if (--left === 0) roundDone();
             return true;
           }
         });
       });
+    }
+
+    // גל עגול ורך במקום שבו הצורה נכנסה
+    function ripple(node, c) {
+      const w = el('i', 'sh-ripple'); w.style.setProperty('--c', c);
+      node.appendChild(w); s.later(() => node.contains(w) && node.removeChild(w), 900);
     }
 
     function bucketSVG(c) {
@@ -104,6 +120,7 @@ registerGame({
       const pool = lv >= 2 ? NEAR : COLORS;
       const cols = shuffle(pool).slice(0, n);
       board.innerHTML = ''; tray.innerHTML = '';
+      board.className = 'sh-board';
       const per = n > 3 ? 2 : 2, items = shuffle(cols.flatMap(c => Array(per).fill(c)));
       left = items.length;
       items.forEach((c, i) => {
@@ -121,14 +138,14 @@ registerGame({
               return false;
             }
             b.remove(); bk.classList.remove('ok'); void bk.offsetWidth; bk.classList.add('ok');
-            Sound.ding(items.length - left); Voice.say(c.n);
-            const cc = center(bk); FX.burst(cc.x, cc.y - 30, ['✨', '💖'], 7, 28);
+            Sound.ding(items.length - left); Ambient.chime(items.length - left + 1, 0.22); Voice.say(c.n);
+            ripple(bk, c.c);
             if (--left === 0) roundDone();
             return true;
           }
         });
       });
-      cols.forEach(c => { const bk = el('div', 'bucket', bucketSVG(c.c)); bk.dataset.c = c.c; tray.appendChild(bk); });
+      cols.forEach((c, i) => { const bk = el('div', 'bucket', bucketSVG(c.c)); bk.dataset.c = c.c; bk.style.setProperty('--i', i); tray.appendChild(bk); });
     }
 
     function start() {
