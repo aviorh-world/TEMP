@@ -3,6 +3,11 @@
 //   ELEVENLABS_API_KEY=... node tools/make-voice.mjs            ← מקליט רק משפטים חדשים
 //   ELEVENLABS_API_KEY=... node tools/make-voice.mjs --voices   ← רשימת קולות עבריים לבחירה
 //   VOICE_ID=... MODEL=eleven_v3 node tools/make-voice.mjs --force   ← מקליט הכול מחדש
+//   node tools/make-voice.mjs --dry-run                                ← רק מראה אילו משפטים חסרים, בלי להקליט
+//
+// בטוח להרצה: הסקריפט לא מוחק אף קובץ קול, ומוסיף ל-manifest.js במקום לכתוב אותו מאפס.
+// משפטים שכבר יש להם הקלטה (כולל הקלטות שנוספו ידנית) נשארים כמו שהם.
+// קבצים שכבר לא בשימוש רק מודפסים ברשימה, ומי שרוצה מוחק אותם בעצמו.
 //
 // רשימת המשפטים נלקחת מהמשחקים עצמם (allLines() בדפדפן), כך שכל משפט חדש בקוד מוקלט אוטומטית.
 // דורש Playwright (כבר מותקן בסביבת הפיתוח) ו-curl.
@@ -61,6 +66,21 @@ const lines = await page.evaluate(() => { const f = allLines(); return [...new S
 await browser.close();
 console.log(`${lines.length} משפטים`);
 
+// ה-manifest הקיים: כל מה שכבר רשום בו נשמר, גם אם נוסף ידנית או שהמשפט כבר לא בקוד
+const MANIFEST_FILE = path.join(AUDIO, 'manifest.js');
+function readManifest() {
+  if (!fs.existsSync(MANIFEST_FILE)) return {};
+  const src = fs.readFileSync(MANIFEST_FILE, 'utf8');
+  const a = src.indexOf('{'), b = src.lastIndexOf('}');
+  if (a < 0 || b < a) throw new Error('audio/manifest.js לא נקרא – עוצר כדי לא לדרוס אותו');
+  return JSON.parse(src.slice(a, b + 1));
+}
+const existing = readManifest();
+const has = line => existing[line] && fs.existsSync(path.join(AUDIO, existing[line]));
+const missing = lines.filter(l => !has(l));
+console.log(`${missing.length} משפטים בלי הקלטה`);
+if (args.has('--dry-run')) { missing.forEach(l => console.log('  ' + l)); process.exit(0); }
+
 fs.mkdirSync(AUDIO, { recursive: true });
 const prev = fs.existsSync(VOICE_FILE) ? JSON.parse(fs.readFileSync(VOICE_FILE, 'utf8')) : {};
 const voice = process.env.VOICE_ID || prev.voice_id || 'cgSgspJ2msm6clMCkdW9';
@@ -69,21 +89,24 @@ if (process.env.PUBLIC_OWNER) { // קול מהספרייה הציבורית צר
 }
 fs.writeFileSync(VOICE_FILE, JSON.stringify({ voice_id: voice, model: MODEL }, null, 2));
 
-const manifest = {};
+const manifest = { ...existing };
 let made = 0, failed = 0;
 for (const line of lines) {
   const text = ttsText(line);
   const file = createHash('sha1').update(`${voice}|${MODEL}|${text}`).digest('hex').slice(0, 14) + '.mp3';
   const full = path.join(AUDIO, file);
+  if (has(line) && !args.has('--force')) continue;   // כבר מוקלט – לא נוגעים
   if (!fs.existsSync(full) || args.has('--force')) {
+    const tmp = full + '.part';   // מקליטים לקובץ זמני, כך שכישלון לא פוגע בהקלטה קיימת
     try {
       api('POST', `https://api.elevenlabs.io/v1/text-to-speech/${voice}?output_format=mp3_44100_64`, {
         text, model_id: MODEL, language_code: 'he',
         voice_settings: { stability: 0.5, similarity_boost: 0.8, style: 0.3, use_speaker_boost: true }
-      }, full);
+      }, tmp);
+      fs.renameSync(tmp, full);
       made++; process.stdout.write('.');
     } catch (e) {
-      failed++; try { fs.unlinkSync(full); } catch {}
+      failed++; try { fs.unlinkSync(tmp); } catch {}
       console.log(`\n✗ ${line}: ${String(e.stdout || e.message).slice(0, 300)}`);
       if (failed > 3 && made === 0) { console.log('עוצר – בדקו את המפתח, הקול והמודל.'); process.exit(1); }
       continue;
@@ -91,9 +114,10 @@ for (const line of lines) {
   }
   manifest[line] = file;
 }
-// מחיקת קבצים שכבר לא בשימוש
+// לא מוחקים כלום. רק מראים אילו קבצים בתיקייה לא רשומים ב-manifest
 const used = new Set(Object.values(manifest));
-for (const f of fs.readdirSync(AUDIO)) if (f.endsWith('.mp3') && !used.has(f)) fs.unlinkSync(path.join(AUDIO, f));
-fs.writeFileSync(path.join(AUDIO, 'manifest.js'),
+const unused = fs.readdirSync(AUDIO).filter(f => f.endsWith('.mp3') && !used.has(f));
+if (unused.length) console.log(`\n${unused.length} קבצי קול בתיקייה לא רשומים ב-manifest (לא נמחקו): ${unused.slice(0, 10).join(', ')}${unused.length > 10 ? ' ...' : ''}`);
+fs.writeFileSync(MANIFEST_FILE,
   '/* נוצר אוטומטית ע״י tools/make-voice.mjs – מיפוי משפט → קובץ קול */\nwindow.VOICE_MANIFEST = ' + JSON.stringify(manifest, null, 1) + ';\n');
 console.log(`\nהוקלטו ${made} חדשים, ${Object.keys(manifest).length} בסך הכול, ${failed} נכשלו.`);
