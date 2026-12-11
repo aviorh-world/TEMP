@@ -1,4 +1,8 @@
 const CAPTURE_TIMEOUT_MS = 5000;
+// בפעם הראשונה ההורה צריך לאשר את המיקרופון בחלון של המערכת, וזה לוקח זמן. עד שיש אישור מחכים הרבה יותר.
+const FIRST_PERMISSION_TIMEOUT_MS = 30000;
+let micGranted = false;
+const captureTimeout = () => micGranted ? CAPTURE_TIMEOUT_MS : FIRST_PERMISSION_TIMEOUT_MS;
 const NO_SOUND_TIMEOUT_MS = 8000;
 const CONTEXT_START_TIMEOUT_MS = 2500;
 
@@ -84,10 +88,10 @@ function startRecording(callbacks, canListen = () => true, options = {}) {
   try {
     const types = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/ogg;codecs=opus'];
     const mimeType = types.find(type => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(type));
-    permissionTimer = setTimeout(() => { const error = new Error('Microphone permission or device request timed out.'); error.name = 'MicrophoneTimeoutError'; notifyUnavailable(error); }, CAPTURE_TIMEOUT_MS);
+    permissionTimer = setTimeout(() => { const error = new Error('Microphone permission or device request timed out.'); error.name = 'MicrophoneTimeoutError'; notifyUnavailable(error); }, captureTimeout());
     media.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(openStream => {
       if (stopped) { openStream.getTracks().forEach(track => track.stop()); return; }
-      stream = openStream; clearTimeout(permissionTimer);
+      stream = openStream; micGranted = true; clearTimeout(permissionTimer);
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       if (!AudioCtx) { const error = new Error('Audio analysis is unavailable.'); error.name = 'AudioAnalysisError'; notifyUnavailable(error); return; }
       try { ctx = new AudioCtx(); } catch (error) { error.name = 'AudioAnalysisError'; notifyUnavailable(error); return; }
@@ -163,11 +167,11 @@ function startMic(callbacks, canListen = () => true, options = {}) {
     const error = new Error('Microphone permission or device request timed out.');
     error.name = 'MicrophoneTimeoutError';
     fail(error);
-  }, CAPTURE_TIMEOUT_MS);
+  }, captureTimeout());
 
   media.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(openStream => {
     if (stopped) { openStream.getTracks().forEach(track => track.stop()); return; }
-    stream = openStream;
+    stream = openStream; micGranted = true;
     clearTimeout(permissionTimer);
     const AudioCtx = window.AudioContext || window.webkitAudioContext;
     if (!AudioCtx) {
@@ -242,4 +246,4 @@ function startMic(callbacks, canListen = () => true, options = {}) {
 }
 
 if (typeof module !== 'undefined' && module.exports) module.exports = { startRecording, startMic, micMessage };
-if (typeof window !== 'undefined') window.MicCapture = { startRecording, startMic, micMessage };
+if (typeof window !== 'undefined') window.MicCapture = { startRecording, startMic, micMessage, granted: () => micGranted };

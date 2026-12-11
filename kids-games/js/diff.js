@@ -56,6 +56,9 @@ registerGame({
       // בוחרים אזורים בגודל סביר (לא רקע ענק ולא נקודה זעירה) ומשנים אותם בתמונה השנייה
       // מיקום כל אזור במסך (כולל הזזות transform), מתורגם לקואורדינטות 0-400 של הציור
       const sr = $('svg', pa).getBoundingClientRect(), sc = 400 / sr.width;
+      // המסך עוד לא נפרש (רוחב 0, למשל מיד אחרי סיבוב או כשהמשחק נפתח ברקע) – מחכים רגע ומנסים שוב
+      if (sr.width < 10) { if ((start.sizeTries = (start.sizeTries || 0) + 1) < 50) s.later(start, 120); return; }
+      start.sizeTries = 0;
       const regs = $$('.r', pa).map((r, k) => { const q = r.getBoundingClientRect(); const b = { x: (q.left - sr.left) * sc, y: (q.top - sr.top) * sc, width: q.width * sc, height: q.height * sc }; return { k, b, area: b.width * b.height }; });
       let cand = shuffle(regs.filter(r => r.area > 500 && r.area < 40000));
       if (cand.length < n) cand = shuffle(regs.filter(r => r.area > 80));
