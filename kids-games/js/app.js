@@ -10,7 +10,11 @@ const CATS = [
 
 const App = {
   scope: null, overlay: null, cur: null, level: null, paused: false, pauseEl: null, cat: Store.get('cat', 'all'),
-  show(id) { $$('.screen').forEach(s => s.classList.toggle('on', s.id === id)); },
+  show(id) {
+    $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
+    // מוזיקת הרקע מתנגנת רק בפתיחה ובתפריט, ונעצרת בתוך משחק
+    if (typeof Ambient !== 'undefined') { if (id === 'game') Ambient.stop(); else Ambient.start(); }
+  },
   menu() {
     this.stop();
     this.show('menu');
@@ -128,12 +132,16 @@ const App = {
   const word = I18n.t('המשחקים שלי'), cs = ['#ff4d8d', '#ff8c1a', '#ffc300', '#2ec27e', '#3a86ff', '#9b5de5'];
   $('#title').innerHTML = [...word].map((ch, i) => ch === ' ' ? '<span class="tsp"> </span>' : `<span style="--i:${i};--c:${cs[i % cs.length]}">${ch}</span>`).join('');
 
-  $('#go').onclick = () => {
-    Sound.init(); Sound.chime(); Voice.say('בואי נשחק!');
-    FX.confetti(innerWidth / 2, innerHeight / 2, 70);
+  splashScene();
+  $('#go').onclick = e => {
+    e.stopPropagation();
+    Sound.init(); Ambient.start(); Sound.chime(); Voice.say('בואי נשחק!');
+    FX.confetti(innerWidth / 2, innerHeight / 2, 24);
     $('#splash').classList.add('out');
-    setTimeout(startPlay, 550);
+    setTimeout(startPlay, 650);
   };
+  $$('[data-music]').forEach(b => b.onclick = e => { e.stopPropagation(); Sound.init(); Ambient.toggle(); });
+  Ambient.paint();
   $('#home').onclick = () => { Sound.tap(); App.menu(); };
   const pause = $('#pause'), restart = $('#restart');
   if (pause) pause.onclick = () => { Sound.init(); Sound.tap(); App.togglePause(); };
@@ -143,7 +151,7 @@ const App = {
   paint();
   snd.onclick = () => {
     Sound.on = !Sound.on; Store.set('sound', Sound.on); paint();
-    if (!Sound.on) Voice.stop(); else { Sound.init(); Sound.tap(); }
+    if (!Sound.on) { Voice.stop(); Ambient.stop(0.2); } else { Sound.init(); Sound.tap(); Ambient.start(); }
   };
   const langBtn = $('#lang');
   if (langBtn) langBtn.onclick = () => { Sound.init(); Sound.tap(); openLanguage(); };
@@ -197,6 +205,40 @@ function parentGate(onPass) {
   o.addEventListener('pointerdown', e => { if (e.target === o) close(); });
   document.addEventListener('keydown', key);
   fresh();
+}
+
+/* מסך הפתיחה: ילדה מנופפת, בלונים שמנגנים, ונגיעה בכל מקום משמיעה פעמון רך */
+function splashScene() {
+  const sp = $('#splash'), kid = $('#spKid');
+  if (!sp || !kid) return;
+  kid.innerHTML = Life.kid({ pose: 'wave' });
+  let poseT = 0, note = 0;
+  const pose = (p, ms) => {
+    Life.setPose(p, kid);
+    clearTimeout(poseT); poseT = setTimeout(() => Life.setPose('idle', kid), ms);
+  };
+  pose('wave', 3200);
+  const ring = (x, y, c) => {
+    const r = el('i', 'sp-spark');
+    r.style.left = x + 'px'; r.style.top = y + 'px';
+    if (c) r.style.setProperty('--c', c);
+    sp.appendChild(r);
+    setTimeout(() => sp.contains(r) && sp.removeChild(r), 950);
+  };
+  sp.addEventListener('pointerdown', e => {
+    if (!sp.classList.contains('on') || e.target.closest('#go,[data-music]')) return;
+    Sound.init(); Ambient.start();
+    const b = e.target.closest('.sb');
+    if (b) {
+      Ambient.chime(+b.dataset.n + 2);
+      b.classList.remove('tap'); void b.getBoundingClientRect(); b.classList.add('tap');
+      ring(e.clientX, e.clientY, b.querySelector('ellipse').getAttribute('fill'));
+    } else if (e.target.closest('#spKid')) {
+      Ambient.chime(5); pose('cheer', 1400);
+    } else {
+      note = (note + 2) % 7; Ambient.chime(note); ring(e.clientX, e.clientY);
+    }
+  });
 }
 
 function startPlay() {

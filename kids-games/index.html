@@ -9,25 +9,52 @@
 <title>המשחקים שלי 🎈</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎈</text></svg>">
 <link href="fonts/fonts.css" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261211b">
-<link rel="stylesheet" href="life.css?v=20261211b">
+<link rel="stylesheet" href="styles.css?v=20261211c">
+<link rel="stylesheet" href="life.css?v=20261211c">
 <style>@font-face{font-family:'Varela Round';font-style:normal;font-weight:400;font-display:swap;src:local('Varela Round'),local('VarelaRound-Regular')}</style>
 </head>
 <body>
 
 <!-- פתיחה -->
 <div id="splash" class="screen on">
-  <div class="rainbow"></div>
-  <div class="sun"></div>
-  <div class="cloud" style="top:12vh;animation-duration:38s;animation-delay:-10s"></div>
-  <div class="cloud c2" style="top:30vh;animation-duration:52s;animation-delay:-30s"></div>
-  <div class="cloud c3" style="top:6vh;animation-duration:46s;animation-delay:-2s"></div>
-  <span class="balloon-deco" style="left:8%;animation-duration:11s">🎈</span>
-  <span class="balloon-deco" style="left:82%;animation-duration:14s;animation-delay:-6s">🎈</span>
-  <span class="balloon-deco" style="left:30%;animation-duration:16s;animation-delay:-11s">🦋</span>
-  <span class="balloon-deco" style="left:64%;animation-duration:12s;animation-delay:-3s">⭐</span>
+  <div class="sp-sky" aria-hidden="true">
+    <div class="sp-sun"></div>
+    <svg class="sp-rainbow" viewBox="0 0 1000 520" preserveAspectRatio="xMidYMax meet">
+      <g fill="none" stroke-linecap="round" stroke-width="22">
+        <path pathLength="1" d="M90,520 A410,410 0 0 1 910,520" stroke="#ffb3c7"/>
+        <path pathLength="1" d="M134,520 A366,366 0 0 1 866,520" stroke="#ffd8a8"/>
+        <path pathLength="1" d="M178,520 A322,322 0 0 1 822,520" stroke="#fff1a6"/>
+        <path pathLength="1" d="M222,520 A278,278 0 0 1 778,520" stroke="#c4f0c5"/>
+        <path pathLength="1" d="M266,520 A234,234 0 0 1 734,520" stroke="#bfe3ff"/>
+        <path pathLength="1" d="M310,520 A190,190 0 0 1 690,520" stroke="#ddc9ff"/>
+      </g>
+    </svg>
+    <i class="sp-cloud" style="--y:9vh;--d:96s;--o:-20s;--s:1"></i>
+    <i class="sp-cloud" style="--y:22vh;--d:130s;--o:-75s;--s:.7"></i>
+    <i class="sp-cloud" style="--y:4vh;--d:150s;--o:-110s;--s:.55"></i>
+    <i class="sp-mote" style="--x:12%;--d:19s;--o:-3s"></i><i class="sp-mote" style="--x:27%;--d:23s;--o:-14s"></i>
+    <i class="sp-mote" style="--x:44%;--d:21s;--o:-8s"></i><i class="sp-mote" style="--x:61%;--d:26s;--o:-19s"></i>
+    <i class="sp-mote" style="--x:76%;--d:20s;--o:-11s"></i><i class="sp-mote" style="--x:90%;--d:24s;--o:-5s"></i>
+    <svg class="sp-hills" viewBox="0 0 1000 300" preserveAspectRatio="none">
+      <path class="h1" d="M-60,170 C120,90 260,120 400,150 C560,185 700,95 860,110 C950,118 1010,140 1060,150 V300 H-60Z" fill="#e3d6fa"/>
+      <path class="h2" d="M-60,215 C140,160 300,190 470,205 C640,220 760,165 1060,190 V300 H-60Z" fill="#c9edd6"/>
+      <path class="h3" d="M-60,255 C180,225 360,250 520,248 C700,246 850,228 1060,240 V300 H-60Z" fill="#addfbd"/>
+    </svg>
+    <div class="sp-flowers"><i style="--x:8%;--c:#ff9fc0"></i><i style="--x:19%;--c:#ffd36e"></i><i style="--x:33%;--c:#b7a6ff"></i><i style="--x:68%;--c:#ff9fc0"></i><i style="--x:81%;--c:#8fd3ff"></i><i style="--x:93%;--c:#ffd36e"></i></div>
+  </div>
+  <button class="sp-music icon-btn" data-music aria-label="מוזיקה" aria-pressed="true">🎵</button>
   <h1 class="title" id="title"></h1>
-  <div class="mascots"><span style="--i:0">🐶</span><span style="--i:1">🦄</span><span style="--i:2">🐱</span><span style="--i:3">🐰</span></div>
+  <div class="sp-stage">
+    <div class="sp-kid" id="spKid"></div>
+    <div class="sp-balloons" aria-hidden="true">
+      <svg viewBox="0 0 180 240">
+        <path d="M60,118 Q70,170 92,232 M110,104 Q104,170 92,232 M146,122 Q124,180 92,232" stroke="#a99bb8" stroke-width="2" fill="none"/>
+        <g class="sb sb1" data-n="0"><ellipse cx="60" cy="74" rx="38" ry="46" fill="#ffb3c7"/><path d="M54,118 h12 l-6,9z" fill="#ffb3c7"/><ellipse cx="46" cy="58" rx="8" ry="14" fill="#fff" opacity=".5" transform="rotate(25 46 58)"/></g>
+        <g class="sb sb2" data-n="2"><ellipse cx="110" cy="58" rx="38" ry="46" fill="#bfe3ff"/><path d="M104,102 h12 l-6,9z" fill="#bfe3ff"/><ellipse cx="96" cy="42" rx="8" ry="14" fill="#fff" opacity=".5" transform="rotate(25 96 42)"/></g>
+        <g class="sb sb3" data-n="4"><ellipse cx="146" cy="78" rx="32" ry="40" fill="#fff1a6"/><path d="M141,116 h10 l-5,8z" fill="#fff1a6"/><ellipse cx="134" cy="64" rx="7" ry="12" fill="#fff" opacity=".55" transform="rotate(25 134 64)"/></g>
+      </svg>
+    </div>
+  </div>
   <button id="go"><b>▶</b> בואי נשחק!</button>
 </div>
 
@@ -35,6 +62,7 @@
 <div id="menu" class="screen">
   <div class="mhead">
     <button class="icon-btn" id="snd" aria-label="צליל">🔊</button>
+    <button class="icon-btn" data-music aria-label="מוזיקה" aria-pressed="true">🎵</button>
     <button class="icon-btn" id="fs" aria-label="מסך מלא">⛶</button>
     <h1>המשחקים שלי <span>🎈</span></h1>
     <button class="icon-btn" id="lang" aria-label="שפה">🇮🇱</button>
@@ -58,56 +86,57 @@
   <div id="groot"></div>
 </div>
 
-<script src="audio/manifest.js?v=20261211b"></script>
-<script src="js/i18n.js?v=20261211b"></script>
-<script src="js/packs.js?v=20261211b"></script>
-<script src="js/letter-words.js?v=20261211b"></script>
-<script src="js/core.js?v=20261211b"></script>
-<script src="js/life.js?v=20261211b"></script>
-<script src="js/native-bridge.js?v=20261211b"></script>
-<script src="js/mic-capture.js?v=20261211b"></script>
-<script src="js/billing.js?v=20261211b"></script>
-<script src="js/access.js?v=20261211b"></script>
-<script src="js/levels.js?v=20261211b"></script>
-<script src="js/restaurant.js?v=20261211b"></script>
-<script src="js/shapes.js?v=20261211b"></script>
-<script src="js/letters.js?v=20261211b"></script>
-<script src="js/coloring.js?v=20261211b"></script>
-<script src="js/paint.js?v=20261211b"></script>
-<script src="js/cars.js?v=20261211b"></script>
-<script src="js/memory.js?v=20261211b"></script>
-<script src="js/princess.js?v=20261211b"></script>
-<script src="js/treats.js?v=20261211b"></script>
-<script src="js/dog.js?v=20261211b"></script>
-<script src="js/balloons.js?v=20261211b"></script>
-<script src="js/diff.js?v=20261211b"></script>
-<script src="js/music.js?v=20261211b"></script>
-<script src="js/dots.js?v=20261211b"></script>
-<script src="js/doctor.js?v=20261211b"></script>
-<script src="js/hide.js?v=20261211b"></script>
-<script src="js/tidy.js?v=20261211b"></script>
-<script src="js/maze.js?v=20261211b"></script>
-<script src="js/tower.js?v=20261211b"></script>
-<script src="js/adventure.js?v=20261211b"></script>
-<script src="js/puzzle.js?v=20261211b"></script>
-<script src="js/simon.js?v=20261211b"></script>
-<script src="js/shop.js?v=20261211b"></script>
-<script src="js/feelings.js?v=20261211b"></script>
-<script src="js/story.js?v=20261211b"></script>
-<script src="js/salad.js?v=20261211b"></script>
-<script src="js/snake.js?v=20261211b"></script>
-<script src="js/math.js?v=20261211b"></script>
-<script src="js/speak-check.js?v=20261211b"></script>
-<script src="js/speak.js?v=20261211b"></script>
-<script src="js/sentence.js?v=20261211b"></script>
-<script src="js/echo.js?v=20261211b"></script>
-<script src="js/morning.js?v=20261211b"></script>
-<script src="js/weather.js?v=20261211b"></script>
-<script src="js/garden.js?v=20261211b"></script>
-<script src="js/socks.js?v=20261211b"></script>
-<script src="js/fishing.js?v=20261211b"></script>
-<script src="audio/voices-lang.js?v=20261211b"></script>
+<script src="audio/manifest.js?v=20261211c"></script>
+<script src="js/i18n.js?v=20261211c"></script>
+<script src="js/packs.js?v=20261211c"></script>
+<script src="js/letter-words.js?v=20261211c"></script>
+<script src="js/core.js?v=20261211c"></script>
+<script src="js/life.js?v=20261211c"></script>
+<script src="js/ambient.js?v=20261211c"></script>
+<script src="js/native-bridge.js?v=20261211c"></script>
+<script src="js/mic-capture.js?v=20261211c"></script>
+<script src="js/billing.js?v=20261211c"></script>
+<script src="js/access.js?v=20261211c"></script>
+<script src="js/levels.js?v=20261211c"></script>
+<script src="js/restaurant.js?v=20261211c"></script>
+<script src="js/shapes.js?v=20261211c"></script>
+<script src="js/letters.js?v=20261211c"></script>
+<script src="js/coloring.js?v=20261211c"></script>
+<script src="js/paint.js?v=20261211c"></script>
+<script src="js/cars.js?v=20261211c"></script>
+<script src="js/memory.js?v=20261211c"></script>
+<script src="js/princess.js?v=20261211c"></script>
+<script src="js/treats.js?v=20261211c"></script>
+<script src="js/dog.js?v=20261211c"></script>
+<script src="js/balloons.js?v=20261211c"></script>
+<script src="js/diff.js?v=20261211c"></script>
+<script src="js/music.js?v=20261211c"></script>
+<script src="js/dots.js?v=20261211c"></script>
+<script src="js/doctor.js?v=20261211c"></script>
+<script src="js/hide.js?v=20261211c"></script>
+<script src="js/tidy.js?v=20261211c"></script>
+<script src="js/maze.js?v=20261211c"></script>
+<script src="js/tower.js?v=20261211c"></script>
+<script src="js/adventure.js?v=20261211c"></script>
+<script src="js/puzzle.js?v=20261211c"></script>
+<script src="js/simon.js?v=20261211c"></script>
+<script src="js/shop.js?v=20261211c"></script>
+<script src="js/feelings.js?v=20261211c"></script>
+<script src="js/story.js?v=20261211c"></script>
+<script src="js/salad.js?v=20261211c"></script>
+<script src="js/snake.js?v=20261211c"></script>
+<script src="js/math.js?v=20261211c"></script>
+<script src="js/speak-check.js?v=20261211c"></script>
+<script src="js/speak.js?v=20261211c"></script>
+<script src="js/sentence.js?v=20261211c"></script>
+<script src="js/echo.js?v=20261211c"></script>
+<script src="js/morning.js?v=20261211c"></script>
+<script src="js/weather.js?v=20261211c"></script>
+<script src="js/garden.js?v=20261211c"></script>
+<script src="js/socks.js?v=20261211c"></script>
+<script src="js/fishing.js?v=20261211c"></script>
+<script src="audio/voices-lang.js?v=20261211c"></script>
 <script src="audio/voices-el.js?v=20261210g"></script>
-<script src="js/app.js?v=20261211b"></script>
+<script src="js/app.js?v=20261211c"></script>
 </body>
 </html>
