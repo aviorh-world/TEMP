@@ -50,7 +50,7 @@ registerGame({
       const sizes = [6, 8, 11, 14], n = sizes[lv] || 8, name = (LEVELS[Math.min(lv, 2)] || LEVELS[0]).name, [hero, goalE, intro] = HEROES[Math.min(lv, 2)];
       const walls = gen(n), goal = n * n - 1;
       let lastMove = performance.now(), helped = 0;
-      let pos = 0, busy = false, saidHalf = false, saidNear = false, visited = new Set([0]);
+      let pos = 0, busy = false, saidHalf = false, saidNear = false, visited = new Set([0]), trail = [0];  // trail: השביל שהדמות הלכה בו, בלי הליכה חזרה
       // מרחק מכל תא ליעד (לעידוד "כמעט הגעת")
       const distTo = (() => { const d = Array(n * n).fill(1e9), q = [goal]; d[goal] = 0; while (q.length) { const c = q.shift(); nbrs(c).forEach(k => { if (d[k] > d[c] + 1) { d[k] = d[c] + 1; q.push(k); } }); } return d; })();
       function nbrs(c) { const x = c % n, y = (c / n) | 0, out = []; if (!walls[c][0]) out.push(c - n); if (!walls[c][1]) out.push(c + 1); if (!walls[c][2]) out.push(c + n); if (!walls[c][3]) out.push(c - 1); return out; }
@@ -70,6 +70,8 @@ registerGame({
           if (y === n - 1 && w[2]) p += `M${x},${y + 1}h1`; if (x === n - 1 && w[1]) p += `M${x + 1},${y}v1`; });
         svg.innerHTML = `<rect width="${n}" height="${n}" fill="#fffdf5" rx=".2"/>
           ${[...visited].map(c => `<circle cx="${c % n + .5}" cy="${((c / n) | 0) + .5}" r=".12" fill="#ffc8dd"/>`).join('')}
+          <polyline class="mz-trail" points="${trail.map(c => `${c % n + .5},${((c / n) | 0) + .5}`).join(' ')}" fill="none" stroke="url(#mzg)" stroke-width=".3" stroke-linecap="round" stroke-linejoin="round"/>
+          <defs><linearGradient id="mzg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${n}" y2="${n}"><stop offset="0" stop-color="#ff70a6"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#06d6a0"/></linearGradient></defs>
           <text x="${n - .5}" y="${n - .5}" font-size=".72" text-anchor="middle" dominant-baseline="central">${goalE}</text>
           <path d="${p}" stroke="#118ab2" stroke-width=".14" stroke-linecap="round" fill="none"/>`;
         heroEl.style.fontSize = cell * .72 + 'px';
@@ -85,6 +87,7 @@ registerGame({
 
       function moveTo(k) {
         if (busy || k === pos) return;
+        if (trail.length > 1 && trail[trail.length - 2] === k) trail.pop(); else trail.push(k);
         pos = k; visited.add(k); lastMove = performance.now(); Sound.tone(600 + Math.random() * 200, .05, { type: 'triangle', vol: .08 });
         heroEl.classList.remove('hop'); void heroEl.offsetWidth; heroEl.classList.add('hop');
         draw();

@@ -1,13 +1,13 @@
 'use strict';
-/* ➕ חשבון – 5 שלבים מ-1 עד 10. ציורים, מספרים, ובחירת תשובה מבין שלוש אפשרויות */
+/* ➕ חשבון – 4 שלבים מ-1 עד 10. ציורים, מספרים, ובחירת תשובה מבין שלוש אפשרויות */
 const MATH = (() => {
   const ANIMALS = ['🐄', '🐑', '🐔', '🐷', '🐸', '🐶', '🐱', '🐰', '🐝', '🐢', '🦋', '🐠', '🐘', '🦁', '🐵'];
   const STAGES = [
-    { name: 'עד 5 ציור+מספר', emoji: '🐄', max: 5, showPics: true, showNums: true },
-    { name: 'עד 10 ציור+מספר', emoji: '🐑', max: 10, showPics: true, showNums: true },
+    // 4 שלבים עם שמות קצרים. השלב "רק מספרים" ירד: קשה מדי לגיל 4, ושלב 4 כבר מלמד מספרים עם עזרה בציורים
+    { name: 'עד 5', emoji: '🐄', max: 5, showPics: true, showNums: true },
+    { name: 'עד 10', emoji: '🐑', max: 10, showPics: true, showNums: true },
     { name: 'רק ציורים', emoji: '🐔', max: 7, showPics: true, showNums: false },
-    { name: 'מספרים + עזרה', emoji: '🔢', max: 10, showPics: false, showNums: true, helpPics: true },
-    { name: 'רק מספרים', emoji: '💯', max: 10, showPics: false, showNums: true }
+    { name: 'מספרים', emoji: '🔢', max: 10, showPics: false, showNums: true, helpPics: true }
   ];
   function lines() {
     return [

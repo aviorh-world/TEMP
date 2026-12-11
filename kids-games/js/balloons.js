@@ -66,7 +66,7 @@ registerGame({
       const col = pick(COLORS), b = el('div', 'bln');
       const inside = Math.random() < .2 ? pick(INSIDE) : '';
       b.innerHTML = `<div class="bl-sway">${balloonSVG(col.c)}${inside ? `<span class="inner">${inside}</span>` : ''}</div>`;
-      b.style.left = rand(2, 84) + '%'; b.style.animationDuration = rand(goal === 100 ? 5 : 6, goal === 100 ? 8 : 9.5) + 's';
+      b.style.left = rand(2, 84) + '%'; b.style.animationDuration = rand(goal <= 10 ? 9 : 7.5, goal <= 10 ? 12 : 10.5) + 's';  // עולים לאט, שקל לתפוס
       b.querySelector(".bl-sway").style.animationDelay = rand(-2, 0) + 's';
       b.addEventListener('animationend', e => { if (e.target === b) b.remove(); });
       b.addEventListener('pointerdown', e => { e.preventDefault(); pop(b, col, inside); });
@@ -76,6 +76,7 @@ registerGame({
     function pop(b, col, inside) {
       if (b.dataset.popped || paused) return; b.dataset.popped = 1;
       Sound.init(); Sound.pop();
+      if (typeof Ambient !== 'undefined') Ambient.chime(count % 7, .18);  // כל בלון צליל, כמו סולם קטן
       const r = b.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.width * .55;
       b.remove();
       FX.burst(x, y, ['✨', '💥', '⭐'], 8, 28);

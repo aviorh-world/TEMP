@@ -66,7 +66,7 @@ registerGame({
       const take = (r, spaced) => {
         const cx = r.b.x + r.b.width / 2, cy = r.b.y + r.b.height / 2;
         if (spaced && chosen.some(q => Math.hypot(q.x - cx, q.y - cy) < 60)) return;
-        chosen.push({ k: r.k, x: cx, y: cy, rad: Math.max(34, Math.sqrt(r.area) / 2 + 14), area: r.area });
+        chosen.push({ k: r.k, x: cx, y: cy, rad: Math.max(44, Math.sqrt(r.area) / 2 + 18), area: r.area });
       };
       for (const r of cand) { if (chosen.length >= n) break; take(r, true); }
       if (chosen.length < n) for (const r of regs.slice().sort((a, b) => b.area - a.area)) { if (chosen.length >= n) break; if (!chosen.some(q => q.k === r.k)) take(r, false); }
@@ -101,10 +101,11 @@ registerGame({
       if (busy) return; Sound.init();
       const r = $('svg', panel).getBoundingClientRect(), x = (e.clientX - r.left) / r.width * 400, y = (e.clientY - r.top) / r.height * 400;
       const d = diffs.filter(q => !q.found).map(q => ({ q, dd: Math.hypot(q.x - x, q.y - y) - q.rad })).sort((a, b) => a.dd - b.dd)[0];
-      if (d && d.dd < 12) {
+      if (d && d.dd < 30) {  // סלחני: נגיעה ליד ההבדל נחשבת
         const q = d.q; q.found = true; left--;
         [pa, pb].forEach(p => $$('.df-hint', p).forEach(h => h.remove())); mark('df-circle', q);
         Sound.ding(5 - left); paintFound(); resetIdle();
+        if (typeof Ambient !== 'undefined') Ambient.chime(6 - left, .2);
         if (left) praise(e.clientX, e.clientY, [`עוד ${NUM[left]}!`]);
         else {
           busy = true; clearTimeout(idleT);
