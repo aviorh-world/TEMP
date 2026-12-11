@@ -10,6 +10,7 @@ const MORNING = [
 ];
 
 registerGame({
+  hidden: true,
   id: 'morning', name: 'בוקר טוב', emoji: '🌅', color: '#ffb703', say: 'בואי נתכונן לבוקר!',
   levels: [
     { name: 'שלוש', emoji: '🛏️' },

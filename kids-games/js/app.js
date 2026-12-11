@@ -2,10 +2,10 @@
 /* קבוצות בתפריט. משחק חדש: מוסיפים את ה-id שלו לאחת הרשימות. */
 const CATS = [
   { id: 'all', emoji: '✨', label: 'כל המשחקים' },
-  { id: 'pretend', emoji: '🧸', label: 'משחקי דמיון', ids: ['restaurant', 'shop', 'treats', 'salad', 'dog', 'doctor', 'tidy', 'princess', 'feelings', 'morning', 'weather', 'echo'] },
-  { id: 'move', emoji: '🏎️', label: 'משחקי תנועה', ids: ['cars', 'tower', 'adventure', 'snake', 'maze', 'balloons'] },
-  { id: 'think', emoji: '🧠', label: 'משחקי חשיבה', ids: ['memory', 'shapes', 'simon', 'diff', 'hide', 'puzzle', 'dots', 'letters', 'math', 'speak', 'sentence', 'fishing'] },
-  { id: 'make', emoji: '🎨', label: 'משחקי יצירה', ids: ['coloring', 'paint', 'music', 'story', 'garden', 'laundry'] }
+  { id: 'pretend', emoji: '🧸', label: 'משחקי דמיון', ids: ['restaurant', 'shop', 'treats', 'salad', 'dog', 'doctor', 'tidy', 'princess', 'feelings', 'myday', 'echo'] },
+  { id: 'move', emoji: '🏎️', label: 'משחקי תנועה', ids: ['cars', 'tower', 'adventure', 'maze', 'balloons'] },
+  { id: 'think', emoji: '🧠', label: 'משחקי חשיבה', ids: ['memory', 'shapes', 'diff', 'hide', 'puzzle', 'dots', 'letters', 'math', 'speak', 'sentence', 'fishing'] },
+  { id: 'make', emoji: '🎨', label: 'משחקי יצירה', ids: ['coloring', 'music', 'story', 'laundry'] }
 ];
 
 const App = {
@@ -21,7 +21,8 @@ const App = {
     this.paintCats();
     const t = $('#tiles'); t.innerHTML = '';
     const cat = CATS.find(c => c.id === this.cat) || CATS[0];
-    const list = GAMES.filter(g => !cat.ids || cat.ids.includes(g.id));
+    // משחק עם hidden נפתח מתוך משחק אחר (ציור מתוך דפי צביעה, בוקר טוב ומה לובשים מתוך היום שלי)
+    const list = GAMES.filter(g => !g.hidden && (!cat.ids || cat.ids.includes(g.id)));
     const prog = Store.get('progress', {});
     list.forEach((g, i) => {
       const got = prog[g.id] || 0;

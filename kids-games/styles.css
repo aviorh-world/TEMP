@@ -817,14 +817,6 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .pz-piece canvas{width:100%;height:100%;border-radius:8px;display:block}
 
 /* ================= עקבי אחרי הצבעים ================= */
-.sm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;background:radial-gradient(circle at 50% 40%,#fff,#ffe8ec)}
-.sm-top{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px}
-.sm-status{font-size:clamp(22px,4.6vmin,34px);min-height:1.3em}
-.sm-board{flex:1;min-height:0;aspect-ratio:1;max-width:96vw;display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,3vmin,24px);padding:10px 10px max(16px,env(safe-area-inset-bottom))}
-.sm-pad{border-radius:36px;background:color-mix(in srgb,var(--c) 55%,#fff);box-shadow:0 10px 0 color-mix(in srgb,var(--c) 70%,#000);font-size:clamp(46px,11vmin,90px);transition:transform .08s,filter .08s;touch-action:none}
-.sm-pad.lit{background:var(--c);filter:brightness(1.25);transform:scale(1.05);box-shadow:0 0 0 8px #fff,0 0 40px 12px var(--c)}
-.sm-pad span{display:inline-block;transition:transform .15s}
-.sm-pad.lit span{transform:scale(1.25) rotate(-8deg)}
 
 /* ================= החנות ================= */
 .sp{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(#fff3e0 0 60%,#ffd7a8 60%)}
@@ -908,12 +900,6 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .sl-bubble{background:#fff;border-radius:24px;padding:10px 20px;font-size:clamp(22px,4.6vmin,34px);box-shadow:var(--shadow);animation:popIn .5s 2.6s cubic-bezier(.3,1.7,.5,1) both}
 
 /* ================= הנחש הרעב ================= */
-.sn{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;background:#e9fbd8;touch-action:none}
-.sn-hud{padding:8px}
-.sn-hud span{background:#fff;border-radius:22px;padding:6px 16px;font-size:clamp(20px,4vmin,28px);box-shadow:var(--shadow)}
-.sn canvas{flex:1;min-height:0;width:100%;touch-action:none}
-.sn-pad{padding:6px 0 max(10px,env(safe-area-inset-bottom))}
-@media (orientation:landscape){.sn{display:grid;grid-template-columns:1fr auto;grid-template-rows:auto minmax(0,1fr)}.sn-hud{grid-column:1/-1;justify-self:center}.sn canvas{grid-row:2;grid-column:1;height:100%}.sn-pad{grid-row:2;grid-column:2;align-self:center;padding:0 18px}}
 
 /* ================= סיפור – ציור מלא על כל המסך ================= */
 .st2{position:absolute;inset:0;overflow:hidden}
@@ -952,20 +938,8 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .lt-ex-word{position:relative}
 .lt-ex-word small{position:absolute;bottom:2px;left:2px;font-size:14px;opacity:.5}
 
-/* garden + laundry + stalls + clinic wards */
-.gd{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(#bfe9ff,#fff 42%,#8fdb7e 42%)}
-.gd-pots{flex:1;display:flex;align-items:flex-end;justify-content:center;gap:clamp(8px,3vw,28px);padding:12px}
-.gd-pot{width:clamp(88px,20vw,150px);height:clamp(140px,28vh,220px);border-radius:28px;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;font-size:clamp(54px,12vw,90px)}
-.gd-plant{font-size:.8em;min-height:1.1em;transition:transform .4s}
-/* עציץ ריק מצויר (האימוג'י 🪴 כבר מראה צמח לפני ששתלו) */
-.gd-base{display:block;position:relative;width:.95em;height:.72em;margin-top:-.08em;background:linear-gradient(180deg,#e07a4f,#b9542f);clip-path:polygon(0 0,100% 0,86% 100%,14% 100%);border-radius:0 0 .12em .12em}
-.gd-base::before{content:'';position:absolute;left:-.05em;right:-.05em;top:0;height:.2em;background:#c8643c;border-radius:.06em;box-shadow:inset 0 -.05em 0 rgba(0,0,0,.12)}
-.gd-base::after{content:'';position:absolute;left:.2em;right:.2em;top:.32em;height:.1em;border-radius:1em;background:var(--pc,#ff70a6);opacity:.55}
+/* laundry + stalls + clinic wards */
 
-.gd-plant.s1,.gd-plant.s2,.gd-plant.s3{animation:popIn .4s}
-.gd-tools{display:flex;justify-content:center;gap:16px;padding:12px 12px max(16px,env(safe-area-inset-bottom));background:rgba(255,255,255,.7)}
-.gd-tools button{width:clamp(76px,16vw,110px);height:clamp(76px,16vw,110px);border-radius:28px;background:#fff;box-shadow:0 7px 0 #b7e4a8;font-size:clamp(36px,8vw,56px)}
-.gd-tools button.on{box-shadow:0 0 0 5px #55a630,0 7px 0 #b7e4a8}
 .ld{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(#e7f6ff,#fff)}
 .ld h3{margin:8px 0 0;text-align:center;font-size:clamp(28px,6vmin,42px)}
 .ld-floor{position:relative;flex:1}
@@ -1133,8 +1107,6 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
   .spk-word{font-size:clamp(23px,5vmin,34px)}
   .spk-choices{gap:8px}
   .spk-choices button{font-size:clamp(42px,11vmin,72px);width:clamp(64px,18vw,100px);height:clamp(56px,15vh,76px)}
-  .gd-tools{gap:10px;padding:4px 8px max(4px,env(safe-area-inset-bottom))}
-  .gd-tools button{width:clamp(56px,12vh,72px);height:clamp(56px,12vh,72px);border-radius:20px;font-size:clamp(32px,8vh,44px)}
   .mu-drums{width:min(94vw,50vh);gap:clamp(8px,2vmin,16px)}
   .mu-piano{height:min(62vh,100%);max-height:100%}
   .mu-stage{min-height:0}
@@ -1248,3 +1220,33 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .fi-bucket.bump{animation:bump .4s}
 .fi-cnt{position:absolute;top:-6px;right:-6px;min-width:30px;height:30px;padding:0 6px;border-radius:15px;background:#ff5d8f;color:#fff;font-size:18px;display:grid;place-items:center}
 @media (orientation:landscape) and (max-height:520px){.fi-top{flex-direction:row;justify-content:center;gap:16px;padding:4px 10px}.fi-ask{min-height:52px}}
+
+/* ===== היום שלי: שני כרטיסים גדולים ומונפשים ===== */
+.md{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding:16px;background:linear-gradient(#ffe9cf,#f3faff 60%,#d9f2c4)}
+.md-cards{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(16px,4vmin,40px);width:100%}
+.md-card{position:relative;width:min(42vw,46vh,340px);aspect-ratio:3/4;border-radius:36px;overflow:hidden;background:#fff;
+  box-shadow:0 10px 0 color-mix(in srgb,var(--c) 65%,#000),0 18px 30px rgba(0,0,0,.12);display:flex;flex-direction:column;
+  animation:spIn .7s calc(var(--i)*.15s) cubic-bezier(.3,1.5,.5,1) both;transition:transform .2s}
+.md-card:active{transform:translateY(6px) scale(.98)}
+.md-card.go{transform:scale(1.06)}
+.md-art{position:relative;flex:1;overflow:hidden}
+.md-morning .md-art{background:linear-gradient(#ffd6a5 0%,#ffeccc 55%,#fff7e8)}
+.md-weather .md-art{background:linear-gradient(#a8dcff,#e3f4ff 70%,#f6fbff)}
+.md-sun{position:absolute;left:50%;bottom:-18%;width:62%;aspect-ratio:1;margin-left:-31%;border-radius:50%;
+  background:radial-gradient(circle,#fff3b0 0 40%,#ffc94d 41% 60%,rgba(255,201,77,0) 61%);animation:mdRise 6s ease-in-out infinite alternate}
+.md-cloud{position:absolute;top:14%;left:-30%;width:60%;height:22%;border-radius:999px;background:#fff;opacity:.9;
+  box-shadow:30px -14px 0 -4px #fff,60px 0 0 -8px #fff;animation:mdDrift 14s linear infinite}
+.md-art span{position:absolute;font-size:clamp(40px,10vmin,84px);line-height:1;animation:mdBob 3.2s ease-in-out infinite}
+.md-a{left:12%;top:22%}
+.md-b{right:12%;top:40%;animation-delay:-1s !important}
+.md-c{left:30%;bottom:10%;animation-delay:-2s !important}
+.md-name{padding:10px 8px 14px;font-size:clamp(24px,5.2vmin,40px);color:color-mix(in srgb,var(--c) 70%,#000);background:#fff}
+.md-star,.md-lock{position:absolute;top:10px;inset-inline-end:12px;font-size:clamp(18px,3.6vmin,26px);background:#fff;border-radius:20px;padding:2px 10px;box-shadow:var(--shadow)}
+.md-lock{inset-inline-end:auto;inset-inline-start:12px}
+@keyframes mdRise{to{transform:translateY(-22%)}}
+@keyframes mdDrift{to{transform:translateX(260%)}}
+@keyframes mdBob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-10%) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.md-card,.md-sun,.md-cloud,.md-art span{animation:none !important}}
+
+/* ציור חופשי: כרטיס נוסף בבחירת השלבים של דפי צביעה */
+.lv-node.lv-extra{background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--xc) 18%,#fff));box-shadow:0 0 0 3px color-mix(in srgb,var(--xc) 55%,#fff),var(--shadow)}

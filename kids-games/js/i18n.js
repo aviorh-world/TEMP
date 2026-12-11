@@ -296,6 +296,7 @@ const I18n = {
     ['אוכלים ארוחת בוקר', 'Eat breakfast', 'Desayunar'],
     ['בוקר שלם', 'The whole morning', 'Toda la mañana'],
     ['מה לובשים', 'What to wear', 'Qué ponerse'],
+    ['היום שלי', 'My day', 'Mi día'],
     ['מה לובשים היום?', 'What shall we wear today?', '¿Qué nos ponemos hoy?'],
     ['יום שמש! חולצה כובע ומכנסיים קצרים', 'Sunny day! A shirt, a hat and shorts', '¡Día de sol! Camiseta, gorra y pantalón corto'],
     ['יום גשם! מעיל מטרייה ומגפיים', 'Rainy day! A coat, an umbrella and boots', '¡Día de lluvia! Abrigo, paraguas y botas'],

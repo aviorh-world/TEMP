@@ -37,8 +37,15 @@ const Levels = {
         <span class="lv-st">${'⭐'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}</span>
       </button>`;
     }).join('');
-    root.innerHTML = `<div class="lv-path"><h3>${typeof I18n !== 'undefined' ? I18n.t('בחרי שלב') : 'בחרי שלב'}</h3><div class="lv-nodes">${nodes}</div></div>`;
-    $$('.lv-node', root).forEach(b => b.onclick = () => {
+    // משחק קרוב שמוסתר מהתפריט (למשל ציור חופשי בתוך דפי צביעה) מופיע ככרטיס נוסף אחרי השלבים
+    const ex = g.extra && GAMES.find(x => x.id === g.extra);
+    const exNode = ex ? `<button class="lv-node lv-extra" style="--i:${g.levels.length};--xc:${ex.color}">
+        <span class="lv-em">${ex.emoji}</span><b>${typeof I18n !== 'undefined' ? I18n.t(ex.name) : ex.name}</b>
+        <span class="lv-st">${Access.canPlay(ex.id) ? '✨' : '🔒'}</span></button>` : '';
+    root.innerHTML = `<div class="lv-path"><h3>${typeof I18n !== 'undefined' ? I18n.t('בחרי שלב') : 'בחרי שלב'}</h3><div class="lv-nodes">${nodes}${exNode}</div></div>`;
+    const xb = $('.lv-extra', root);
+    if (xb) xb.onclick = () => { Sound.init(); Sound.pop(); App.open(ex); };
+    $$('.lv-node[data-i]', root).forEach(b => b.onclick = () => {
       Sound.init();
       const i = +b.dataset.i;
       if (!this.unlocked(g, i)) { Sound.boing(); b.classList.add('shake'); Voice.say('קודם השלב הקודם'); return; }
