@@ -906,7 +906,8 @@ const I18n = {
     ['ורודים', 'pink', 'rosas'],
     ['שני', 'two', 'dos'],
     ['שלושה', 'three', 'tres'],
-    ['ארבעה', 'four', 'cuatro']
+    ['ארבעה', 'four', 'cuatro'],
+    ['עוד מילה!', 'Another word!', '¡Otra palabra!']
   ],
   phrases: { en: {}, es: {} },
 
