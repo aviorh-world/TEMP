@@ -1,4 +1,4 @@
-/* ElevenLabs (eleven_v3) recordings for English and Spanish. Checked before audio/voices-lang.js (Piper). See audio/VOICES.md */
+/* ElevenLabs (eleven_v3) recordings for English and Spanish, written by tools/make-voice-lang.mjs. See audio/VOICES.md */
 window.VOICE_LANG_EL = {
  "en": {
   "My Games": "el/en/c1141c8fbb8293.mp3",
