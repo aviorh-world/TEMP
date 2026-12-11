@@ -25,6 +25,7 @@ const WEATHER = {
 };
 
 registerGame({
+  hidden: true,
   id: 'weather', name: 'מה לובשים', emoji: '🌦️', color: '#4cc9f0', say: 'מה לובשים היום?',
   levels: WEATHER.days.map(d => ({ name: d.name, emoji: d.emoji })),
   lines: ['מה לובשים היום?', 'יום שמש! חולצה כובע ומכנסיים קצרים', 'יום גשם! מעיל מטרייה ומגפיים', 'יום קר! מעיל צעיף כפפות ומגפיים', 'יום עם רוח! מעיל כובע וצעיף', 'זה לא להיום', 'מוכנים לצאת!'],

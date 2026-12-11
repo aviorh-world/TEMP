@@ -82,19 +82,17 @@ const LIFE_THEMES = {
   tower: { pose: 'cheer', wear: '', top: '#d7e4ff', mid: '#f2f6ff', ground: '#c9d6ff', props: ['☁️', '⭐', '🏰'], fx: 'sun' },
   adventure: { pose: 'cheer', wear: '', top: '#ffd8c2', mid: '#fff4ea', ground: '#8fd176', props: ['🍄', '🍓', '🏠'], fx: 'sun' },
   puzzle: { pose: 'think', wear: '', top: '#e7fff4', mid: '#fff8ee', ground: '#b7ebc8', props: ['🧩', '🖼️', '✨'], fx: '' },
-  simon: { pose: 'dance', wear: '', top: '#ffe8ec', mid: '#fff6f8', ground: '#ffd0d8', props: ['🐞', '🐸', '🐥'], fx: '' },
   shop: { pose: 'wave', wear: 'wear-cap', top: '#fff1dc', mid: '#fff8ee', ground: '#f0c08a', props: ['🍎', '🍌', '🥕'], fx: 'sun' },
   feelings: { pose: 'idle', wear: '', top: '#ffe8df', mid: '#fff5f8', ground: '#ffd0c8', props: ['💖', '🤗', '⭐'], fx: 'sun' },
   story: { pose: 'listen', wear: '', top: '#efe7ff', mid: '#f7f2ff', ground: '#e4d8ff', props: ['📖', '🌙', '✨'], fx: 'stars' },
   salad: { pose: 'eat', wear: '', top: '#e5ffd8', mid: '#f4ffee', ground: '#8fd176', props: ['🍅', '🥒', '🥕'], fx: 'sun' },
-  snake: { pose: 'cheer', wear: '', top: '#e7ffd4', mid: '#f4ffea', ground: '#9be07a', props: ['🐍', '🍎', '🌿'], fx: '' },
   math: { pose: 'point', wear: '', top: '#c5ecff', mid: '#f3fbff', ground: '#b6e38a', props: ['🐄', '🐑', '➕'], fx: 'sun' },
   echo: { pose: 'listen', wear: '', top: '#dcfbe0', mid: '#f4fff5', ground: '#b9ecb0', props: ['🦜', '🐮', '🎤'], fx: '' },
   speak: { pose: 'listen', wear: '', top: '#d5f3ff', mid: '#f5fcff', ground: '#c6e7ff', props: ['🐱', '🍎', '🗣️'], fx: '' },
   sentence: { pose: 'talk', wear: '', top: '#d7f4ff', mid: '#f6fcff', ground: '#c9e8ff', props: ['👀', '🐶', '🍎'], fx: '' },
   morning: { pose: 'stretch', wear: 'wear-pjs', top: '#ffe7c4', mid: '#fff6ea', ground: '#e7c08a', props: ['🛏️', '☀️', '🧸'], fx: 'sun' },
+  myday: { pose: 'wave', wear: '', top: '#ffe9cf', mid: '#f3faff', ground: '#c7e9a8', props: ['🌅', '☀️', '🧥'], fx: 'sun' },
   weather: { pose: 'wave', wear: '', top: '#c6ecff', mid: '#fff8e4', ground: '#b7e38a', props: ['☀️', '🧥', '☂️'], fx: 'sun' },
-  garden: { pose: 'point', wear: '', top: '#bfe9ff', mid: '#f3fff0', ground: '#8fdb7e', props: ['🌱', '🌷', '💧'], fx: 'sun' },
   laundry: { pose: 'point', wear: '', top: '#e7f6ff', mid: '#f7fbff', ground: '#d5ecff', props: ['🧦', '🧺', '✨'], fx: '' },
   fishing: { pose: 'point', wear: 'wear-cap', top: '#c5ecff', mid: '#eefaff', ground: '#7fd0f0', props: ['🐟', '🎣', '🫧'], fx: 'sun' }
 };
@@ -112,9 +110,9 @@ const PLAY_PROPS = {
   feelings: ['💖', '⭐', '🤗', '✨'],
   morning: ['✨', '🌤️', '💤', '⭐'],
   weather: ['✨', '☁️', '🍃', '⭐'],
+  myday: ['✨', '🌤️', '⭐', '🧦'],
   memory: ['✨', '💜', '⭐', '🃏'],
   shapes: ['✨', '⭐', '🔷', '💛'],
-  simon: ['✨', '🐞', '🐸', '🐥'],
   diff: ['🔍', '✨', '⭐', '🖼️'],
   hide: ['✨', '🌳', '⭐', '🐰'],
   puzzle: ['✨', '🧩', '⭐', '🖼️'],
@@ -127,20 +125,18 @@ const PLAY_PROPS = {
   cars: ['✨', '🏁', '⭐', '💨'],
   tower: ['✨', '☁️', '⭐', '🏰'],
   adventure: ['✨', '🍄', '⭐', '🍓'],
-  snake: ['✨', '🍎', '⭐', '🍃'],
   maze: ['✨', '🧀', '⭐', '🐭'],
   balloons: ['✨', '🎈', '⭐', '🎉'],
   coloring: ['✨', '🖍️', '⭐', '🌈'],
   paint: ['✨', '🖌️', '⭐', '🎨'],
   music: ['✨', '🎵', '⭐', '🎶'],
   story: ['✨', '📖', '⭐', '🌙'],
-  garden: ['✨', '🌱', '💧', '🌷'],
   laundry: ['✨', '🧦', '🧺', '💧'],
   fishing: ['✨', '🐟', '🫧', '⭐']
 };
 
-const LIFE_SLIM = new Set(['cars', 'tower', 'adventure', 'snake', 'salad', 'paint', 'story', 'balloons', 'princess', 'dog', 'puzzle', 'echo']);
-const LIFE_TALL = new Set(['feelings', 'speak', 'sentence', 'math', 'simon', 'garden', 'laundry']);
+const LIFE_SLIM = new Set(['cars', 'tower', 'adventure', 'salad', 'paint', 'story', 'balloons', 'princess', 'dog', 'puzzle', 'echo']);
+const LIFE_TALL = new Set(['feelings', 'speak', 'sentence', 'math', 'laundry']);
 const LIFE_OWN = new Set(['morning', 'weather']);
 
 const Life = {

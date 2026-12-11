@@ -1,6 +1,7 @@
 'use strict';
 /* 🎨 ציור חופשי – מכחול, קשת, מדבקות, מחק, ביטול ושמירה */
 registerGame({
+  hidden: true,
   id: 'paint', name: 'ציור', emoji: '🎨', color: '#2ec4b6', say: 'ציור! ציירי מה שבא לך',
   levels: [
     { name: 'חופשי', emoji: '🎨' },

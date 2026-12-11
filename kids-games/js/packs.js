@@ -11,7 +11,6 @@ const PACKS = {
   'stall-flowers': { premium: true },
   'song-book': { premium: true },
   'album-seasons': { premium: true },
-  garden: { premium: true },
   laundry: { premium: true }
 };
 function packOpen(id) {
