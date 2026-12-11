@@ -1,34 +1,31 @@
-# RouterQA · דף המייל
+# RouterQA · דף המייל (Google Apps Script)
 
-דף אחד (`index.html`) ששולח פקודות RouterQA כמיילים אמיתיים מה-Gmail שלך לתיבת ה-SH, ומציג את התשובות. הכול רץ בדפדפן: אין שרת, ואין סודות בריפו.
+דף ששולח פקודות RouterQA כמיילים אמיתיים מה-Gmail שלך לתיבת ה-SH, ומציג את התשובות. הוא רץ בתוך חשבון ה-Google שלך כ-Apps Script: בלי Google Cloud, בלי Client ID ובלי שרת.
 
-## הגדרה חד-פעמית ב-Google Cloud (בערך 10 דקות)
+## התקנה (פעם אחת, בערך 3 דקות)
 
-1. נכנסים ל-[Google Cloud Console](https://console.cloud.google.com/) עם חשבון ה-Gmail שממנו שולחים, ויוצרים פרויקט חדש (למשל `routerqa-mail`).
-2. **APIs & Services → Library** → מחפשים **Gmail API** → **Enable**.
-3. **APIs & Services → OAuth consent screen** (נקרא גם Google Auth Platform):
-   - User type: **External**. מצב: **Testing** (לא צריך אימות של Google לשימוש אישי).
-   - שם האפליקציה: `RouterQA mail`, ומייל תמיכה: המייל שלך.
-   - **Data access / Scopes:** מוסיפים `gmail.send` ו-`gmail.readonly`.
-   - **Audience / Test users:** מוסיפים את כתובת ה-Gmail שלך.
-4. **APIs & Services → Credentials → Create credentials → OAuth client ID**:
-   - Application type: **Web application**.
-   - **Authorized JavaScript origins:** `https://aviorh-world.github.io` (ולבדיקה מקומית גם `http://localhost:8000`).
-   - בלי Redirect URIs.
-5. מעתיקים את ה-**Client ID** (מסתיים ב-`.apps.googleusercontent.com`). הוא לא סוד.
+1. נכנסים ל-[script.google.com](https://script.google.com) עם חשבון ה-Gmail שממנו שולחים → **New project** (פרויקט חדש). נותנים לו שם, למשל `RouterQA`.
+2. **Code.gs:** מוחקים את מה שיש בקובץ ומדביקים את התוכן של [`apps-script/Code.gs`](apps-script/Code.gs).
+3. **Index.html:** לוחצים **+** ליד Files → **HTML** → קוראים לקובץ `Index` (בלי הסיומת). מוחקים את מה שיש ומדביקים את התוכן של [`apps-script/Index.html`](apps-script/Index.html).
+4. שומרים (Ctrl+S).
+5. **Deploy → New deployment** → בגלגל השיניים בוחרים **Web app**:
+   - **Execute as:** Me
+   - **Who has access:** Only myself
+   - **Deploy**.
+6. Google יבקש הרשאה: **Authorize access** → בוחרים את החשבון → מופיעה אזהרה "Google hasn't verified this app" → **Advanced** → **Go to RouterQA (unsafe)** → **Allow**. האזהרה מופיעה כי זה סקריפט אישי שלך, לא אפליקציה מפורסמת.
+7. מעתיקים את ה-**Web app URL** (מסתיים ב-`/exec`). זה הקישור לאתר שלך. כדאי לשמור אותו כסימנייה או כקיצור דרך במסך הבית של הטלפון.
 
-## הפעלה
+בכניסה הראשונה הדף פותח את ההגדרות: כתובת תיבת ה-SH, PIN, ואם רוצים גם רשימת סביבות וסוויטות.
 
-1. פותחים את הדף: `https://aviorh-world.github.io/TEMP/routerqa/` (אחרי שהקוד ממוזג לענף ש-GitHub Pages מפרסם).
-2. **הגדרות** → מדביקים Client ID, כתובת תיבת ה-SH, PIN, ואופציונלית רשימת סביבות וסוויטות.
-3. **התחבר ל-Gmail** → מאשרים את שתי ההרשאות (שליחה וקריאה). Google יציג אזהרה "האפליקציה לא אומתה", כי היא במצב Testing. ממשיכים דרך **Advanced → Go to RouterQA mail**.
+## עדכון הקוד בהמשך
 
-בדיקה מקומית: מתוך התיקייה מריצים `python3 -m http.server 8000` ופותחים `http://localhost:8000/`.
+מדביקים את הקוד החדש, שומרים, ואז **Deploy → Manage deployments** → עיפרון → **Version: New version** → **Deploy**. הקישור נשאר אותו קישור.
 
 ## מה חשוב לדעת
 
-- **חיבור מחדש:** האסימון של Google תקף לשעה ונשמר בזיכרון בלבד. אחרי שעה, או אחרי פתיחה מחדש של הדף, צריך ללחוץ פעם אחת על "התחבר מחדש". במצב Testing, Google מבקש הסכמה מלאה מחדש בערך פעם בשבוע.
-- **PIN:** נשמר ב-`localStorage` של הדפדפן (או נשאל בכל שליחה, לפי ההגדרות). ה-PIN נמצא בנושא של כל מייל, ולכן גם ב-Sent של Gmail (נקודה 13.1 באפיון).
-- **הרשאת קריאה:** `gmail.readonly` נותנת גישה לכל התיבה. הדף מציג רק הודעות מכתובת ה-SH עם `replyMatch` בנושא, אבל ההגבלה היא בקוד, לא אצל Google.
-- **שיוך תשובות ומעקב ריצה:** התשובה משויכת לפקודה לפי שרשור, מזהים משותפים בנושא, או סוג הפקודה. קוד ריצה למעקב STATUS מזוהה אוטומטית מתשובת "ריצה התחילה" (מילה כמו `code`/`קוד`/`run` ואחריה מזהה עם ספרה). אם הפורמט האמיתי של RouterQA שונה, צריך לעדכן את `extractCode` ואת `classify` בקובץ.
-- **נעילה:** אחרי 30 דקות בלי פעילות הדף ננעל, חוץ מכשיש ריצה במעקב.
+- **הרשאות:** Apps Script מבקש גישה מלאה ל-Gmail, כי כך עובד שירות ה-Gmail שלו. הקוד רק שולח לכתובת ה-SH וקורא הודעות של RouterQA. ההגבלה הזו נאכפת בקוד הסקריפט, בצד השרת: הנמען קבוע, נושא חייב להתחיל ב-`RQA`, ופתיחה של הודעה שלא שייכת ל-RouterQA נחסמת.
+- **PIN:** נשמר בהגדרות הפרטיות של הסקריפט בחשבון Google שלך, ולא בדפדפן. הוא מוכנס לנושא רק ברגע השליחה. במצב "לשאול בכל שליחה" הוא לא נשמר בכלל. כמו קודם, ה-PIN מופיע בנושא המייל ולכן גם ב-Sent של Gmail.
+- **הגדרות:** נשמרות בחשבון Google, ולכן זהות בטלפון ובמחשב.
+- **כמה חשבונות Google בדפדפן:** אם הדף מציג שגיאה, פתחו אותו בחלון שבו מחוברים רק לחשבון ששולח (או בחלון גלישה בסתר).
+- **מעקב ריצה:** מעקב STATUS אוטומטי כל 3 דקות פועל רק כשהדף פתוח. קוד הריצה מזוהה מתשובת "ריצה התחילה". אם הפורמט האמיתי של RouterQA שונה, צריך לעדכן את `extractCode` ואת `classify` ב-`Index.html`.
+- **מגבלות של Google:** בחשבון Gmail רגיל אפשר לשלוח עד כ-100 מיילים ביום דרך Apps Script.

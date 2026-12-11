@@ -1,10 +1,7 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="he" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="referrer" content="no-referrer">
-<title>RouterQA · מייל</title>
 <style>
 :root{
   --bg:#f4f6f9; --card:#ffffff; --ink:#1b2430; --muted:#64707f; --line:#dde2e9;
@@ -93,7 +90,6 @@ pre.body{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;max-h
 .steps{margin:0;padding-inline-start:20px}
 .ids{display:flex;gap:6px;flex-wrap:wrap}
 </style>
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 </head>
 <body>
 <header class="bar">
@@ -105,13 +101,13 @@ pre.body{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;max-h
 <main>
   <section class="card" id="setup" hidden>
     <h2>הגדרה ראשונית</h2>
-    <p class="muted">כדי לשלוח מה-Gmail שלך צריך שני דברים בהגדרות: Client ID של Google וכתובת תיבת ה-SH. הוראות ליצירת Client ID נמצאות בקובץ README שליד הדף.</p>
+    <p class="muted">חסרה כתובת תיבת ה-SH. פתח את ההגדרות והזן אותה, יחד עם ה-PIN.</p>
     <button class="primary" id="btnSetup">פתח הגדרות</button>
   </section>
 
   <section class="card to row between">
     <div><span class="muted">אל:</span> <b id="toAddr">—</b> <span class="badge">נעול</span></div>
-    <div class="row"><span id="acct" class="small muted"></span><button class="primary" id="btnConnect">התחבר ל-Gmail</button></div>
+    <span id="acct" class="small muted"></span>
   </section>
 
   <section class="card">
@@ -136,13 +132,6 @@ pre.body{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;max-h
 
 <div id="banner" aria-live="polite"></div>
 <dialog id="dlg"></dialog>
-<div id="lock" hidden>
-  <div class="lockbox">
-    <h2>הדף ננעל</h2>
-    <p class="muted">עברו 30 דקות בלי פעילות. התחבר מחדש כדי להמשיך.</p>
-    <button class="primary" id="btnUnlock">התחבר מחדש</button>
-  </div>
-</div>
 
 <script>
 'use strict';
@@ -167,39 +156,31 @@ function h(tag, attrs, ...kids){
 const put = (el, ...kids) => el.replaceChildren(...kids.flat().filter(k => k != null && k !== false));
 const LS = {
   get(k, d){ try { const v = localStorage.getItem('rqa.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set(k, v){ try { localStorage.setItem('rqa.' + k, JSON.stringify(v)); } catch {} },
-  del(k){ try { localStorage.removeItem('rqa.' + k); } catch {} }
+  set(k, v){ try { localStorage.setItem('rqa.' + k, JSON.stringify(v)); } catch {} }
 };
-const sleep = ms => new Promise(r => setTimeout(r, ms));
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const fmtTime = t => new Date(t).toLocaleString('he-IL', {day:'2-digit', month:'2-digit', hour:'2-digit', minute:'2-digit'});
 const fmtClock = t => new Date(t).toLocaleTimeString('he-IL', {hour:'2-digit', minute:'2-digit'});
-function fmtElapsed(ms){ const m = Math.floor(ms / 60000); return m < 60 ? `${m} דק'` : `${Math.floor(m/60)} ש' ${m%60} דק'`; }
-const utf8 = s => new TextEncoder().encode(s);
-function b64(bytes){ let s = ''; for (let i = 0; i < bytes.length; i += 0x8000) s += String.fromCharCode.apply(null, bytes.subarray(i, i + 0x8000)); return btoa(s); }
-const b64url = bytes => b64(bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
-function fromB64url(s){ s = s.replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '='; const bin = atob(s); const out = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i); return out; }
-function decodeEntities(s){ const t = document.createElement('textarea'); t.innerHTML = s; return t.value; }
-function addrOf(header){ const m = /<([^>]+)>/.exec(header || ''); return (m ? m[1] : (header || '')).trim().toLowerCase(); }
-const isEmail = s => /^[^\s@<>]+@[^\s@<>]+\.[^\s@<>]+$/.test(s || '');
+function fmtElapsed(ms){ const m = Math.max(0, Math.floor(ms / 60000)); return m < 60 ? `${m} דק'` : `${Math.floor(m/60)} ש' ${m%60} דק'`; }
 const splitList = s => (s || '').split(/[,\n]+/).map(x => x.trim()).filter(Boolean);
+const splitIds = s => (s || '').split(/[,\s]+/).map(x => x.trim()).filter(Boolean);
+/* google.script.run as a promise */
+const run = (fn, ...args) => new Promise((res, rej) =>
+  google.script.run.withSuccessHandler(res).withFailureHandler(e => rej(e instanceof Error ? e : new Error(String(e && e.message || e))))[fn](...args));
+const isNetErr = e => !navigator.onLine || /network|networkerror|failed to fetch|connection|timeout/i.test((e && e.message) || '');
+const errText = e => String((e && e.message) || e).replace(/^Exception:\s*/, '');
 
 /* ============ state ============ */
-const DEFAULTS = {clientId:'', sh:'', replyMatch:'RQA', pin:'', pinMode:'save', defaultEnv:'', envs:'', suites:'',
-  days:14, autoRefresh:true, interval:90, autoTrack:true, notify:true};
-let S = Object.assign({}, DEFAULTS, LS.get('settings', {}));
+let C = {sh:'', replyMatch:'RQA', pinMode:'save', defaultEnv:'', envs:'', suites:'', days:14, autoRefresh:true, interval:90, autoTrack:true, hasPin:false, account:''};
 let prefs = Object.assign({env:{}, caseId:'', cat:'run'}, LS.get('prefs', {}));
-let cache = LS.get('cache', []);
+let items = LS.get('cache', []);
 let drafts = LS.get('drafts', []);
 let trackers = LS.get('trackers', []);
 let seenAt = LS.get('seenAt', 0);
-let token = null, tokenExp = 0, tokenClient = null, account = '';
-let lastRefresh = 0, refreshing = false, initialLoaded = false, expiredShown = false, refreshFails = 0;
-let lastActivity = Date.now(), nextRefreshAt = 0;
-const SCOPES = 'https://www.googleapis.com/auth/gmail.send https://www.googleapis.com/auth/gmail.readonly';
-const PIN = '⟨PIN⟩'; // placeholder, replaced at send time
+let loaded = false, lastRefresh = 0, refreshing = false, refreshFails = 0, nextRefreshAt = 0, firstList = true;
+const PIN = '⟨PIN⟩'; // replaced by the server at send time
 
-/* ============ actions (section 3) ============ */
+/* ============ actions (spec section 3) ============ */
 const CATS = [['run','הרצה ובדיקות'],['ask','שאלות ל-Router'],['bug','דפקטים ובאגים'],['inv','חקירה וסיכום'],['info','מידע ועזרה']];
 const ST = {ok:['קיים','b-ok'], partial:['קיים בחלקו','b-warn'], approve:['דורש אישור','b-warn'], needs:['דורש תוספת','b-bad']};
 const F = {
@@ -243,84 +224,6 @@ const ACTIONS = [
   {id:'help', cat:'info', label:'עזרה', st:'ok', f:[], b:() => ({s:`RQA HELP ${PIN}`})},
   {id:'lists', cat:'info', label:'רשימת סוויטות וסביבות', st:'partial', note:'חלק מתשובת HELP.', f:[], b:() => ({s:`RQA HELP ${PIN}`})}
 ];
-const splitIds = s => (s || '').split(/[,\s]+/).map(x => x.trim()).filter(Boolean);
-
-/* ============ PIN masking ============ */
-function maskSubject(s){
-  s = s || '';
-  if (S.pin) s = s.split(S.pin).join('••••');
-  if (/^\s*RQA\s+(RUN|TEST|ASK|AI|HELP)\b/i.test(s) && !/••••\s*$/.test(s)) s = s.replace(/\S+\s*$/, '••••');
-  return s;
-}
-
-/* ============ Google auth ============ */
-function initGis(){
-  if (!S.clientId || !(window.google && google.accounts && google.accounts.oauth2)) return false;
-  tokenClient = google.accounts.oauth2.initTokenClient({
-    client_id: S.clientId, scope: SCOPES, callback: onToken,
-    error_callback: e => toast('החיבור נכשל: ' + (e && (e.message || e.type) || 'שגיאה'))
-  });
-  return true;
-}
-function connect(){
-  if (!S.clientId || !isEmail(S.sh)){ openSettings(); return; }
-  if (!tokenClient && !initGis()){ toast('ספריית Google עדיין נטענת. נסה שוב בעוד רגע.'); return; }
-  if (S.notify && 'Notification' in window && Notification.permission === 'default') Notification.requestPermission();
-  tokenClient.requestAccessToken({prompt: LS.get('consented', false) ? '' : 'consent'});
-}
-async function onToken(r){
-  if (!r || r.error){ toast('החיבור נכשל: ' + (r && r.error || '')); return; }
-  const granted = r.scope || '';
-  if (!granted.includes('gmail.send') || !granted.includes('gmail.readonly')){
-    toast('לא אושרו כל ההרשאות (שליחה וקריאה). התחבר שוב ואשר את שתיהן.');
-  }
-  token = r.access_token; tokenExp = Date.now() + (r.expires_in || 3600) * 1000;
-  expiredShown = false; lastActivity = Date.now(); LS.set('consented', true);
-  $('#lock').hidden = true;
-  try { const p = await api('profile'); account = p.emailAddress || ''; } catch {}
-  render(); await refresh(); flushDrafts();
-}
-function disconnect(){
-  if (token && window.google && google.accounts) google.accounts.oauth2.revoke(token, () => {});
-  token = null; tokenExp = 0; account = ''; LS.del('consented'); render();
-  toast('החשבון נותק.');
-}
-function onExpired(){
-  token = null;
-  if (!expiredShown){ expiredShown = true; toast('החיבור ל-Gmail פג. התחבר מחדש כדי להמשיך.', 'התחבר', connect, true); }
-  render();
-}
-function lockPage(){ token = null; $('#lock').hidden = false; render(); }
-
-/* ============ Gmail API ============ */
-class NoToken extends Error {}
-async function api(path, opts = {}){
-  if (!token || Date.now() > tokenExp - 30000){ if (token) onExpired(); throw new NoToken('not connected'); }
-  const r = await fetch('https://gmail.googleapis.com/gmail/v1/users/me/' + path, {
-    method: opts.method || 'GET', body: opts.body,
-    headers: Object.assign({Authorization: 'Bearer ' + token}, opts.body ? {'Content-Type': 'application/json'} : {})
-  });
-  if (r.status === 401){ onExpired(); throw new NoToken('401'); }
-  if (!r.ok){ const t = await r.text().catch(() => ''); throw new Error(`Gmail ${r.status}: ${t.slice(0, 160)}`); }
-  return r.json();
-}
-const isNetErr = e => e instanceof TypeError || !navigator.onLine;
-function encHeader(s){ return /^[\x20-\x7e]*$/.test(s) ? s : '=?UTF-8?B?' + b64(utf8(s)) + '?='; }
-function buildRaw(subject, body){
-  const lines = [
-    `To: ${S.sh}`, `Subject: ${encHeader(subject)}`, 'MIME-Version: 1.0',
-    'Content-Type: text/plain; charset=UTF-8', 'Content-Transfer-Encoding: base64', '',
-    b64(utf8(body || '')).replace(/.{76}/g, '$&\r\n')
-  ];
-  return b64url(utf8(lines.join('\r\n')));
-}
-async function listIds(q){ const r = await api('messages?maxResults=50&q=' + encodeURIComponent(q)); return r.messages || []; }
-async function mapLimit(arr, n, fn){
-  const out = new Array(arr.length); let i = 0;
-  await Promise.all(Array.from({length: Math.min(n, arr.length)}, async () => { while (i < arr.length){ const k = i++; out[k] = await fn(arr[k]); } }));
-  return out;
-}
-const hdrs = p => Object.fromEntries(((p && p.headers) || []).map(x => [x.name.toLowerCase(), x.value]));
 
 /* ============ classification & association ============ */
 function classify(t){
@@ -336,10 +239,9 @@ const KIND = {error:['שגיאה','b-bad','⚠'], defect:['דפקט','b-warn','�
   started:['ריצה התחילה','b-acc','▶'], answer:['תשובה','b-ok','💬'], reply:['תשובה','b-ok','💬']};
 const STOP = new Set(['rqa','re','fw','fwd','run','test','stop','status','ask','ai','help','all','failed','••••']);
 function tokens(s){
-  const envs = new Set(splitList(S.envs).map(x => x.toLowerCase()));
-  const rm = (S.replyMatch || '').toLowerCase();
-  return (s || '').toLowerCase().split(/[\s,;:()\[\]{}<>"'|]+/)
-    .filter(t => t.length >= 3 && !STOP.has(t) && !envs.has(t) && t !== rm);
+  const envs = new Set(splitList(C.envs).map(x => x.toLowerCase()));
+  const rm = (C.replyMatch || '').toLowerCase();
+  return (s || '').toLowerCase().split(/[\s,;:()\[\]{}<>"'|]+/).filter(t => t.length >= 3 && !STOP.has(t) && !envs.has(t) && t !== rm);
 }
 const verb = s => { const m = /\b(RUN|TEST|STOP|STATUS|ASK|AI|HELP)\b/i.exec(s || ''); return m ? m[1].toUpperCase() : ''; };
 function extractCode(t){
@@ -348,17 +250,18 @@ function extractCode(t){
   return '';
 }
 function associate(){
-  const outs = cache.filter(x => x.dir === 'out').sort((a, b) => a.date - b.date);
-  const ins = cache.filter(x => x.dir === 'in').sort((a, b) => a.date - b.date);
-  outs.forEach(o => { o._replies = []; o._tok = tokens(o.subject); });
+  const outs = items.filter(x => x.dir === 'out').sort((a, b) => a.date - b.date);
+  const ins = items.filter(x => x.dir === 'in').sort((a, b) => a.date - b.date);
+  outs.forEach(o => { o._replies = []; o._tok = tokens(o.subject); if (o.track == null) o.track = /^\s*RQA\s+(RUN|TEST)\b/i.test(o.subject); });
   for (const i of ins){
+    i.kind = i.kind || classify(i.subject + ' ' + (i.snippet || ''));
     const it = tokens(i.subject + ' ' + (i.snippet || ''));
     let best = null;
     for (const o of outs){
       if (o.date > i.date + 60000) continue;
       let score = 0;
       if (o.threadId && o.threadId === i.threadId) score = 3;
-      else if (o.code && (i.subject + ' ' + i.snippet).includes(o.code)) score = 3;
+      else if (o.code && (i.subject + ' ' + (i.snippet || '')).includes(o.code)) score = 3;
       else if (o._tok.some(t => it.includes(t))) score = 2;
       if (score && (!best || score > best.s || (score === best.s && o.date > best.o.date))) best = {o, s: score};
     }
@@ -379,70 +282,42 @@ function outStatus(o){
   if (k === 'started') return ['בתהליך', 'b-acc'];
   return ['התקבל', 'b-ok'];
 }
+function saveCache(){ LS.set('cache', items.map(({_out, _replies, _tok, ...x}) => x)); }
 
 /* ============ refresh ============ */
 async function refresh(manual){
-  if (!token || refreshing) return;
+  if (!loaded || refreshing || !C.sh) return;
   if (manual){ seenAt = Date.now(); LS.set('seenAt', seenAt); }
   refreshing = true; renderStat();
   try {
-    const days = clamp(+S.days || 14, 1, 365);
-    const rm = (S.replyMatch || 'RQA').replace(/"/g, '');
-    const [a, b] = await Promise.all([
-      listIds(`from:(${S.sh}) subject:("${rm}") newer_than:${days}d`),
-      listIds(`in:sent to:(${S.sh}) newer_than:${days}d`)
-    ]);
-    const known = new Set(cache.map(x => x.id)); const fresh = [];
-    for (const [ids, dir] of [[a, 'in'], [b, 'out']]) for (const m of ids) if (!known.has(m.id)){ known.add(m.id); fresh.push([m.id, dir]); }
-    const metas = await mapLimit(fresh, 5, ([id, dir]) =>
-      api(`messages/${id}?format=metadata&metadataHeaders=Subject&metadataHeaders=From&metadataHeaders=To&metadataHeaders=Date`)
-        .then(m => [m, dir]).catch(() => null));
+    const fresh = await run('listMessages');
+    const old = new Map(items.map(x => [x.id, x]));
     const newIn = [];
-    for (const x of metas){
-      if (!x) continue;
-      const [m, dir] = x; const hd = hdrs(m.payload); const subj = hd.subject || '';
-      if (dir === 'in'){
-        if (addrOf(hd.from) !== S.sh.toLowerCase()) continue;
-        if (!subj.toLowerCase().includes((S.replyMatch || 'RQA').toLowerCase())) continue;
-      } else {
-        if (!(hd.to || '').toLowerCase().includes(S.sh.toLowerCase()) || !/^\s*RQA\b/i.test(subj)) continue;
-      }
-      const it = {id: m.id, threadId: m.threadId, dir, subject: dir === 'out' ? maskSubject(subj) : subj, date: +m.internalDate,
-        track: dir === 'out' && /^\s*RQA\s+(RUN|TEST)\b/i.test(subj)};
-      if (dir === 'in'){ it.snippet = decodeEntities(m.snippet || ''); it.kind = classify(subj + ' ' + it.snippet); newIn.push(it); }
-      cache.push(it);
-    }
-    purge(); LS.set('cache', cache);
-    lastRefresh = Date.now(); refreshFails = 0;
-    if (initialLoaded && newIn.length) notifyNew(newIn);
-    initialLoaded = true;
-    associate(); updateTrackers(newIn);
+    items = fresh.map(x => {
+      const prev = old.get(x.id);
+      if (prev){ x.code = prev.code; x.track = prev.track; x.auto = prev.auto; }
+      else if (x.dir === 'in' && !firstList) newIn.push(x);
+      return x;
+    });
+    // keep commands just sent that Gmail search has not indexed yet
+    for (const o of old.values()) if (!items.some(x => x.id === o.id) && o.dir === 'out' && Date.now() - o.date < 5 * 60000) items.push(o);
+    firstList = false; lastRefresh = Date.now(); refreshFails = 0;
+    associate(); updateTrackers(newIn); saveCache();
   } catch (e){
-    if (!(e instanceof NoToken)){
-      refreshFails++;
-      if (refreshFails === 1){ setTimeout(() => refresh(), 30000); }
-      else toast('הרענון נכשל: ' + (isNetErr(e) ? 'אין חיבור לרשת' : e.message));
-    }
+    refreshFails++;
+    if (refreshFails === 1) setTimeout(() => refresh(), 30000);
+    else toast('הרענון נכשל: ' + (isNetErr(e) ? 'אין חיבור לרשת' : errText(e)));
   } finally { refreshing = false; scheduleRefresh(); render(); }
 }
-function scheduleRefresh(){ nextRefreshAt = S.autoRefresh ? Date.now() + clamp(+S.interval || 90, 30, 300) * 1000 : 0; }
-function purge(){
-  const min = Date.now() - clamp(+S.days || 14, 1, 365) * 864e5;
-  cache = cache.filter(x => x.date >= min).sort((a, b) => b.date - a.date).slice(0, 1500);
-}
-function notifyNew(items){
-  if (!S.notify || !('Notification' in window) || Notification.permission !== 'granted') return;
-  const n = new Notification('RouterQA · ' + (items.length > 1 ? `${items.length} תשובות חדשות` : 'תשובה חדשה'), {body: items[0].subject, tag: 'rqa'});
-  n.onclick = () => { window.focus(); n.close(); };
-}
+function scheduleRefresh(){ nextRefreshAt = C.autoRefresh ? Date.now() + clamp(+C.interval || 90, 30, 300) * 1000 : 0; }
 
-/* ============ run tracking (section 6) ============ */
+/* ============ run tracking ============ */
 function updateTrackers(newIn){
   const now = Date.now();
   for (const i of newIn){
     const txt = i.subject + ' ' + (i.snippet || '');
     for (const t of trackers) if (txt.includes(t.code) && (i.kind === 'report' || i.kind === 'error')) t.done = true;
-    if (!S.autoTrack || i.kind !== 'started' || !i._out || !i._out.track) continue;
+    if (!C.autoTrack || i.kind !== 'started' || !i._out || !i._out.track) continue;
     const code = extractCode(txt);
     if (code && !trackers.some(t => t.code === code)){
       trackers.push({code, next: now + 180000, until: now + 3 * 3600e3});
@@ -450,49 +325,45 @@ function updateTrackers(newIn){
     }
   }
   trackers = trackers.filter(t => !t.done && t.until > now);
-  LS.set('trackers', trackers); LS.set('cache', cache);
+  LS.set('trackers', trackers);
 }
 async function runTrackers(){
-  if (!token) return;
   const now = Date.now();
   for (const t of trackers){
     if (t.next > now) continue;
     t.next = now + 180000;
-    await submit({subject: `RQA STATUS ${t.code}`, body: '', action: 'status', auto: true});
+    await submit({subject: `RQA STATUS ${t.code}`, body: '', auto: true});
   }
   trackers = trackers.filter(t => t.until > now); LS.set('trackers', trackers);
 }
 
 /* ============ sending ============ */
-function needsPin(c){ return c.subject.includes(PIN); }
-async function submit(cmd, pinOverride){
-  const pin = pinOverride || S.pin;
-  if (needsPin(cmd) && !pin){ toast('חסר PIN. הגדר אותו בהגדרות.'); return false; }
-  const subject = cmd.subject.split(PIN).join(pin);
+const needsPin = c => c.subject.includes(PIN);
+async function submit(cmd, pin){
   let err = null;
   for (let i = 0; i < 3; i++){
     try {
-      const res = await api('messages/send', {method: 'POST', body: JSON.stringify({raw: buildRaw(subject, cmd.body)})});
-      cache.unshift({id: res.id, threadId: res.threadId, dir: 'out', subject: cmd.subject.split(PIN).join('••••'),
-        date: Date.now(), track: !!cmd.track, auto: !!cmd.auto});
-      LS.set('cache', cache); associate(); render();
+      const res = await run('sendCommand', cmd.subject, cmd.body || '', pin || '');
+      items.unshift({id: res.id, threadId: res.threadId, dir: 'out', subject: cmd.subject.split(PIN).join('••••'),
+        date: res.date, track: !!cmd.track, auto: !!cmd.auto});
+      associate(); saveCache(); render();
       if (!cmd.auto) toast('נשלח.');
       return true;
-    } catch (e){ err = e; if (!isNetErr(e)) break; if (i < 2) await sleep(2000 * (i + 1)); }
+    } catch (e){ err = e; if (!isNetErr(e)) break; if (i < 2) await new Promise(r => setTimeout(r, 2000 * (i + 1))); }
   }
-  if (err instanceof NoToken || isNetErr(err)){
+  if (isNetErr(err)){
     if (!cmd.auto){
       drafts.push({subject: cmd.subject, body: cmd.body || '', track: !!cmd.track, created: Date.now()});
       LS.set('drafts', drafts); render();
-      toast(err instanceof NoToken ? 'לא מחובר ל-Gmail. הפקודה נשמרה בטיוטות.' : 'אין רשת. הפקודה נשמרה בטיוטות ותישלח כשהרשת תחזור.');
+      toast('אין רשת. הפקודה נשמרה בטיוטות ותישלח כשהרשת תחזור.');
     }
-  } else toast('השליחה נכשלה: ' + (err && err.message));
+  } else toast('השליחה נכשלה: ' + errText(err));
   return false;
 }
 async function flushDrafts(){
-  if (!token || !drafts.length || !navigator.onLine) return;
+  if (!drafts.length || !navigator.onLine) return;
   for (const d of drafts.slice()){
-    if (needsPin(d) && !S.pin) continue;
+    if (needsPin(d) && !C.hasPin) continue;
     drafts = drafts.filter(x => x !== d); LS.set('drafts', drafts);
     const before = drafts.length;
     const ok = await submit(d);
@@ -510,12 +381,12 @@ function openAction(a, preset){
   form.append(h('div', {class: 'row between'}, h('h3', {text: a.label}), h('span', {class: 'badge ' + ST[a.st][1], text: ST[a.st][0]})));
   if (a.note) form.append(h('div', {class: 'note info', text: a.note}));
   if (a.st === 'needs') form.append(h('div', {class: 'note bad', text: 'פעולה זו דורשת תוספת בצד RouterQA ועדיין לא תעבוד. אפשר לשלוח, אבל צפויה תשובת שגיאה.'}));
-  const envs = splitList(S.envs), suites = splitList(S.suites);
+  const envs = splitList(C.envs), suites = splitList(C.suites);
   const inputs = {};
   for (const k of a.f){
     const def = F[k];
     let v = preset[k];
-    if (v == null && k === 'env') v = prefs.env[a.id] || prefs.env._last || S.defaultEnv || '';
+    if (v == null && k === 'env') v = prefs.env[a.id] || prefs.env._last || C.defaultEnv || '';
     if (v == null && k === 'caseId') v = prefs.caseId || '';
     let el;
     if (def.area) el = h('textarea', {id: 'f_' + k, value: v || ''});
@@ -556,60 +427,39 @@ function openAction(a, preset){
     if (ack && !ack.checked) fail('_ack', 'נדרש אישור');
     if (bad) return;
     const built = a.b(vals);
-    showPreview(a, vals, {subject: built.s, body: built.body || '', action: a.id, track: !!a.track});
+    showPreview(a, vals, {subject: built.s, body: built.body || '', track: !!a.track});
   });
   put(d, form); if (!d.open) d.showModal();
   const first = form.querySelector('input:not([type=checkbox]),select,textarea'); if (first && !first.value) first.focus();
 }
 function showPreview(a, vals, cmd){
   const d = $('#dlg');
-  const ask = needsPin(cmd) && S.pinMode === 'ask';
+  const ask = needsPin(cmd) && C.pinMode === 'ask';
   const pinIn = ask ? h('input', {type: 'password', id: 'f_pin', autocomplete: 'off'}) : null;
   const box = h('div', {class: 'dlg'},
     h('h3', {text: 'תצוגה מקדימה · ' + a.label}),
     h('div', {class: 'preview'},
-      h('div', {class: 'k', text: 'אל'}), h('div', {class: 'mono', text: S.sh}),
+      h('div', {class: 'k', text: 'אל'}), h('div', {class: 'mono', text: C.sh}),
       h('div', {class: 'k', text: 'נושא'}), h('div', {class: 'mono', text: cmd.subject.split(PIN).join('••••')}),
       cmd.body ? h('div', {class: 'k', text: 'גוף'}) : null, cmd.body ? h('pre', {class: 'body', text: cmd.body}) : null),
-    !token ? h('div', {class: 'note warn', text: 'לא מחובר ל-Gmail. אם תשלח עכשיו, הפקודה תישמר בטיוטות.'}) : null,
-    needsPin(cmd) && !ask && !S.pin ? h('div', {class: 'note bad', text: 'לא הוגדר PIN. הגדר אותו בהגדרות לפני השליחה.'}) : null,
+    needsPin(cmd) && !ask && !C.hasPin ? h('div', {class: 'note bad', text: 'לא הוגדר PIN. הגדר אותו בהגדרות לפני השליחה.'}) : null,
     ask ? h('div', {class: 'field'}, h('label', {for: 'f_pin', text: 'PIN'}), pinIn) : null,
     h('div', {class: 'btns'},
       h('button', {type: 'button', text: 'חזור', onclick: () => openAction(a, vals)}),
       h('button', {type: 'button', class: 'primary', text: 'שלח', onclick: async ev => {
-        const pin = ask ? pinIn.value.trim() : S.pin;
-        if (needsPin(cmd) && !pin){ toast('חסר PIN.'); return; }
+        const pin = ask ? pinIn.value.trim() : '';
+        if (ask && !pin){ toast('חסר PIN.'); return; }
+        if (needsPin(cmd) && !ask && !C.hasPin){ toast('חסר PIN. הגדר אותו בהגדרות.'); return; }
         if (vals.env){ prefs.env[a.id] = vals.env; prefs.env._last = vals.env; }
-        if (vals.caseId != null && a.f.includes('caseId')) prefs.caseId = vals.caseId;
+        if (a.f.includes('caseId')) prefs.caseId = vals.caseId || '';
         LS.set('prefs', prefs);
         ev.target.disabled = true; d.close();
-        if (ask && !token){ toast('במצב "שאלה בכל שליחה" צריך להתחבר לפני השליחה.'); return; }
         await submit(cmd, pin);
       }})));
   put(d, box); if (pinIn) pinIn.focus();
 }
 
 /* ============ message view ============ */
-function partText(p){
-  const out = {plain: '', html: '', files: []};
-  (function walk(x){
-    if (!x) return;
-    const mt = (x.mimeType || '').toLowerCase();
-    if (x.filename && x.body && x.body.attachmentId){ out.files.push({name: x.filename, id: x.body.attachmentId, size: x.body.size, type: mt}); }
-    else if (x.body && x.body.data && (mt === 'text/plain' || mt === 'text/html')){
-      const ct = (hdrs(x)['content-type'] || ''); const cs = (/charset="?([^";]+)/i.exec(ct) || [])[1] || 'utf-8';
-      let txt; try { txt = new TextDecoder(cs).decode(fromB64url(x.body.data)); } catch { txt = new TextDecoder().decode(fromB64url(x.body.data)); }
-      if (mt === 'text/plain') out.plain += txt; else out.html += txt;
-    }
-    (x.parts || []).forEach(walk);
-  })(p);
-  let text = out.plain;
-  if (!text && out.html){
-    const doc = new DOMParser().parseFromString(out.html.replace(/<br\s*\/?>/gi, '\n').replace(/<\/(p|div|tr|li|h\d)>/gi, '\n$&'), 'text/html');
-    text = (doc.body ? doc.body.textContent : '').replace(/\n{3,}/g, '\n\n').trim();
-  }
-  return {text, files: out.files};
-}
 function linkify(text){
   const pre = h('pre', {class: 'body'});
   for (const part of (text || '').split(/(https?:\/\/[^\s<>"']+)/g)){
@@ -633,23 +483,23 @@ async function openMessage(it){
   put(d, box); if (!d.open) d.showModal();
   if (it.date > seenAt){ seenAt = it.date; LS.set('seenAt', seenAt); renderStat(); }
   let m;
-  try { m = await api(`messages/${it.id}?format=full`); }
-  catch (e){ box.lastChild.textContent = e instanceof NoToken ? 'צריך להתחבר ל-Gmail כדי לפתוח את ההודעה.' : 'טעינה נכשלה: ' + e.message; return; }
-  const hd = hdrs(m.payload); const {text, files} = partText(m.payload);
-  const body = it.dir === 'out' ? maskSubject(text) : text;
-  const ids = it.dir === 'in' ? findIds(it.subject + '\n' + text) : [];
-  const code = it.dir === 'in' ? extractCode(it.subject + ' ' + text) : '';
+  try { m = await run('getMessage', it.id); }
+  catch (e){ box.lastChild.textContent = 'טעינה נכשלה: ' + errText(e); return; }
+  const ids = m.dir === 'in' ? findIds(m.subject + '\n' + m.body) : [];
+  const code = m.dir === 'in' ? extractCode(m.subject + ' ' + m.body) : '';
   const act = id => ACTIONS.find(x => x.id === id);
-  put(box, 
-    h('h3', {text: it.dir === 'out' ? maskSubject(hd.subject || it.subject) : (hd.subject || it.subject)}),
-    h('div', {class: 'muted small'}, (it.dir === 'out' ? 'אל: ' + (hd.to || '') : 'מאת: ' + (hd.from || '')), ' · ', fmtTime(it.date)),
-    it._out ? h('div', {class: 'small muted'}, 'שויך לפקודה: ', h('span', {class: 'mono', text: it._out.subject})) : (it.dir === 'in' ? h('span', {class: 'badge', text: 'לא משויכת'}) : null),
-    linkify(body || '(אין תוכן טקסט)'),
-    files.length ? h('div', {class: 'field'}, h('label', {text: 'קבצים מצורפים'}),
-      h('div', {class: 'ids'}, files.map(f => h('button', {type: 'button', text: `${f.name} (${Math.ceil((f.size || 0) / 1024)}KB)`, onclick: ev => downloadAtt(it.id, f, ev.target)})))) : null,
+  const gmailUrl = 'https://mail.google.com/mail/#all/' + encodeURIComponent(m.threadId);
+  put(box,
+    h('h3', {text: m.subject || '(ללא נושא)'}),
+    h('div', {class: 'muted small'}, (m.dir === 'out' ? 'אל: ' + (m.to || '') : 'מאת: ' + (m.from || '')), ' · ', fmtTime(m.date)),
+    it._out ? h('div', {class: 'small muted'}, 'שויך לפקודה: ', h('span', {class: 'mono', text: it._out.subject})) : (m.dir === 'in' ? h('span', {class: 'badge', text: 'לא משויכת'}) : null),
+    linkify(m.body || '(אין תוכן טקסט)'),
+    m.attachments.length ? h('div', {class: 'field'}, h('label', {text: 'קבצים מצורפים'}),
+      h('div', {class: 'ids'}, m.attachments.map(f => h('button', {type: 'button', text: `${f.name} (${Math.ceil((f.size || 0) / 1024)}KB)`, onclick: ev => downloadAtt(m.id, f, ev.target)})))) : null,
     ids.length ? h('div', {class: 'field'}, h('label', {text: 'מזהים בהודעה (לחץ לפעולה)'}),
       h('div', {class: 'ids'}, ids.map(x => h('button', {type: 'button', class: 'chip', text: x, onclick: () => idMenu(x)})))) : null,
     h('div', {class: 'btns'},
+      h('a', {href: gmailUrl, target: '_blank', rel: 'noopener', class: 'small', text: 'פתח ב-Gmail'}),
       code ? h('button', {type: 'button', text: 'מצב ריצה ' + code, onclick: () => openAction(act('status'), {code})}) : null,
       h('button', {type: 'button', class: 'primary', text: 'סגור', onclick: () => d.close()})));
   function idMenu(x){
@@ -665,97 +515,91 @@ async function openMessage(it){
 async function downloadAtt(msgId, f, btn){
   btn.disabled = true;
   try {
-    const r = await api(`messages/${msgId}/attachments/${f.id}`);
-    const url = URL.createObjectURL(new Blob([fromB64url(r.data)], {type: f.type || 'application/octet-stream'}));
-    const a = h('a', {href: url, download: f.name}); document.body.append(a); a.click(); a.remove();
+    const r = await run('getAttachment', msgId, f.i);
+    const bin = atob(r.b64); const bytes = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    const url = URL.createObjectURL(new Blob([bytes], {type: r.type || 'application/octet-stream'}));
+    const a = h('a', {href: url, download: r.name}); document.body.append(a); a.click(); a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10000);
-  } catch (e){ toast('ההורדה נכשלה: ' + e.message); }
+  } catch (e){ toast('ההורדה נכשלה: ' + errText(e) + ' אפשר לפתוח את ההודעה ב-Gmail.'); }
   btn.disabled = false;
 }
 
-/* ============ settings ============ */
+/* ============ settings (stored in your Google account) ============ */
 function openSettings(){
   const d = $('#dlg');
   const fld = (k, label, el, hint) => h('div', {class: 'field'}, h('label', {for: 's_' + k, text: label}), el, hint ? h('div', {class: 'small muted', text: hint}) : null);
-  const inp = (k, attrs) => h('input', Object.assign({id: 's_' + k, value: S[k] == null ? '' : S[k], autocomplete: 'off'}, attrs || {}));
-  const pinEl = inp('pin', {type: 'password'});
+  const inp = (k, attrs) => h('input', Object.assign({id: 's_' + k, value: C[k] == null ? '' : C[k], autocomplete: 'off'}, attrs || {}));
+  const pinEl = h('input', {id: 's_pin', type: 'password', autocomplete: 'off', placeholder: C.hasPin ? 'שמור. השאר ריק כדי לא לשנות' : ''});
+  const modeEl = h('select', {id: 's_pinMode'}, h('option', {value: 'save', text: 'לשמור בחשבון Google שלי'}), h('option', {value: 'ask', text: 'לשאול בכל שליחה (לא נשמר)'}));
+  modeEl.value = C.pinMode;
   const box = h('form', {class: 'dlg', novalidate: true},
     h('h3', {text: 'הגדרות'}),
-    fld('clientId', 'Client ID של Google', inp('clientId', {dir: 'ltr', placeholder: '….apps.googleusercontent.com'}), 'לא סוד. ההוראות ליצירה ב-README.'),
+    h('div', {class: 'small muted', text: 'ההגדרות נשמרות בחשבון Google שלך ומשותפות לכל המכשירים.'}),
     fld('sh', 'כתובת תיבת ה-SH (הנמען הקבוע)', inp('sh', {type: 'email', dir: 'ltr'})),
     fld('replyMatch', 'סימון תשובה בנושא (replyMatch)', inp('replyMatch', {dir: 'ltr'})),
+    fld('pinMode', 'שמירת PIN', modeEl),
     h('div', {class: 'field'}, h('label', {for: 's_pin', text: 'PIN'}),
-      h('div', {class: 'row'}, pinEl, h('button', {type: 'button', text: 'הצג', onclick: ev => { pinEl.type = pinEl.type === 'password' ? 'text' : 'password'; ev.target.textContent = pinEl.type === 'password' ? 'הצג' : 'הסתר'; }}))),
-    fld('pinMode', 'שמירת PIN', (() => { const s = h('select', {id: 's_pinMode'},
-      h('option', {value: 'save', text: 'לשמור במכשיר הזה'}), h('option', {value: 'ask', text: 'לשאול בכל שליחה (לא נשמר)'})); s.value = S.pinMode; return s; })(),
-      'נקודה 13.2: הצפנה בסיסמה עדיין לא ממומשת.'),
+      h('div', {class: 'row'}, pinEl, h('button', {type: 'button', text: 'הצג', onclick: ev => { pinEl.type = pinEl.type === 'password' ? 'text' : 'password'; ev.target.textContent = pinEl.type === 'password' ? 'הצג' : 'הסתר'; }})),
+      h('div', {class: 'small muted', text: 'ה-PIN לא נשלח לדפדפן. הוא נשמר בחשבון Google שלך ומוכנס לנושא רק ברגע השליחה.'})),
     fld('envs', 'סביבות מוכרות (מופרדות בפסיק)', inp('envs', {dir: 'ltr'}), 'אם ריק, כל סביבה מתקבלת.'),
     fld('defaultEnv', 'סביבה ברירת מחדל', inp('defaultEnv', {dir: 'ltr'})),
     fld('suites', 'סוויטות מוכרות (מופרדות בפסיק)', inp('suites', {dir: 'ltr'}), 'אם ריק, כל סוויטה מתקבלת.'),
-    fld('days', 'ימי שמירה במטמון (1–365)', inp('days', {type: 'number', min: 1, max: 365})),
-    h('label', {class: 'check'}, h('input', {type: 'checkbox', id: 's_autoRefresh', checked: S.autoRefresh}), 'רענון אוטומטי'),
+    fld('days', 'כמה ימים אחורה להציג (1–365)', inp('days', {type: 'number', min: 1, max: 365})),
+    h('label', {class: 'check'}, h('input', {type: 'checkbox', id: 's_autoRefresh', checked: C.autoRefresh}), 'רענון אוטומטי'),
     fld('interval', 'מרווח רענון בשניות (30–300)', inp('interval', {type: 'number', min: 30, max: 300})),
-    h('label', {class: 'check'}, h('input', {type: 'checkbox', id: 's_autoTrack', checked: S.autoTrack}), 'מעקב STATUS אוטומטי כל 3 דקות אחרי הרצה'),
-    h('label', {class: 'check'}, h('input', {type: 'checkbox', id: 's_notify', checked: S.notify}), 'התראה בדפדפן כשמגיעה תשובה'),
+    h('label', {class: 'check'}, h('input', {type: 'checkbox', id: 's_autoTrack', checked: C.autoTrack}), 'מעקב STATUS אוטומטי כל 3 דקות אחרי הרצה (כשהדף פתוח)'),
     h('div', {class: 'btns'},
-      h('button', {type: 'button', text: 'נתק חשבון Gmail', onclick: () => { disconnect(); d.close(); }}),
-      h('button', {type: 'button', text: 'נקה מטמון מקומי', onclick: () => { if (confirm('לנקות את המטמון המקומי? המיילים בתיבה לא יימחקו.')){ cache = []; trackers = []; LS.set('cache', cache); LS.set('trackers', trackers); initialLoaded = false; render(); toast('המטמון נוקה.'); } }})),
+      h('button', {type: 'button', text: 'נקה מטמון מקומי', onclick: () => {
+        if (confirm('לנקות את המטמון המקומי? המיילים בתיבה לא יימחקו.')){ items = []; trackers = []; saveCache(); LS.set('trackers', trackers); render(); toast('המטמון נוקה.'); }
+      }})),
     h('div', {class: 'btns'},
       h('button', {type: 'button', text: 'ביטול', onclick: () => d.close()}),
       h('button', {type: 'submit', class: 'primary', text: 'שמור'})));
-  box.addEventListener('submit', e => {
+  box.addEventListener('submit', async e => {
     e.preventDefault();
     const g = k => box.querySelector('#s_' + k);
-    const sh = g('sh').value.trim();
-    if (sh && !isEmail(sh)){ toast('כתובת SH לא תקינה.'); return; }
-    const oldClient = S.clientId, oldSh = S.sh;
-    S = Object.assign(S, {
-      clientId: g('clientId').value.trim(), sh, replyMatch: g('replyMatch').value.trim() || 'RQA',
-      pinMode: g('pinMode').value, envs: g('envs').value.trim(), defaultEnv: g('defaultEnv').value.trim(), suites: g('suites').value.trim(),
-      days: clamp(parseInt(g('days').value, 10) || 14, 1, 365), autoRefresh: g('autoRefresh').checked,
-      interval: clamp(parseInt(g('interval').value, 10) || 90, 30, 300), autoTrack: g('autoTrack').checked, notify: g('notify').checked
-    });
-    S.pin = S.pinMode === 'save' ? pinEl.value.trim() : '';
-    LS.set('settings', S);
-    if (oldClient !== S.clientId){ tokenClient = null; token = null; }
-    if (oldSh.toLowerCase() !== S.sh.toLowerCase()){ cache = []; LS.set('cache', cache); initialLoaded = false; }
-    purge(); LS.set('cache', cache); scheduleRefresh(); d.close(); render();
-    if (token) refresh();
+    const input = {sh: g('sh').value.trim(), replyMatch: g('replyMatch').value.trim(), pinMode: modeEl.value,
+      envs: g('envs').value, defaultEnv: g('defaultEnv').value, suites: g('suites').value, days: g('days').value,
+      autoRefresh: g('autoRefresh').checked, interval: g('interval').value, autoTrack: g('autoTrack').checked};
+    const btn = box.querySelector('button[type=submit]'); btn.disabled = true;
+    try {
+      const oldSh = C.sh;
+      C = await run('saveConfig', input, pinEl.value.trim());
+      if (oldSh.toLowerCase() !== C.sh.toLowerCase()){ items = []; saveCache(); firstList = true; }
+      d.close(); scheduleRefresh(); render(); refresh();
+    } catch (err){ toast('השמירה נכשלה: ' + errText(err)); btn.disabled = false; }
   });
   put(d, box); if (!d.open) d.showModal();
 }
 
 /* ============ rendering ============ */
-function toast(msg, btnText, btnFn, sticky){
-  const t = h('div', {class: 'toast', role: 'status'}, h('span', {text: msg}),
-    btnText ? h('button', {type: 'button', text: btnText, onclick: () => { t.remove(); btnFn(); }}) : h('button', {type: 'button', text: 'סגור', onclick: () => t.remove()}));
+function toast(msg){
+  const t = h('div', {class: 'toast', role: 'status'}, h('span', {text: msg}), h('button', {type: 'button', text: 'סגור', onclick: () => t.remove()}));
   $('#banner').append(t);
-  if (!sticky) setTimeout(() => t.remove(), 6000);
+  setTimeout(() => t.remove(), 6000);
 }
 function renderStat(){
-  const st = $('#stat'); const on = !!token;
-  const newCount = cache.filter(x => x.dir === 'in' && x.date > seenAt).length;
-  put(st, 
-    h('span', {}, h('span', {class: 'dot' + (on ? ' on' : '')}), on ? 'מחובר ל-Gmail' : 'לא מחובר'),
-    on ? h('span', {text: 'אסימון: ' + Math.max(0, Math.round((tokenExp - Date.now()) / 60000)) + ' דק\''}) : null,
+  const newCount = items.filter(x => x.dir === 'in' && x.date > seenAt).length;
+  put($('#stat'),
+    h('span', {}, h('span', {class: 'dot' + (loaded ? ' on' : '')}), loaded ? 'מחובר' : 'טוען…'),
     lastRefresh ? h('span', {text: (refreshing ? 'מרענן… ' : 'רענון: ') + fmtClock(lastRefresh)}) : (refreshing ? h('span', {text: 'מרענן…'}) : null),
     h('span', {text: 'חדשות: ' + newCount}),
     trackers.length ? h('span', {text: 'במעקב: ' + trackers.map(t => t.code).join(', ')}) : null);
-  document.title = (newCount ? `(${newCount}) ` : '') + 'RouterQA · מייל';
 }
 function renderActions(){
-  put($('#cats'), ...CATS.map(([id, label]) => h('button', {type: 'button', class: 'chip' + (prefs.cat === id ? ' sel' : ''), text: label,
+  put($('#cats'), CATS.map(([id, label]) => h('button', {type: 'button', class: 'chip' + (prefs.cat === id ? ' sel' : ''), text: label,
     onclick: () => { prefs.cat = id; LS.set('prefs', prefs); renderActions(); }})));
-  put($('#actions'), ...ACTIONS.filter(a => a.cat === prefs.cat).map(a =>
+  put($('#actions'), ACTIONS.filter(a => a.cat === prefs.cat).map(a =>
     h('button', {type: 'button', class: 'act', onclick: () => openAction(a)}, h('span', {text: a.label}), h('span', {class: 'badge ' + ST[a.st][1], text: ST[a.st][0]}))));
 }
 function renderDrafts(){
-  put($('#drafts'), ...drafts.map(d => h('div', {class: 'draft'},
+  put($('#drafts'), drafts.map(d => h('div', {class: 'draft'},
     h('div', {}, h('div', {class: 'mono small', text: d.subject.split(PIN).join('••••')}), h('div', {class: 'small', text: 'טיוטה · ' + fmtTime(d.created)})),
     h('div', {class: 'row'},
       h('button', {type: 'button', text: 'שלח עכשיו', onclick: async () => {
-        let pin = S.pin;
-        if (needsPin(d) && !pin){ pin = (prompt('PIN:') || '').trim(); if (!pin) return; }
+        let pin = '';
+        if (needsPin(d) && C.pinMode === 'ask'){ pin = (prompt('PIN:') || '').trim(); if (!pin) return; }
         drafts = drafts.filter(x => x !== d); LS.set('drafts', drafts); renderDrafts();
         await submit(d, pin);
       }}),
@@ -765,13 +609,13 @@ function renderList(){
   associate();
   const q = $('#q').value.trim().toLowerCase();
   const from = $('#qFrom').value ? new Date($('#qFrom').value + 'T00:00').getTime() : 0;
-  const items = cache.filter(x => x.date >= from && (!q || (x.subject + ' ' + (x.snippet || '')).toLowerCase().includes(q))).sort((a, b) => b.date - a.date);
+  const shown = items.filter(x => x.date >= from && (!q || (x.subject + ' ' + (x.snippet || '')).toLowerCase().includes(q))).sort((a, b) => b.date - a.date);
   const list = $('#list');
-  if (!items.length){
-    put(list, h('div', {class: 'empty', text: !token && !cache.length ? 'התחבר ל-Gmail כדי לראות פקודות ותשובות.' : (q || from ? 'אין תוצאות לחיפוש.' : 'אין עדיין פקודות או תשובות.')}));
+  if (!shown.length){
+    put(list, h('div', {class: 'empty', text: !loaded ? 'טוען…' : (q || from ? 'אין תוצאות לחיפוש.' : 'אין עדיין פקודות או תשובות.')}));
     return;
   }
-  put(list, ...items.slice(0, 300).map(it => {
+  put(list, shown.slice(0, 300).map(it => {
     let icon, badges = [], meta;
     if (it.dir === 'out'){
       const [t, c] = outStatus(it);
@@ -791,39 +635,33 @@ function renderList(){
   }));
 }
 function render(){
-  const ready = S.clientId && isEmail(S.sh);
-  $('#setup').hidden = !!ready;
-  $('#toAddr').textContent = S.sh || '—';
-  $('#acct').textContent = account;
-  $('#btnConnect').textContent = token ? 'מחובר' : (LS.get('consented', false) ? 'התחבר מחדש' : 'התחבר ל-Gmail');
-  $('#btnConnect').disabled = !!token;
-  $('#btnRefresh').disabled = !token || refreshing;
+  $('#setup').hidden = !loaded || !!C.sh;
+  $('#toAddr').textContent = C.sh || '—';
+  $('#acct').textContent = C.account ? 'נשלח מ: ' + C.account : '';
+  $('#btnRefresh').disabled = !loaded || refreshing || !C.sh;
   renderStat(); renderActions(); renderDrafts(); renderList();
 }
 
 /* ============ wiring ============ */
 $('#btnSettings').onclick = openSettings;
 $('#btnSetup').onclick = openSettings;
-$('#btnConnect').onclick = connect;
-$('#btnUnlock').onclick = connect;
 $('#btnRefresh').onclick = () => refresh(true);
 $('#q').oninput = renderList;
 $('#qFrom').onchange = renderList;
-['pointerdown', 'keydown'].forEach(ev => addEventListener(ev, () => { lastActivity = Date.now(); }, {passive: true}));
 addEventListener('online', () => { toast('הרשת חזרה.'); flushDrafts(); });
-addEventListener('storage', e => { if (e.key && e.key.startsWith('rqa.')){ S = Object.assign({}, DEFAULTS, LS.get('settings', {})); render(); } });
 
 setInterval(() => {
-  const now = Date.now();
-  if (token && now - lastActivity > 30 * 60000 && !trackers.length) lockPage();
-  if (token && now > tokenExp - 30000) onExpired();
-  if (token && nextRefreshAt && now >= nextRefreshAt) refresh();
-  runTrackers();
+  if (loaded && nextRefreshAt && Date.now() >= nextRefreshAt) refresh();
+  if (loaded) runTrackers();
   renderStat();
-  if (now % 30000 < 15000) renderList();
 }, 15000);
+setInterval(renderList, 60000);
 
-purge(); render();
+render();
+run('getConfig').then(c => {
+  C = c; loaded = true; render();
+  if (!C.sh) openSettings(); else { refresh(); flushDrafts(); }
+}).catch(e => toast('טעינת ההגדרות נכשלה: ' + errText(e)));
 </script>
 </body>
 </html>
