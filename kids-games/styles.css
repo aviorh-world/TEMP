@@ -1250,3 +1250,40 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 
 /* ציור חופשי: כרטיס נוסף בבחירת השלבים של דפי צביעה */
 .lv-node.lv-extra{background:linear-gradient(160deg,#fff,color-mix(in srgb,var(--xc) 18%,#fff));box-shadow:0 0 0 3px color-mix(in srgb,var(--xc) 55%,#fff),var(--shadow)}
+
+/* ===== בחירת שלב: סצנה רכה בצבע המשחק ===== */
+#groot .lv-path{position:relative;isolation:isolate;
+  background:linear-gradient(color-mix(in srgb,var(--gc,#9b5de5) 14%,#fff),#fffdf8 55%,color-mix(in srgb,var(--gc,#9b5de5) 10%,#fff))}
+.lv-path>*{position:relative;z-index:1}
+.lv-path .lv-cloud{position:absolute;z-index:0;width:120px;height:34px;border-radius:999px;background:#fff;opacity:.85;
+  box-shadow:34px -14px 0 -2px #fff,68px 0 0 -6px #fff;animation:lvCloud 26s linear infinite}
+.lv-cloud.a{top:8%;left:-140px}
+.lv-cloud.b{top:22%;left:-140px;transform:scale(.7);animation-duration:34s;animation-delay:-14s}
+.lv-path .lv-hills{position:absolute;z-index:0;left:0;right:0;bottom:0;width:100%;height:16%;min-height:44px}
+.lv-hills path{fill:color-mix(in srgb,var(--gc,#9b5de5) 22%,#fff)}
+.lv-hills path.h2{fill:color-mix(in srgb,var(--gc,#9b5de5) 34%,#fff)}
+.lv-hero{width:clamp(96px,24vmin,168px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;cursor:pointer;
+  background:radial-gradient(circle,#fff 0 55%,color-mix(in srgb,var(--gc,#9b5de5) 20%,#fff) 56% 100%);
+  box-shadow:0 0 0 10px color-mix(in srgb,var(--gc,#9b5de5) 10%,transparent),0 14px 30px rgba(0,0,0,.08);animation:lvFloat 4s ease-in-out infinite}
+.lv-hero span{font-size:clamp(56px,14vmin,104px);line-height:1;display:block}
+.lv-hero.boing span{animation:spBoing .6s}
+.lv-nodes{gap:clamp(14px,3vmin,24px);align-items:center}
+.lv-node{position:relative;border-radius:30px;aspect-ratio:1;min-height:0;flex-basis:clamp(92px,20vmin,140px);
+  box-shadow:0 7px 0 color-mix(in srgb,var(--gc,#9b5de5) 30%,#fff),0 12px 20px rgba(0,0,0,.06);transition:transform .2s}
+.lv-node:nth-child(even){margin-top:clamp(18px,5vmin,40px)}
+.lv-node:nth-child(odd){margin-bottom:clamp(18px,5vmin,40px)}
+.lv-node+.lv-node::before{content:'';position:absolute;top:50%;inset-inline-start:calc(-1 * clamp(14px,3vmin,24px));width:clamp(14px,3vmin,24px);
+  border-top:5px dotted color-mix(in srgb,var(--gc,#9b5de5) 45%,#fff)}
+.lv-node.done{background:linear-gradient(#fffbe6,#fff);box-shadow:0 0 0 4px #ffd23f,0 7px 0 #f1c40f,0 12px 20px rgba(0,0,0,.06)}
+.lv-node.next{box-shadow:0 0 0 4px color-mix(in srgb,var(--gc,#9b5de5) 60%,#fff),0 7px 0 color-mix(in srgb,var(--gc,#9b5de5) 45%,#fff),0 12px 20px rgba(0,0,0,.08)}
+.lv-node.next .lv-em{animation:lvNext 1.6s ease-in-out infinite}
+.lv-node.lock{opacity:1;background:#f4f2f7;filter:saturate(.4)}
+.lv-node:active{transform:translateY(5px) scale(.97)}
+.lv-ring{position:fixed;z-index:60;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;pointer-events:none;
+  border:5px solid var(--c,#ffd23f);animation:lvRing .7s ease-out forwards}
+@keyframes lvRing{from{transform:scale(1);opacity:.8}to{transform:scale(7);opacity:0}}
+@keyframes lvCloud{to{transform:translateX(calc(100vw + 300px))}}
+@keyframes lvFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes lvNext{0%,100%{transform:scale(1)}50%{transform:scale(1.15)}}
+@media (max-height:520px){.lv-hero{display:none}.lv-node:nth-child(even){margin-top:12px}.lv-node:nth-child(odd){margin-bottom:12px}}
+@media (prefers-reduced-motion:reduce){.lv-cloud,.lv-hero,.lv-node.next .lv-em{animation:none !important}}
