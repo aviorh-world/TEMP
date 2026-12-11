@@ -30,7 +30,7 @@ const LT = (() => {
     `כתבי ${n} עם האצבע`, `וואו! כתבת את השם שלך לבד! ${n}!`, `${n}, את כותבת!`, n];
   function lines() {
     const out = ['מה נלמד היום?', 'מצאי את', 'איזו מילה נכתוב?', 'ציירי אותה עם האצבע', 'ציירי על הקווים עם האצבע', 'עוד פעם! הפעם הקווים קצת יותר חלשים',
-      'עוד פעם! הקווים כמעט נעלמו', 'אופס, נסי לצייר רק על האות', 'אופס, ננסה שוב', 'למדת אותיות!', 'בואי נכתוב את המילה', 'כתבת', ...PRAISE, ...HALF, ...nameLines(DEFAULT_NAME)];
+      'עוד פעם! הקווים כמעט נעלמו', 'אופס, נסי לצייר רק על האות', 'אופס, ננסה שוב', 'למדת אותיות!', 'בואי נכתוב את המילה', 'כתבת', 'עוד מילה!', ...PRAISE, ...HALF, ...nameLines(DEFAULT_NAME)];
     const names = L.map(x => x[1]).concat(Object.values(FINAL).map(x => x[0]));
     L.forEach(([, n, , w]) => out.push(`זו האות ${n}`, `${n} כמו ${w}`));
     names.forEach(n => out.push(`האות ${n}`, `עכשיו האות ${n}`));
@@ -52,7 +52,8 @@ registerGame({
   lines: LT.lines,
   mount(root, s) {
     const pack = LT.pack();
-    const { L, FINAL, WORDS, PRAISE, HALF } = pack;
+    const { L, FINAL, WORDS } = pack;
+    const { PRAISE, HALF } = LT;   // המחמאות לא בחבילת השפה – בלעדיהן success() נופל והמסך נתקע
     const latin = I18n.lang !== 'he';
     let winOff = [];
     const clearWin = () => { winOff.forEach(f => f()); winOff = []; };
@@ -133,14 +134,18 @@ registerGame({
           if (!w || !wordOk.test(w)) return;
           Store.set('lastWord', raw);
           if (raw !== w) Voice.fix[w] = raw;
-          return playWord(w, '✍️', true);
+          return playWord(w, '✍️', true, true);
         }
-        const [w, e] = WORDS[+b.dataset.i]; playWord(w, e, false);
+        const [w, e] = WORDS[+b.dataset.i]; playWord(w, e, false, true);
       });
       Voice.say('איזו מילה נכתוב?');
     }
-    function playWord(w, emo, custom) {
-      play(PIC_GUIDES.map((g, i) => ({ kind: 'word', ch: w, guide: g, need: PIC_NEED[i], pass: i, pic: emo, custom })), 'word');
+    // מבחירת מילים כותבים 3 מילים ברצף: אחרי כל מילה חוזרים לרשימה ("איזו מילה נכתוב?"), ורק אחרי השלישית חגיגה
+    const WORDS_ROUND = 3;
+    let wordsDone = 0;
+    let stopPrev = () => {};   // עוצר טיימרים של הלוח הקודם (למשל "הבא" של אות שהסתיימה, כשבוחרים מילה לדוגמה)
+    function playWord(w, emo, custom, fromPicker) {
+      play(PIC_GUIDES.map((g, i) => ({ kind: 'word', ch: w, guide: g, need: PIC_NEED[i], pass: i, pic: emo, custom, fromPicker })), 'word');
     }
 
     /* ---------- משחק ---------- */
@@ -161,6 +166,7 @@ registerGame({
       const check = document.createElement('canvas'), cctx = check.getContext('2d', { willReadFrequently: true });
       let idx = 0, step = null, cur = null, W = 0, H = 0, DPR = 1, pts = [], fs = 0, done = false, hue = 0, lastP = null, drawId = null, idleT = 0, saidHalf = false, moves = 0;
       let autoNextT = 0;
+      stopPrev(); stopPrev = () => { done = true; clearTimeout(autoNextT); clearTimeout(idleT); };
       // text = מה שמוצג בבועה, voice = מה שנאמר (משפט או רשימת משפטים מוקלטים)
       function talk(text, voice) {
         bubble.textContent = text; bubble.classList.remove('bounce'); void bubble.offsetWidth; bubble.classList.add('bounce');
@@ -311,16 +317,16 @@ registerGame({
         const last = idx === seq.length - 1;
         let nextDelay = 3400;
         if (step.kind === 'word') {
-          $$('.lt-pass i', root)[step.pass].classList.add('on');
+          const pi = $$('.lt-pass i', root)[step.pass]; if (pi) pi.classList.add('on');
           if (step.pic && last) { wordEl.innerHTML = `<span>${step.pic}</span>${read(step.ch)}`; wordEl.classList.add('on'); talk(`${praise} ${read(step.ch)} ${step.pic}`, [praise, step.ch]); }
           else if (!last) { talk(`${praise} ✔️`, praise); nextDelay = 1300; }
         } else if (isName) {
-          const sp = $$('.lt-name span', root)[idx]; sp.classList.remove('cur'); sp.classList.add('ok');
+          const sp = $$('.lt-name span', root)[idx]; if (sp) { sp.classList.remove('cur'); sp.classList.add('ok'); }
           talk(`${praise} ${cur.show} ✔️`, [praise, `האות ${cur.name}`]);
         } else {
           wordEl.innerHTML = `<span>${cur.emo}</span>${read(cur.word)}`; wordEl.classList.add('on');
           talk(`${praise} ${cur.ch} כמו ${read(cur.word)} ${cur.emo}`, [praise, `${cur.name} כמו ${cur.word}`]);
-          $$('.sh-dots i', root)[idx].classList.add('on');
+          const dot = $$('.sh-dots i', root)[idx]; if (dot) dot.classList.add('on');   // באות אחת אין נקודות
         }
         Stars.add(r.left + r.width / 2, r.top + r.height / 3, 1);
         autoNextT = s.later(next, nextDelay);
@@ -340,6 +346,12 @@ registerGame({
           s.later(() => celebrate({ emoji: '👧', title: `${nameRead()}, את כותבת!`, stars: 3, again: chooser }), 3200);
         } else if (mode === 'word') {
           const w = seq[0].ch, dw = Store.get('wordsDone', {}); dw[w] = 1; Store.set('wordsDone', dw);
+          if (seq[0].fromPicker && ++wordsDone < WORDS_ROUND) {
+            talk(`${read(w)} ✔️ עוד מילה!`, ['עוד מילה!']);
+            s.later(wordPicker, 2200);
+            return;
+          }
+          wordsDone = 0;
           s.later(() => celebrate({ emoji: seq[0].pic, title: `כתבת ${read(w)}!`, say: seq[0].custom ? ['כתבת', w] : `כתבת ${w}!`, stars: 2, again: wordPicker }), 1800);
         } else celebrate({ emoji: '🦉', title: 'למדת אותיות!', stars: 3, again: chooser });
       }

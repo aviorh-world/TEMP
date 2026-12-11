@@ -141,7 +141,11 @@ const Voice = {
     const next = i => {
       if (tok !== this.token) return;
       if (i >= parts.length) { if (done) done(); return; }
-      const f = this.clip(parts[i]), go = () => next(i + 1);
+      const f = this.clip(parts[i]);
+      // שומר: אם קטע הקול לא נגמר (קובץ חסר, נתקע, onend שלא נקרא) – ממשיכים בכל זאת, כדי שהמשחק לא ייתקע
+      let moved = false;
+      const go = () => { if (moved) return; moved = true; clearTimeout(wd); next(i + 1); };
+      const wd = setTimeout(go, Math.min(15000, 3000 + String(this.key(parts[i]) || '').length * 150));
       if (f && this.el) {
         this.el.onended = () => setTimeout(go, 120); this.el.onerror = () => this.tts(parts[i], go, tok);
         this.el.src = 'audio/' + f; this.el.play().catch(() => this.tts(parts[i], go, tok));
