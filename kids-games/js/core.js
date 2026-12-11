@@ -96,13 +96,10 @@ const Voice = {
   },
   clip(t) {
     const lang = (typeof I18n !== 'undefined' && I18n.lang) || 'he';
-    // ElevenLabs recordings (audio/voices-el.js) first, then the Piper clips (audio/voices-lang.js)
+    // English and Spanish: ElevenLabs recordings (audio/voices-el.js)
     const el = window.VOICE_LANG_EL && window.VOICE_LANG_EL[lang];
     const hit = this.lookup(el, t);
     if (hit) return hit;
-    const pack = window.VOICE_LANG && window.VOICE_LANG[lang];
-    const piper = this.lookup(pack, t);
-    if (piper) return piper;
     // רק הקלטה של אותו ניסוח. אין נפילה לניסוח של המגדר השני.
     if (lang === 'he') return this.lookup(window.VOICE_MANIFEST, t);
     return null;

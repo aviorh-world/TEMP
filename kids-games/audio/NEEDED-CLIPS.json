@@ -38,7 +38,7 @@
     "Hebrew: add window.VOICE_MANIFEST[\"<key>\"] = \"<filename>\" in kids-games/audio/manifest.js. The key is the exact spoken text (emoji already stripped, nikud stripped). The file is kids-games/audio/<filename>.",
     "English: add the key under window.VOICE_LANG_EL.en in kids-games/audio/voices-el.js. Value is \"el/en/<filename>\". File lives at kids-games/audio/el/en/<filename>.",
     "Spanish: same under window.VOICE_LANG_EL.es, value \"el/es/<filename>\", file kids-games/audio/el/es/<filename>.",
-    "Voice.clip() in kids-games/js/core.js checks VOICE_LANG_EL first (en/es), then the Piper map, then VOICE_MANIFEST for Hebrew. It also tries the same key with Hebrew vowel marks removed. A new file plays only after its registry line exists.",
+    "Voice.clip() in kids-games/js/core.js checks VOICE_LANG_EL for en/es and VOICE_MANIFEST for Hebrew. It also tries the same key with Hebrew vowel marks removed. A new file plays only after its registry line exists.",
     "Speak and sentence practice words use Voice.foreign. That path plays an ElevenLabs clip when VOICE_LANG_EL[lang][text] is set, and otherwise uses the device voice."
   ],
   "counts": {
