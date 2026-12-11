@@ -95,7 +95,8 @@ const LIFE_THEMES = {
   morning: { pose: 'stretch', wear: 'wear-pjs', top: '#ffe7c4', mid: '#fff6ea', ground: '#e7c08a', props: ['🛏️', '☀️', '🧸'], fx: 'sun' },
   weather: { pose: 'wave', wear: '', top: '#c6ecff', mid: '#fff8e4', ground: '#b7e38a', props: ['☀️', '🧥', '☂️'], fx: 'sun' },
   garden: { pose: 'point', wear: '', top: '#bfe9ff', mid: '#f3fff0', ground: '#8fdb7e', props: ['🌱', '🌷', '💧'], fx: 'sun' },
-  laundry: { pose: 'point', wear: '', top: '#e7f6ff', mid: '#f7fbff', ground: '#d5ecff', props: ['🧦', '🧺', '✨'], fx: '' }
+  laundry: { pose: 'point', wear: '', top: '#e7f6ff', mid: '#f7fbff', ground: '#d5ecff', props: ['🧦', '🧺', '✨'], fx: '' },
+  fishing: { pose: 'point', wear: 'wear-cap', top: '#c5ecff', mid: '#eefaff', ground: '#7fd0f0', props: ['🐟', '🎣', '🫧'], fx: 'sun' }
 };
 
 /* אביזרים בתוך שטח המשחק, לא רק בפס למעלה */
@@ -134,7 +135,8 @@ const PLAY_PROPS = {
   music: ['✨', '🎵', '⭐', '🎶'],
   story: ['✨', '📖', '⭐', '🌙'],
   garden: ['✨', '🌱', '💧', '🌷'],
-  laundry: ['✨', '🧦', '🧺', '💧']
+  laundry: ['✨', '🧦', '🧺', '💧'],
+  fishing: ['✨', '🐟', '🫧', '⭐']
 };
 
 const LIFE_SLIM = new Set(['cars', 'tower', 'adventure', 'snake', 'salad', 'paint', 'story', 'balloons', 'princess', 'dog', 'puzzle', 'echo']);

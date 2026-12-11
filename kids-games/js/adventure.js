@@ -112,7 +112,7 @@ registerGame({
       };
       hold($('.ad-l', root), -1); hold($('.ad-r', root), 1);
       const jb = $('.ad-jump', root);
-      jb.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); jumpHeld = true; jumpQueued = true; jb.classList.add('down'); try { jb.setPointerCapture(e.pointerId); } catch (_) {} });
+      jb.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); jumpHeld = true; jumpQueued = true; fullJump = true; /* נגיעה קצרה = קפיצה מלאה */ jb.classList.add('down'); try { jb.setPointerCapture(e.pointerId); } catch (_) {} });
       ['pointerup', 'pointercancel'].forEach(ev => jb.addEventListener(ev, () => { jumpHeld = false; jb.classList.remove('down'); }));
       // נגיעה בלוח: צד ימין/שמאל = הליכה, נגיעה נוספת = קפיצה
       // משחק מהמסך עצמו: החזקה בצד ימין/שמאל = הליכה, החלקה למעלה או נגיעה קצרה = קפיצה

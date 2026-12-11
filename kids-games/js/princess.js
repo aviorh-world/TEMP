@@ -152,7 +152,7 @@ const PR = (() => {
 const PR_DRESS_SAY = d => d.n.startsWith('שמלת') ? d.n : 'שמלה ' + d.n;
 const PR_WOW = ['וואו! איזו נסיכה יפה!', 'קסם!', 'נסיכה מהממת!', 'איזה יופי של שמלה!'];
 registerGame({
-  lines: () => [...PR.DRESSES.map(PR_DRESS_SAY), ...PR_WOW],
+  lines: () => [...PR.DRESSES.map(PR_DRESS_SAY), ...PR_WOW, 'תלבישי את הנסיכה כמו בתמונה'],
   id: 'princess', name: 'הנסיכה שלי', emoji: '👸', color: '#ff70a6', say: 'הנסיכה שלי! בואי נלביש את הנסיכה',
   levels: [
     { name: 'שמלה', emoji: '👗' },
@@ -162,6 +162,8 @@ registerGame({
   mount(root, s) {
     const def = { dress: 0, hair: 0, hairColor: 0, crown: 1, acc: 2, skin: 0, eyes: 0, bg: 0 };
     const st = Object.assign({}, def, Store.get('princess', {}));
+    const lv = s.level || 0;
+    const goal = [null, { dress: 1, hair: 1 }, { dress: 2, hair: 2, crown: 2 }][lv];
     root.innerHTML = `<div class="pr"><div class="pr-stage"></div><div class="pr-panel">
       <div class="pr-tabs"></div><div class="pr-opts"></div>
       <div class="pr-actions"><button class="rand">🎲</button><button class="magic">✨ קסם</button><button class="done" aria-label="סיימתי">✅</button></div></div></div>`;
@@ -171,7 +173,9 @@ registerGame({
     function paintStage(fx) {
       const bg = PR.BGS[st.bg];
       stage.className = 'pr-stage ' + bg.c;
-      stage.innerHTML = bg.d.concat(bg.d).map((e, i) => `<span class="pr-deco" style="left:${(i * 37 + 7) % 92}%;top:${(i * 23 + 5) % 70}%;--s:${22 + (i * 13) % 26}px;--d:${-i * .7}s">${e}</span>`).join('') + PR.svg(st);
+      stage.innerHTML = bg.d.concat(bg.d).map((e, i) => `<span class="pr-deco" style="left:${(i * 37 + 7) % 92}%;top:${(i * 23 + 5) % 70}%;--s:${22 + (i * 13) % 26}px;--d:${-i * .7}s">${e}</span>`).join('') + PR.svg(st)
+        // בשלבי "כמו התמונה" רואים בפינה את הנסיכה שצריך להלביש
+        + (goal ? `<div class="pr-goal" aria-hidden="true">${PR.svg(Object.assign({}, st, goal), '0 0 300 520', 'pr-goal-svg')}<b>🖼️</b></div>` : '');
       Store.set('princess', st);
       if (fx) { const c = center(stage); FX.burst(c.x, c.y, ['✨', '💖', '⭐'], 10, 32); Sound.sparkle(); }
     }
@@ -222,12 +226,13 @@ registerGame({
     };
     $('.rand', root).onclick = () => {
       Sound.init(); Sound.boing();
-      st.dress = randi(0, PR.DRESSES.length - 1); st.hair = randi(0, PR.HAIRS.length - 1); st.hairColor = randi(0, PR.HAIR_COLORS.length - 1);
-      st.crown = randi(1, PR.CROWNS - 1); st.acc = randi(0, PR.ACCS.length - 1);
+      // רק בגדים ואביזרים פתוחים, אחרת הקובייה מלבישה משהו שאי אפשר לבחור
+      const dresses = PR.DRESSES.map((d, i) => i).filter(i => !PR.DRESSES[i].pack || packOpen(PR.DRESSES[i].pack));
+      const accs = PR.ACCS.map((a, i) => i).filter(i => i < 8 || packOpen('dress-up'));
+      st.dress = pick(dresses); st.hair = randi(0, PR.HAIRS.length - 1); st.hairColor = randi(0, PR.HAIR_COLORS.length - 1);
+      st.crown = randi(1, PR.CROWNS - 1); st.acc = pick(accs);
       paintStage(true); paintOpts();
     };
-    const lv = s.level || 0;
-    const goal = [null, { dress: 1, hair: 1 }, { dress: 2, hair: 2, crown: 2 }][lv];
     let tries = 0;
     $('.done', root).onclick = () => {
       const ok = !goal || Object.entries(goal).every(([k, v]) => st[k] === v);
@@ -239,5 +244,6 @@ registerGame({
       celebrate({ emoji: '👸', title: 'וואו! איזו נסיכה יפה!', stars: 3, again: () => App.restart() });
     };
     paintTabs(); paintOpts(); paintStage();
+    if (goal) s.later(() => Voice.say('תלבישי את הנסיכה כמו בתמונה'), 2200);
   }
 });

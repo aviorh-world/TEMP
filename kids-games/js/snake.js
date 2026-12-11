@@ -1,5 +1,5 @@
 'use strict';
-/* 🐍 הנחש הרעב – אוכלים 20 תפוחים והנחש גדל עד שמנצחים. לא מסוכן: יוצאים מהקיר ונכנסים מהצד השני,
+/* 🐍 הנחש הרעב – אוכלים 8 עד 20 תפוחים (לפי השלב) והנחש גדל עד שמנצחים. לא מסוכן: יוצאים מהקיר ונכנסים מהצד השני,
    ומותר לעבור על עצמו. שליטה בהחלקה על המסך, בחצים או במקלדת. */
 registerGame({
   id: 'snake', name: 'הנחש הרעב', emoji: '🐍', color: '#38b000', say: 'הנחש הרעב! תאכלי תפוחים והוא יגדל',
@@ -18,17 +18,22 @@ registerGame({
     root.innerHTML = `<div class="sn"><div class="sn-hud"><span>🍎 <b>0</b>/${GOAL}</span></div><canvas></canvas>
       <div class="mz-pad sn-pad"><button data-d="0">⬆️</button><div><button data-d="3">⬅️</button><button data-d="2">⬇️</button><button data-d="1">➡️</button></div></div></div>`;
     const wrap = $('.sn', root), cv = $('canvas', root), ctx = cv.getContext('2d'), cnt = $('.sn-hud b', root);
-    let W, H, DPR, C, cols, rows, ox, oy;
+    let W, H, DPR, C, cols, rows, ox, oy, snake, apple;
     function resize() {
       DPR = Math.min(2, window.devicePixelRatio || 1);
       const r = cv.getBoundingClientRect(); W = r.width; H = r.height;
       cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      C = Math.floor(Math.min(W / 12, H / 12)); cols = Math.floor(W / C); rows = Math.floor(H / C); ox = (W - cols * C) / 2; oy = (H - rows * C) / 2;
+      C = Math.max(1, Math.floor(Math.min(W / 12, H / 12))); cols = Math.max(4, Math.floor(W / C)); rows = Math.max(4, Math.floor(H / C)); ox = (W - cols * C) / 2; oy = (H - rows * C) / 2;
+      // אחרי סיבוב המסך הלוח משנה גודל: מחזירים את הנחש ללוח ומזיזים תפוח שנשאר בחוץ, כדי שהשלב לא ייתקע
+      if (snake) snake.forEach(q => { q[0] = ((q[0] % cols) + cols) % cols; q[1] = ((q[1] % rows) + rows) % rows; });
+      if (apple && (apple[0] > cols - 2 || apple[1] > rows - 2)) placeApple();
     }
     resize(); s.on(window, 'resize', resize);
+    // פס "החיים" נכנס מתחת למשחק אחרי שהוא נבנה ומקטין את הקנבס בלי אירוע resize
+    s.later(resize, 0); s.later(resize, 400);
 
     const D = [[0, -1], [1, 0], [0, 1], [-1, 0]];
-    let snake, dir, want, apple, eaten = 0, acc = 0, t = 0, done = false, chew = 0, parts = [];
+    let dir, want, eaten = 0, acc = 0, t = 0, done = false, chew = 0, parts = [];
     function reset() {
       const cx = Math.floor(cols / 2), cy = Math.floor(rows / 2);
       snake = [[cx, cy], [cx - 1, cy], [cx - 2, cy]]; dir = 1; want = 1; eaten = 0; done = false; cnt.textContent = 0;
@@ -126,6 +131,6 @@ registerGame({
     });
     reset();
     wrap._dbg = () => ({ head: snake[0], apple, dir, eaten, done, cols, rows });  // לבדיקות אוטומטיות
-    Voice.say(['הנחש הרעב! תאכלי עשרים תפוחים כדי שהנחש יגדל', 'החליקי לכיוון שאת רוצה']);
+    Voice.say(['הנחש הרעב! תאכלי תפוחים והוא יגדל', 'החליקי לכיוון שאת רוצה']);
   }
 });

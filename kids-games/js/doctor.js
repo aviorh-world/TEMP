@@ -72,6 +72,7 @@ registerGame({
       const a = center(fromEl), m = center(an);
       const fly = el('span', 'ballfly', TOOLS[k]); fly.style.position = 'fixed'; fly.style.transition = 'all .6s cubic-bezier(.3,.2,.6,1)';
       fly.style.left = (a.x - 30) + 'px'; fly.style.top = (a.y - 30) + 'px'; document.body.appendChild(fly);
+      s.cleanups.push(() => fly.remove());  // יציאה באמצע המעוף לא משאירה כלי תקוע על המסך
       requestAnimationFrame(() => requestAnimationFrame(() => { fly.style.left = (m.x - 30) + 'px'; fly.style.top = (m.y - 30) + 'px'; fly.style.transform = 'scale(1.3) rotate(-15deg)'; }));
       s.later(() => {
         fly.remove(); effect(k);
@@ -114,6 +115,8 @@ registerGame({
     }));
     $('.dc', root).insertAdjacentHTML('afterbegin', `<div class="dc-wards">${GROUPS.map((g, i) => `<button data-i="${i}" class="${i === 0 ? 'on' : ''}">${g.e}</button>`).join('')}</div>`);
     $$('.dc-wards button', root).forEach(b => b.onclick = () => {
+      // באמצע טיפול או פרידה לא מחליפים מחלקה, אחרת הטיימרים הישנים מסיימים את השלב בלי טיפול
+      if (busy || !cur) { Sound.tap(); return; }
       Sound.pop(); const g = GROUPS[+b.dataset.i]; CASES = g.cases; ANIMALS = g.animals;
       $$('.dc-wards button', root).forEach(x => x.classList.toggle('on', x === b));
       n = 0; hearts.forEach(h => h.classList.remove('on')); nextPatient();

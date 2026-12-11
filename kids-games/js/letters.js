@@ -29,7 +29,7 @@ const LT = (() => {
   const nameLines = n => [`בואי נכתוב את השם ${n}!`, `ועכשיו נכתוב את כל השם ${n}, במסך אחד!`, `ועכשיו לבד! כתבי ${n}. את יכולה!`,
     `כתבי ${n} עם האצבע`, `וואו! כתבת את השם שלך לבד! ${n}!`, `${n}, את כותבת!`, n];
   function lines() {
-    const out = ['מה נלמד היום?', 'איזו מילה נכתוב?', 'ציירי אותה עם האצבע', 'ציירי על הקווים עם האצבע', 'עוד פעם! הפעם הקווים קצת יותר חלשים',
+    const out = ['מה נלמד היום?', 'מצאי את', 'איזו מילה נכתוב?', 'ציירי אותה עם האצבע', 'ציירי על הקווים עם האצבע', 'עוד פעם! הפעם הקווים קצת יותר חלשים',
       'עוד פעם! הקווים כמעט נעלמו', 'אופס, נסי לצייר רק על האות', 'אופס, ננסה שוב', 'למדת אותיות!', 'בואי נכתוב את המילה', 'כתבת', ...PRAISE, ...HALF, ...nameLines(DEFAULT_NAME)];
     const names = L.map(x => x[1]).concat(Object.values(FINAL).map(x => x[0]));
     L.forEach(([, n, , w]) => out.push(`זו האות ${n}`, `${n} כמו ${w}`));
@@ -46,7 +46,8 @@ registerGame({
     { name: 'אות', emoji: '✏️' },
     { name: 'מצאי', emoji: '👀' },
     { name: 'דומה', emoji: '🔤' },
-    { name: 'מילה', emoji: '📖' }
+    { name: 'מילה', emoji: '📖' },
+    { name: 'השם שלי', emoji: '👧' }
   ],
   lines: LT.lines,
   mount(root, s) {
@@ -419,24 +420,29 @@ registerGame({
         ? (hard ? [['ב', 'כ', 'פ', 'ד'], ['מ', 'ס', 'נ', 'ע'], ['ר', 'ד', 'ו', 'ז']] : [['א', 'ש', 'מ', 'ת'], ['ב', 'ל', 'ק', 'ס'], ['ג', 'פ', 'צ', 'ה']])
         : (hard ? [['B', 'D', 'P', 'Q'], ['M', 'N', 'U', 'H'], ['C', 'G', 'O', 'Q']] : [['A', 'M', 'S', 'T'], ['B', 'K', 'R', 'Y'], ['E', 'H', 'L', 'P']]);
       const group = pick(groups);
-      const real = L.find(x => same(x[0], group[0])) || L[0];
+      // האות שמחפשים מתחלפת בכל פעם, לא תמיד הראשונה בקבוצה
+      const target = pick(group.filter(ch => L.some(x => same(x[0], ch)))) || group[0];
+      const real = L.find(x => same(x[0], target)) || L[0];
       const opts = shuffle(group.map(ch => L.find(x => same(x[0], ch)) || [ch, ch, ch]));
       let misses = 0;
       root.innerHTML = `<div class="picker"><h3>✏️ ${I18n.t('מצאי')}</h3><div class="lt-abc-grid lv-find"></div></div>`;
-      Voice.say(info(real[0]).name || real[0]);
+      const sayFind = () => Voice.say(['מצאי את', info(real[0]).name || real[0]]);
+      sayFind();
       opts.forEach((x, i) => {
         const b = el('button', 'lt-let', x[0]);
         b.style.setProperty('--i', i);
         b.onclick = () => {
           if (x[0] === real[0]) { Sound.chime(); play([{ kind: 'letter', ch: real[0] }], 'one'); return; }
-          misses++; Sound.wrong(); Voice.say('כמעט! נסי שוב');
+          misses++; Sound.wrong();
+          if (misses === 1) Voice.say('כמעט! נסי שוב'); else sayFind();
           if (misses >= 2) { const good = $$('.lt-let', root).find(el => el.textContent === real[0]); if (good) good.classList.add('lv-hint'); }
         };
         $('.lv-find', root).appendChild(b);
       });
     }
     if (lv === 0) play([{ kind: 'letter', ch: pick(L)[0] }], 'one');
-    else if (lv === 3) { const w = WORDS[(s.level || 0) % WORDS.length]; playWord(w[0], w[1]); }
+    else if (lv === 3) wordPicker();   // בוחרים מילה לפי התמונה, כולל "מילה משלי"
+    else if (lv === 4) chooser();      // השם שלי, אותיות, מילים ושינוי שם
     else findLetter(lv === 2);
   }
 });

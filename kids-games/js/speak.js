@@ -346,6 +346,15 @@ registerGame({
       sayHe('כמעט! בואי נשמע שוב.', () => sayForeign(SPEAK.label(w), .72, () => promptSay(w)));
     }
 
+    // אחרי מחמאה ממשיכים לתמונה גם אם הקריינות לא הודיעה שסיימה (השהיה או קול מכשיר שנתקע)
+    function afterPraise(text) {
+      const mine = job;
+      let gone = false;
+      const go = () => { if (gone || !s.alive || mine !== job) return; gone = true; findPhase(); };
+      sayHe(text, go);
+      s.later(go, 4000);
+    }
+
     function succeed(w) {
       if (!s.alive) return;
       stopMic(); stopRec(); clearPlayback();
@@ -360,7 +369,7 @@ registerGame({
       Sound.chime();
       const c = center(wordEl);
       if (c) FX.burst(c.x, c.y, ['⭐', '✨', w.e], 8, 28);
-      sayHe('יופי! אמרת את המילה!', () => { if (s.alive) findPhase(); });
+      afterPraise('יופי! אמרת את המילה!');
     }
 
     function confirmed(w) {
@@ -374,7 +383,7 @@ registerGame({
       phase.textContent = tr('כל הכבוד!');
       disarmReplay();
       Sound.chime();
-      sayHe('כל הכבוד!', () => { if (s.alive) findPhase(); });
+      afterPraise('כל הכבוד!');
     }
 
     function pass(w) {
@@ -388,7 +397,7 @@ registerGame({
       phase.textContent = tr('יופי! עכשיו נמצא את התמונה.');
       disarmReplay();
       Sound.chime();
-      sayHe('יופי! עכשיו נמצא את התמונה.', () => { if (s.alive) findPhase(); });
+      afterPraise('יופי! עכשיו נמצא את התמונה.');
     }
 
     function findPhase() {

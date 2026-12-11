@@ -183,9 +183,14 @@ registerGame({
       const AL = lights.find(L => L.triggered && L.state === 'red' && L.d > dist);
       if (AL) { msg('מחכים לירוק 🙂'); Voice.say(L.wait); }
     }
+    let stopSeq = 0;
     function brake() {
       if (!running || !started) return;
       stopped = true; turbo = false; stopBtn.classList.remove('hint');
+      const redAhead = () => lights.some(x => x.triggered && x.state !== 'green' && x.d - dist > -ch && x.d - dist < H * 1.3);
+      // עצירה בלי רמזור: אחרי רגע ממשיכים לבד, כדי שלא תישאר עומדת בלי לדעת למה
+      const myStop = ++stopSeq;
+      s.later(() => { if (stopped && myStop === stopSeq && !redAhead() && running && !done) { stopped = false; Sound.vroom(); } }, 2500);
       const LL = lights.find(x => x.triggered && x.state !== 'green' && !x.rewarded && x.d - dist > 0 && x.d - dist < H * 1.3);
       if (LL) {
         LL.rewarded = true; msg('כל הכבוד! עצרת ברמזור ⭐'); Voice.say(L.stoppedWell);
@@ -238,7 +243,8 @@ registerGame({
           if (LL.wait > 2.2 || LL.t > 8) {
             LL.state = 'green'; stopBtn.classList.remove('hint'); Sound.chime();
             msg('🟢 ירוק! נוסעים!', 2000); Voice.say(L.green);
-            if (stopped) goBtn.classList.add('hint');
+            // ילדה שעצרה ברמזור לא נשארת תקועה: באור ירוק ממשיכים לנסוע לבד
+            if (stopped) { stopped = false; Sound.vroom(); }
           }
           if (speed < 4 && !LL.rewarded && !LL.told && ahead < ch) { LL.told = true; msg('🔴 באדום עוצרים ומחכים'); Voice.say(L.redStop); }
         }

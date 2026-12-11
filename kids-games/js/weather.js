@@ -31,7 +31,7 @@ registerGame({
   mount(root, s) {
     const day = WEATHER.days[s.level || 0];
     const need = day.need.slice();
-    const wrong = shuffle(WEATHER.clothes.filter(c => need.indexOf(c.id) === -1)).slice(0, 2);
+    const wrong = shuffle(WEATHER.clothes.filter(c => need.indexOf(c.id) === -1 && c.ok.indexOf(day.id) === -1)).slice(0, 2);
     const trayItems = shuffle(WEATHER.clothes.filter(c => need.indexOf(c.id) !== -1).concat(wrong));
     let misses = 0;
     const drops = Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join('');

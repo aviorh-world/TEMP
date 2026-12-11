@@ -82,10 +82,10 @@ registerGame({
       notesEl.innerHTML = sg.notes.map(() => '<i></i>').join('');
     }
     function mark() {
-      $$('.key', stage).forEach((k, i) => k.classList.toggle('next', song && i === song.notes[pos]));
+      $$('.key', stage).forEach((k, i) => { k.classList.toggle('next', song && i === song.notes[pos]); k.classList.remove('lv-hint'); });
       $$('i', notesEl).forEach((d, i) => d.classList.toggle('on', i < pos));
     }
-    let wrongs = 0;
+    let wrongs = 0, levelSong = null;
     function songTap(i, k, ev) {
       if (i !== song.notes[pos]) {
         wrongs++;
@@ -95,11 +95,11 @@ registerGame({
         if (wrongs >= 3) { wrongs = 0; songTap(song.notes[pos], good, ev); }
         return;
       }
-      pos++; mark();
+      wrongs = 0; pos++; mark();
       if (pos === Math.floor(song.notes.length / 2)) Voice.say('חצי שיר! ממשיכים');
       if (pos >= song.notes.length) {
         const c = center(stage); FX.confetti(c.x, c.y, 60); Sound.tada();
-        const sg = song; song = null; mark(); notesEl.innerHTML = '';
+        const sg = song; song = null; levelSong = null; mark(); notesEl.innerHTML = '';
         s.later(() => celebrate({ emoji: '🎶', title: pick(['איזה יופי ניגנת!', 'את מוזיקאית אמיתית!']), stars: 2, again: () => App.restart() }), 900);
       }
     }
@@ -107,13 +107,15 @@ registerGame({
     $$('.mu-tabs button', root).forEach(b => b.onclick = () => {
       Sound.tap(); mode = b.dataset.m; song = null; notesEl.innerHTML = '';
       $$('.mu-tabs button', root).forEach(x => x.classList.toggle('on', x === b));
-      if (mode === 'piano') { piano(); Voice.say('פסנתר!'); } else if (mode === 'drums') { drums(); Voice.say('תופים!'); } else { songs(); }
+      // השיר של השלב לא נעלם: חזרה לפסנתר ממשיכה אותו מההתחלה
+      if (mode === 'piano') { piano(); if (levelSong) startSong(levelSong); else Voice.say('פסנתר!'); } else if (mode === 'drums') { drums(); Voice.say('תופים!'); } else { songs(); }
     });
     const pool = MUSIC.SONGS.filter(sg => !sg.pack || packOpen(sg.pack));
     const lv = s.level || 0;
     const base = pool[lv >= 3 ? Math.min(1, pool.length - 1) : 0];
     const notes = lv === 0 ? base.notes.slice(0, 4) : lv === 1 ? base.notes.slice(0, Math.max(6, Math.ceil(base.notes.length / 2))) : base.notes;
+    levelSong = Object.assign({}, base, { notes });
     piano();
-    startSong(Object.assign({}, base, { notes }));
+    startSong(levelSong);
   }
 });

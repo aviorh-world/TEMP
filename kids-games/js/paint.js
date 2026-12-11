@@ -7,7 +7,7 @@ registerGame({
     { name: 'שלושה צבעים', emoji: '🖍️' },
     { name: 'מדבקות', emoji: '⭐' }
   ],
-  lines: ['איזה ציור יפה!', 'קשת!', 'מדבקות!', 'דף חדש'],
+  lines: ['איזה ציור יפה!', 'קשת!', 'מדבקות!', 'דף חדש', 'ציירי בשלושה צבעים'],
   mount(root, s) {
     const STICKERS = ['⭐', '💖', '🌸', '🦋', '🐶', '🐱', '🌈', '☀️', '🍓', '🎈', '🦄', '🐠'];
     const SIZES = [8, 18, 34];
@@ -75,8 +75,10 @@ registerGame({
       const needC = lv === 1 ? 3 : 0, needS = lv === 2 ? 2 : 0;
       if (used.size < needC || stuck.n < needS) {
         if (finishTries < 2) {
-          Voice.say(lv === 2 ? 'מדבקות!' : 'בחרי צבע ונגעי בציור');
-          $$('.sw', root).forEach(b => b.classList.add('lv-hint'));
+          // בשלב המדבקות מנצנץ כפתור המדבקות, ובשלב הצבעים הצבעים
+          Voice.say(lv === 2 ? 'מדבקות!' : lv === 1 ? 'ציירי בשלושה צבעים' : 'בחרי צבע ונגעי בציור');
+          if (lv === 2) $('.stick', root).classList.add('lv-hint');
+          else $$('.sw', root).forEach(b => b.classList.add('lv-hint'));
           return;
         }
         ctx.fillStyle = '#ff70a6'; ctx.beginPath(); ctx.arc(W * .3, H * .45, 36, 0, 7); ctx.fill();

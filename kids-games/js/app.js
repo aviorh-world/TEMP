@@ -4,7 +4,7 @@ const CATS = [
   { id: 'all', emoji: '✨', label: 'כל המשחקים' },
   { id: 'pretend', emoji: '🧸', label: 'משחקי דמיון', ids: ['restaurant', 'shop', 'treats', 'salad', 'dog', 'doctor', 'tidy', 'princess', 'feelings', 'morning', 'weather', 'echo'] },
   { id: 'move', emoji: '🏎️', label: 'משחקי תנועה', ids: ['cars', 'tower', 'adventure', 'snake', 'maze', 'balloons'] },
-  { id: 'think', emoji: '🧠', label: 'משחקי חשיבה', ids: ['memory', 'shapes', 'simon', 'diff', 'hide', 'puzzle', 'dots', 'letters', 'math', 'speak', 'sentence'] },
+  { id: 'think', emoji: '🧠', label: 'משחקי חשיבה', ids: ['memory', 'shapes', 'simon', 'diff', 'hide', 'puzzle', 'dots', 'letters', 'math', 'speak', 'sentence', 'fishing'] },
   { id: 'make', emoji: '🎨', label: 'משחקי יצירה', ids: ['coloring', 'paint', 'music', 'story', 'garden', 'laundry'] }
 ];
 
@@ -76,7 +76,12 @@ const App = {
     Voice.say(g.say || g.name);
     g.mount(root, this.scope);
     I18n.touch(root);
-    if (window.Life) Life.attach(g, 'play');
+    if (window.Life) {
+      Life.attach(g, 'play');
+      // פס החיים מקטין את אזור המשחק בלי אירוע resize, ומשחקי קנבס נשארים במידה הישנה (מגע לא במקום)
+      const sc = this.scope;
+      requestAnimationFrame(() => { if (sc && sc.alive) window.dispatchEvent(new Event('resize')); });
+    }
   },
   stop() {
     this.paused = false;
@@ -121,7 +126,7 @@ const App = {
   FX.init();
   // כותרת עם אותיות קופצות
   const word = I18n.t('המשחקים שלי'), cs = ['#ff4d8d', '#ff8c1a', '#ffc300', '#2ec27e', '#3a86ff', '#9b5de5'];
-  $('#title').innerHTML = [...word].map((ch, i) => ch === ' ' ? '<span class="sp"> </span>' : `<span style="--i:${i};--c:${cs[i % cs.length]}">${ch}</span>`).join('');
+  $('#title').innerHTML = [...word].map((ch, i) => ch === ' ' ? '<span class="tsp"> </span>' : `<span style="--i:${i};--c:${cs[i % cs.length]}">${ch}</span>`).join('');
 
   $('#go').onclick = () => {
     Sound.init(); Sound.chime(); Voice.say('בואי נשחק!');
