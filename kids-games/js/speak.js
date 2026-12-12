@@ -87,7 +87,9 @@ registerGame({
       <div class="spk-top">
         <div class="spk-dots">${words.map(() => '<i></i>').join('')}</div>
         <div class="spk-flow" aria-hidden="true"><span data-k="listen">👂</span><b></b><span data-k="say">🎤</span></div>
+        <button type="button" class="spk-check" hidden></button>
       </div>
+      <div class="spk-check-note" hidden></div>
       <div class="spk-phase" aria-live="polite"></div>
       <div class="spk-main">
         <button type="button" class="spk-pic"></button>
@@ -100,6 +102,7 @@ registerGame({
     </div>`;
     const box = $('.spk', root), phase = $('.spk-phase', root), pic = $('.spk-pic', root), wordEl = $('.spk-word', root);
     const mic = $('.spk-mic', root), ico = $('.spk-mic-ico', root), count = $('.spk-count', root);
+    const badge = $('.spk-check', root), badgeNote = $('.spk-check-note', root);
     s.cleanups.push(endWord, clearPlayback, () => stopWarm(), () => clearInterval(countTimer));
 
     function canRecord() {
@@ -154,6 +157,28 @@ registerGame({
     }
     function ringOff() { clearInterval(countTimer); mic.classList.remove('run'); count.textContent = ''; mic.style.setProperty('--lvl', 0); }
 
+    /* סימן קטן להורים: האם זיהוי המילים פועל במכשיר הזה. נגיעה מציגה הסבר קצר.
+       הטקסט לא עובר בקריינות ולא ברשימת ההקלטות, כי הוא להורים בלבד. */
+    const CHECK_TEXT = {
+      he: { on: 'זיהוי מילים פועל', off: 'זיהוי מילים לא זמין כאן', mic: 'בלי מיקרופון',
+        why: 'הזיהוי פועל רק כשהמכשיר מזהה דיבור בעצמו, בלי לשלוח קול לאינטרנט. כשהוא לא זמין, המשחק משמיע לילד את ההקלטה ומחמיא בכל מקרה.' },
+      en: { on: 'Word check on', off: 'Word check not available here', mic: 'No microphone',
+        why: 'Words are checked only when this device recognizes speech by itself, without sending the voice online. When it can’t, the game plays the recording back and always praises.' },
+      es: { on: 'Revisión de palabras activa', off: 'Revisión de palabras no disponible aquí', mic: 'Sin micrófono',
+        why: 'Las palabras se revisan solo cuando este dispositivo reconoce la voz por sí mismo, sin enviar la voz a internet. Si no puede, el juego reproduce la grabación y siempre felicita.' }
+    };
+    function paintBadge() {
+      const t = CHECK_TEXT[(typeof I18n !== 'undefined' && I18n.lang) || 'he'] || CHECK_TEXT.he;
+      const on = micOk && canRecord() && !!(window.SpeakCheck && SpeakCheck.kindFor && SpeakCheck.kindFor(SPEAK.code()));
+      const state = on ? 'on' : (micOk && canRecord() ? 'off' : 'mic');
+      badge.hidden = false;
+      badge.dataset.state = state;
+      badge.textContent = (on ? '🟢 ' : '⚪ ') + t[state];
+      badge.setAttribute('aria-expanded', badgeNote.hidden ? 'false' : 'true');
+      badgeNote.textContent = t.why;
+    }
+    badge.onclick = () => { badgeNote.hidden = !badgeNote.hidden; paintBadge(); };
+
     function round() {
       if (wi >= words.length) {
         celebrate({ emoji: '🗣️', title: 'דיברת!', stars: 3, again: () => App.restart() });
@@ -162,6 +187,7 @@ registerGame({
       const w = words[wi], mine = ++job;
       endWord(); clearPlayback(); hush(); ringOff();
       paintDots();
+      paintBadge();
       showWord(w);
       const text = SPEAK.label(w);
       stopWord = SpeakFlow.runWord({
