@@ -17,8 +17,8 @@ const DOCTOR = (() => {
 registerGame({
   id: 'doctor', name: 'רופאה לחיות', emoji: '🩺', color: '#4cc9f0', say: 'ברוכה הבאה למרפאה!',
   levels: [
-    { name: 'אחד', emoji: '🧸' },
-    { name: 'שניים', emoji: '🐱' },
+    { name: 'אחת', emoji: '🧸' },
+    { name: 'שתיים', emoji: '🐱' },
     { name: 'שלוש', emoji: '🩺' },
     { name: 'ארבע', emoji: '⭐' }
   ],

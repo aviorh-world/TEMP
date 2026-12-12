@@ -856,6 +856,8 @@ const I18n = {
     ['מעט', 'A few', 'Unos pocos'],
     ['שישה', 'Six', 'Seis'],
     ['עשרה', 'Ten', 'Diez'],
+    ['אחת', 'One', 'Uno'],
+    ['שש', 'Six', 'Seis'],
     ['רעב', 'Hungry', 'Hambriento'],
     ['כדור', 'Ball', 'Pelota'],
     ['חבר', 'Friend', 'Amigo'],

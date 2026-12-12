@@ -13,9 +13,9 @@ registerGame({
   id: 'tidy', name: 'מסדרים את החדר', emoji: '🧸', color: '#ffb703', say: 'בואי נסדר את החדר!',
   levels: [
     { name: 'מעט', emoji: '🧸' },
-    { name: 'שישה', emoji: '👕' },
+    { name: 'שש', emoji: '👕' },
     { name: 'שמונה', emoji: '📚' },
-    { name: 'עשרה', emoji: '✨' }
+    { name: 'עשר', emoji: '✨' }
   ],
   lines: TIDY.lines,
   mount(root, s) {

@@ -29,8 +29,8 @@ const SHOP = (() => {
 registerGame({
   id: 'shop', name: 'החנות', emoji: '🛒', color: '#f9844a', say: 'החנות פתוחה!',
   levels: [
-    { name: 'אחד', emoji: '🍎' },
-    { name: 'שניים', emoji: '🍌' },
+    { name: 'אחת', emoji: '🍎' },
+    { name: 'שתיים', emoji: '🍌' },
     { name: 'שלוש', emoji: '🛒' },
     { name: 'אלוף', emoji: '🪙' }
   ],

@@ -16,7 +16,7 @@ registerGame({
     { name: 'שתיים', emoji: '🐰' },
     { name: 'שלוש', emoji: '🐱' },
     { name: 'ארבע', emoji: '🐶' },
-    { name: 'חמישה', emoji: '🙈' }
+    { name: 'חמש', emoji: '🙈' }
   ],
   lines: HIDE.lines,
   mount(root, s) {

@@ -35,8 +35,8 @@ registerGame({
   levels: [
     { name: 'שלוש', emoji: '🐤' },
     { name: 'ארבע', emoji: '🐦' },
-    { name: 'חמישה', emoji: '🕊️' },
-    { name: 'שישה', emoji: '🦜' }
+    { name: 'חמש', emoji: '🕊️' },
+    { name: 'שש', emoji: '🦜' }
   ],
   lines: SIMON.lines,
   mount(root, s) {

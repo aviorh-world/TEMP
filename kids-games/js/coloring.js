@@ -115,8 +115,8 @@ registerGame({
   id: 'coloring', name: 'דפי צביעה', emoji: '🖍️', color: '#ff9f1c', say: 'דפי צביעה! בחרי ציור',
   extra: 'paint',  // כרטיס "ציור" בבחירת השלבים פותח את הציור החופשי
   levels: [
-    { name: 'אחד', emoji: '🦋' },
-    { name: 'שניים', emoji: '🏠' },
+    { name: 'אחת', emoji: '🦋' },
+    { name: 'שתיים', emoji: '🏠' },
     { name: 'עוד קצת', emoji: '🌸' },
     { name: 'אלוף', emoji: '⭐' }
   ],
