@@ -217,6 +217,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
   box-shadow:0 6px 0 rgba(0,0,0,.08)}
 .rs-sign{position:absolute;top:56px;inset-inline-start:16px;background:#fff;border-radius:18px;padding:8px 14px;font-size:clamp(16px,3vmin,24px);box-shadow:var(--shadow)}
 .rs-count{position:absolute;top:56px;inset-inline-end:16px;display:flex;gap:6px;font-size:clamp(22px,4vmin,34px)}
+@media (max-width:560px){.rs-sign{top:5px;inset-inline-start:auto;left:50%;transform:translateX(-50%);z-index:1;padding:6px 12px;white-space:nowrap}}
 .rs-count i{font-style:normal;opacity:.25;filter:grayscale(1);transition:.3s}
 .rs-count i.on{opacity:1;filter:none;animation:bump .5s}
 .rs-cust{position:relative;display:flex;align-items:flex-end;gap:2vmin;margin-bottom:-2vh;transition:transform .9s cubic-bezier(.4,.1,.3,1)}
