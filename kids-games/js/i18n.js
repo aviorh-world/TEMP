@@ -255,6 +255,7 @@ const I18n = {
     ['התוכי החוזר', 'The Echo Parrot', 'El loro repetidor'],
     ['דברו, והתוכי יחזור אחריכם', 'Talk, and the parrot will say it back', 'Habla y el loro lo repetirá'],
     ['תוכי', 'Parrot', 'Loro'], ['פרה', 'Cow', 'Vaca'], ['גננת', 'Teacher', 'Maestra'], ['עכבר', 'Mouse', 'Ratón'], ['רובוט', 'Robot', 'Robot'], ['דרקון', 'Dragon', 'Dragón'],
+    ['צב', 'Turtle', 'Tortuga'], ['ארנבת', 'Bunny', 'Conejita'], ['סבתא', 'Grandma', 'Abuela'], ['דבורה', 'Bee', 'Abeja'], ['רוח רפאים', 'Ghost', 'Fantasma'],
     ['בחרו דמות ואז לחצו על הכפתור ודברו', 'Pick a character, then press the button and talk', 'Elige un personaje, pulsa el botón y habla'],
     ['דברו עכשיו!', 'Talk now!', '¡Habla ahora!'],
     ['מקשיבים... דברו עכשיו!', 'Listening... Talk now!', 'Escuchando... ¡Habla ahora!'],

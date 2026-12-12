@@ -1,0 +1,24 @@
+name: Kids games tests
+
+on:
+  push:
+    paths:
+      - 'kids-games/js/**'
+      - 'kids-games/tests/**'
+      - '.github/workflows/kids-games-tests.yml'
+  pull_request:
+    paths:
+      - 'kids-games/js/**'
+      - 'kids-games/tests/**'
+      - '.github/workflows/kids-games-tests.yml'
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: node --test
+        run: node --test kids-games/tests/*.test.mjs

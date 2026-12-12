@@ -1,28 +1,27 @@
 'use strict';
 /* 🦜 התוכי החוזר – הילד מדבר, ודמות מצחיקה חוזרת אחריו בקול מעוות.
    ההקלטה נשארת בזיכרון המכשיר בלבד: לא נשמרת ולא נשלחת. המעוות נעשה בזמן ההשמעה (Web Audio). */
-const ECHO_CHARS = [
-  { id: 'parrot', e: '🦜', name: 'תוכי', rate: 1.45, vib: [9, .06] },
-  { id: 'cow', e: '🐮', name: 'פרה', rate: .62, low: 1400, gain: 1.4 },
-  { id: 'teacher', e: '👩‍🏫', name: 'גננת', rate: 1.08, vib: [4.5, .13] },
-  { id: 'mouse', e: '🐭', name: 'עכבר', rate: 1.85, vib: [14, .04] },
-  { id: 'robot', e: '🤖', name: 'רובוט', rate: 1, ring: 55, high: 250, gain: 1.6 },
-  { id: 'dragon', e: '🐲', name: 'דרקון', rate: .5, drive: 14, low: 2200, gain: 1.3 }
+/* הדמויות והקולות שלהן נמצאים ב-echo-fx.js */
+const ECHO_CHARS = window.EchoFX ? window.EchoFX.CHARS : [
+  { id: 'parrot', e: '🦜', name: 'תוכי', rate: 1.35 }, { id: 'turtle', e: '🐢', name: 'צב', rate: 0.6 }, { id: 'mouse', e: '🐭', name: 'עכבר', rate: 1.8 }
 ];
 
 const ECHO_CSS = `.ech{width:100%;height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;gap:clamp(8px,2vh,16px);padding:8px 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box;overflow:auto}
 .ech [hidden]{display:none !important}
 .ech-phase{font-size:clamp(22px,4.8vmin,32px);min-height:1.3em;text-align:center}
-.ech-stage{display:grid;place-items:center;width:min(64vw,230px);height:min(30vh,210px);border-radius:44px;background:#fff;box-shadow:0 10px 0 rgba(59,47,74,.12)}
-.ech-face{font-size:clamp(80px,22vmin,150px);line-height:1;display:block}
+.ech-stage{display:grid;place-items:center;width:min(64vw,230px);height:min(28vh,200px);border-radius:44px;background:var(--stage,#fff);box-shadow:0 10px 0 rgba(59,47,74,.12);transition:background .25s}
+.ech-face{font-size:clamp(80px,21vmin,140px);line-height:1;display:block}
 .ech[data-state="playing"] .ech-face{animation:ech-talk .32s ease-in-out infinite alternate}
 .ech[data-state="listening"] .ech-face{animation:ech-listen 1s ease-in-out infinite}
+.ech-face.wiggle{animation:ech-wiggle .5s ease-in-out}
 @keyframes ech-talk{from{transform:scale(1) rotate(-7deg)}to{transform:scale(1.16,.9) rotate(7deg)}}
 @keyframes ech-listen{50%{transform:scale(1.07)}}
-.ech-chars{display:flex;flex-wrap:wrap;gap:clamp(8px,2vw,14px);justify-content:center;width:min(94vw,620px)}
-.ech-chars button{display:flex;flex-direction:column;align-items:center;gap:2px;width:clamp(72px,28vw,110px);height:clamp(72px,28vw,110px);justify-content:center;padding:4px;border-radius:22px;background:#fff;box-shadow:0 6px 0 rgba(59,47,74,.12);touch-action:manipulation}
-.ech-chars button span{font-size:clamp(44px,13vmin,68px);line-height:1}
-.ech-chars button.on{background:#fff4cc;outline:4px solid #ffd23f}
+@keyframes ech-wiggle{25%{transform:rotate(-14deg) scale(1.12)}50%{transform:rotate(12deg) scale(.95)}75%{transform:rotate(-6deg) scale(1.06)}}
+.ech-chars{display:flex;flex-wrap:wrap;gap:clamp(6px,1.8vw,12px);justify-content:center;width:min(96vw,560px)}
+.ech-chars button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:clamp(62px,17vw,92px);height:clamp(74px,21vw,104px);padding:4px 2px;border-radius:22px;background:var(--bg,#fff);box-shadow:0 6px 0 rgba(59,47,74,.12);touch-action:manipulation}
+.ech-chars button span{font-size:clamp(34px,10vmin,54px);line-height:1}
+.ech-chars button b{font-size:clamp(12px,3.2vw,16px);font-weight:700;line-height:1.1;white-space:nowrap;color:#3b2f4a}
+.ech-chars button.on{outline:4px solid #ffd23f;transform:translateY(-3px)}
 .ech-actions{display:flex;gap:10px;width:min(92vw,560px);margin-top:auto}
 .ech-actions button{flex:1;min-width:0;min-height:64px;padding:8px 12px;border-radius:20px;background:#fff;font-size:clamp(17px,3.8vmin,24px);font-weight:700;line-height:1.15;box-shadow:0 5px 0 rgba(59,47,74,.14)}
 .ech-actions .ech-rec{background:#e4f7ff;font-size:clamp(34px,9vmin,52px)}
@@ -30,7 +29,7 @@ const ECHO_CSS = `.ech{width:100%;height:100%;min-height:0;display:flex;flex-dir
 .ech-actions .ech-again{background:#fff4cc}
 .ech[data-state="listening"] .ech-phase{color:#168a58}
 .ech[data-state="problem"] .ech-phase{color:#8b5700}
-@media (max-height:500px){.ech{gap:4px;padding:4px 8px}.ech-stage{height:min(22vh,120px);width:min(30vw,140px)}.ech-face{font-size:clamp(50px,14vmin,90px)}.ech-chars button{width:clamp(52px,10vw,72px);height:clamp(52px,10vw,72px)}.ech-chars button span{font-size:clamp(28px,8vmin,40px)}.ech-actions button{min-height:46px}}`;
+@media (max-height:500px){.ech{gap:4px;padding:4px 8px}.ech-stage{height:min(22vh,120px);width:min(30vw,140px)}.ech-face{font-size:clamp(50px,14vmin,90px)}.ech-chars button{width:clamp(52px,9vw,70px);height:clamp(58px,11vw,80px)}.ech-chars button span{font-size:clamp(26px,8vmin,38px)}.ech-chars button b{font-size:12px}.ech-actions button{min-height:46px}}`;
 function echoInjectCss() {
   if (document.getElementById('echo-css')) return;
   const st = document.createElement('style'); st.id = 'echo-css'; st.textContent = ECHO_CSS; document.head.appendChild(st);
@@ -46,12 +45,13 @@ registerGame({
       return I18n.t(genderText);
     };
     let cur = ECHO_CHARS[0], job = 0, micStop = () => {}, deafUntil = 0, ctx = null, buffer = null, lastBlob = null;
-    let playing = null, playTimer = 0, fallbackUrl = null, fallbackAudio = null;
+    let playing = null, playTimer = 0, fallbackUrl = null, fallbackAudio = null, tapSrc = null;
+    const rendered = new Map(), sigs = {};
     echoInjectCss();
     root.innerHTML = `<div class="ech" data-state="prompt">
       <div class="ech-phase" aria-live="polite"></div>
       <div class="ech-stage"><span class="ech-face"></span></div>
-      <div class="ech-chars">${ECHO_CHARS.map((c, i) => `<button type="button" data-i="${i}" aria-label="${c.name}"><span>${c.e}</span></button>`).join('')}</div>
+      <div class="ech-chars">${ECHO_CHARS.map((c, i) => `<button type="button" data-i="${i}" style="--bg:${c.bg || '#fff'}" aria-label="${tr(c.name)}"><span>${c.e}</span><b>${tr(c.name)}</b></button>`).join('')}</div>
       <div class="ech-actions"><button type="button" class="ech-rec"></button><button type="button" class="ech-again" hidden></button></div>
     </div>`;
     const box = $('.ech', root), phase = $('.ech-phase', root), face = $('.ech-face', root);
@@ -60,14 +60,16 @@ registerGame({
     const stopMic = () => { const f = micStop; micStop = () => {}; f(); };
     const stopPlayback = () => {
       clearTimeout(playTimer);
+      if (tapSrc) { try { tapSrc.stop(); } catch (e) {} tapSrc = null; }
       if (playing) { try { playing.onended = null; playing.stop(); } catch (e) {} playing = null; }
       if (fallbackAudio) { fallbackAudio.pause(); fallbackAudio.onended = fallbackAudio.onerror = null; fallbackAudio = null; }
       if (fallbackUrl) { URL.revokeObjectURL(fallbackUrl); fallbackUrl = null; }
     };
     const closeCtx = () => { if (ctx && ctx.state !== 'closed') { try { const p = ctx.close(); if (p && p.catch) p.catch(() => {}); } catch (e) {} } ctx = null; };
-    s.cleanups.push(stopMic, stopPlayback, closeCtx);
+    s.cleanups.push(stopMic, stopPlayback, closeCtx, () => { rendered.clear(); buffer = null; lastBlob = null; });
     const paintChar = () => {
       face.textContent = cur.e;
+      box.style.setProperty('--stage', cur.bg || '#fff');
       charBtns.forEach((b, i) => b.classList.toggle('on', ECHO_CHARS[i] === cur));
     };
     function getCtx() {
@@ -111,6 +113,35 @@ registerGame({
       if (mine !== job || !s.alive) return;
       Sound.chime(); showAfter();
     }
+    /* הקול של כל דמות מחושב פעם אחת לכל הקלטה, ונשמר רק בזיכרון עד ההקלטה הבאה או עד שיוצאים מהמשחק */
+    function voiceBuffer(ac, c) {
+      let r = rendered.get(c.id);
+      if (!r) {
+        const ch = [];
+        for (let i = 0; i < buffer.numberOfChannels; i++) ch.push(buffer.getChannelData(i));
+        r = window.EchoFX.render(ch, buffer.sampleRate, c.id); rendered.set(c.id, r);
+      }
+      const b = ac.createBuffer(1, r.data.length, r.sampleRate);
+      if (b.copyToChannel) b.copyToChannel(r.data, 0); else b.getChannelData(0).set(r.data);
+      return b;
+    }
+    /* נגיעה בכרטיס: הדמות משמיעה את הצליל שלה (מוווו, בזזז...) */
+    function tapSound(c) {
+      face.classList.remove('wiggle'); void face.offsetWidth; face.classList.add('wiggle');
+      const ac = getCtx();
+      if (!ac || !window.EchoFX || !c.tap) return;
+      try {
+        if (ac.state === 'suspended') ac.resume().catch(() => {});
+        if (tapSrc) { try { tapSrc.stop(); } catch (e) {} tapSrc = null; }
+        let d = sigs[c.tap];
+        if (!d) d = sigs[c.tap] = window.EchoFX.signature(c.tap);
+        const b = ac.createBuffer(1, d.length, window.EchoFX.SR);
+        if (b.copyToChannel) b.copyToChannel(d, 0); else b.getChannelData(0).set(d);
+        const src = ac.createBufferSource(); src.buffer = b; src.connect(ac.destination);
+        src.onended = () => { if (tapSrc === src) tapSrc = null; };
+        tapSrc = src; src.start();
+      } catch (e) {}
+    }
     function play(c, mine) {
       stopPlayback(); Voice.stop();
       cur = c; paintChar();
@@ -118,36 +149,21 @@ registerGame({
       rec.hidden = true; again.hidden = true;
       if (window.Life) Life.setPose('cheer');
       const ac = getCtx();
-      if (ac && buffer) {
-        try {
-          if (ac.state === 'suspended') ac.resume().catch(() => {});
-          const src = ac.createBufferSource(); src.buffer = buffer; src.playbackRate.value = c.rate;
-          if (c.vib) {
-            const lfo = ac.createOscillator(), depth = ac.createGain();
-            lfo.frequency.value = c.vib[0]; depth.gain.value = c.rate * c.vib[1];
-            lfo.connect(depth); depth.connect(src.playbackRate); lfo.start(); src.onended = () => { try { lfo.stop(); } catch (e) {} };
-          }
-          let node = src;
-          if (c.ring) {
-            const ring = ac.createGain(), osc = ac.createOscillator();
-            ring.gain.value = 0; osc.frequency.value = c.ring; osc.connect(ring.gain); osc.start();
-            node.connect(ring); node = ring;
-            const prev = src.onended; src.onended = () => { if (prev) prev(); try { osc.stop(); } catch (e) {} };
-          }
-          if (c.high) { const f = ac.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = c.high; node.connect(f); node = f; }
-          if (c.drive) {
-            const shaper = ac.createWaveShaper(), k = c.drive, curve = new Float32Array(256);
-            for (let i = 0; i < 256; i++) { const x = i / 128 - 1; curve[i] = (1 + k) * x / (1 + k * Math.abs(x)); }
-            shaper.curve = curve; node.connect(shaper); node = shaper;
-          }
-          if (c.low) { const f = ac.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = c.low; node.connect(f); node = f; }
-          const vol = ac.createGain(); vol.gain.value = c.gain || 1.2; node.connect(vol); vol.connect(ac.destination);
-          const chainEnd = src.onended;
-          src.onended = () => { if (chainEnd) chainEnd(); finishPlay(mine); };
-          playing = src; src.start();
-          playTimer = setTimeout(() => finishPlay(mine), buffer.duration / c.rate * 1000 + 1500);
-          return;
-        } catch (e) { stopPlayback(); }
+      if (ac && buffer && window.EchoFX) {
+        if (ac.state === 'suspended') ac.resume().catch(() => {});
+        // נותנים למסך להתעדכן לפני החישוב (כעשירית שנייה בטלפון)
+        playTimer = setTimeout(() => {
+          if (mine !== job || !s.alive) return;
+          try {
+            const b = voiceBuffer(ac, c);
+            const src = ac.createBufferSource(); src.buffer = b;
+            src.connect(ac.destination);
+            src.onended = () => finishPlay(mine);
+            playing = src; src.start();
+            playTimer = setTimeout(() => finishPlay(mine), b.duration * 1000 + 1500);
+          } catch (e) { stopPlayback(); fallbackPlay(c, mine); }
+        }, 40);
+        return;
       }
       fallbackPlay(c, mine);
     }
@@ -170,7 +186,7 @@ registerGame({
         onListening: () => { if (mine === job) { phase.textContent = tr('מקשיבים... דברו עכשיו!'); setState('listening'); } },
         onRecorded: blob => {
           if (mine !== job) return;
-          stopMic(); lastBlob = blob; buffer = null;
+          stopMic(); lastBlob = blob; buffer = null; rendered.clear();
           phase.textContent = tr('שומעים איך זה יוצא!'); setState('thinking');
           decode(blob).then(b => { if (mine === job && s.alive) { buffer = b; play(cur, mine); } })
             .catch(() => { if (mine === job && s.alive) fallbackPlay(cur, mine); });
@@ -206,6 +222,7 @@ registerGame({
       if (st === 'connecting' || st === 'listening' || st === 'thinking') return;
       cur = ECHO_CHARS[i]; paintChar();
       if (lastBlob && (st === 'after' || st === 'playing')) play(cur, ++job);
+      else { Voice.stop(); tapSound(cur); }
     });
     intro();
   }
