@@ -148,6 +148,10 @@ svg{display:block}
   padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left));
   background:var(--gc,#ffb703);box-shadow:0 4px 0 rgba(0,0,0,.12);box-sizing:border-box}
 .gbar .gtitle{flex:1 1 80px;min-width:0;text-align:center;color:#fff;font-size:clamp(18px,4vw,32px);text-shadow:0 2px 0 rgba(0,0,0,.18);overflow:hidden;text-overflow:ellipsis}
+.gbar .gtitle{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1}
+.gbar .gt-name,.gbar .gt-lv{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gbar .gt-lv{font-size:.62em;opacity:.95;margin-top:2px}
+@media (max-width:560px){.gbar .gtitle{font-size:clamp(15px,4.2vw,20px)}}
 .gbar .icon-btn,.gbar .pill{height:50px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
 .gbar .icon-btn{width:50px}
 #groot{position:relative;flex:1;overflow:hidden;touch-action:none}
