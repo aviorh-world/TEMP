@@ -17,10 +17,11 @@ const ECHO_CSS = `.ech{width:100%;height:100%;min-height:0;display:flex;flex-dir
 @keyframes ech-talk{from{transform:scale(1) rotate(-7deg)}to{transform:scale(1.16,.9) rotate(7deg)}}
 @keyframes ech-listen{50%{transform:scale(1.07)}}
 @keyframes ech-wiggle{25%{transform:rotate(-14deg) scale(1.12)}50%{transform:rotate(12deg) scale(.95)}75%{transform:rotate(-6deg) scale(1.06)}}
-.ech-chars{display:flex;flex-wrap:wrap;gap:clamp(6px,1.8vw,12px);justify-content:center;width:min(96vw,560px)}
-.ech-chars button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:clamp(62px,17vw,92px);height:clamp(74px,21vw,104px);padding:4px 2px;border-radius:22px;background:var(--bg,#fff);box-shadow:0 6px 0 rgba(59,47,74,.12);touch-action:manipulation}
+/* רשת של 5 עמודות: עשר דמויות בשתי שורות מלאות, תמיד באמצע */
+.ech-chars{display:grid;grid-template-columns:repeat(5,minmax(0,92px));gap:clamp(6px,1.8vw,12px);justify-content:center;justify-items:center;width:100%;max-width:560px}
+.ech-chars button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:100%;height:clamp(74px,21vw,104px);padding:4px 2px;border-radius:22px;background:var(--bg,#fff);box-shadow:0 6px 0 rgba(59,47,74,.12);touch-action:manipulation}
 .ech-chars button span{font-size:clamp(34px,10vmin,54px);line-height:1}
-.ech-chars button b{font-size:clamp(12px,3.2vw,16px);font-weight:700;line-height:1.1;white-space:nowrap;color:#3b2f4a}
+.ech-chars button b{font-size:clamp(12px,3.2vw,16px);font-weight:700;line-height:1.05;text-align:center;overflow-wrap:anywhere;color:#3b2f4a}
 .ech-chars button.on{outline:4px solid #ffd23f;transform:translateY(-3px)}
 .ech-actions{display:flex;gap:10px;width:min(92vw,560px);margin-top:auto}
 .ech-actions button{flex:1;min-width:0;min-height:64px;padding:8px 12px;border-radius:20px;background:#fff;font-size:clamp(17px,3.8vmin,24px);font-weight:700;line-height:1.15;box-shadow:0 5px 0 rgba(59,47,74,.14)}
@@ -29,15 +30,15 @@ const ECHO_CSS = `.ech{width:100%;height:100%;min-height:0;display:flex;flex-dir
 .ech-actions .ech-again{background:#fff4cc}
 .ech[data-state="listening"] .ech-phase{color:#168a58}
 .ech[data-state="problem"] .ech-phase{color:#8b5700}
-@media (max-height:500px){.ech{gap:4px;padding:4px 8px}.ech-stage{height:min(22vh,120px);width:min(30vw,140px)}.ech-face{font-size:clamp(50px,14vmin,90px)}.ech-chars button{width:clamp(52px,9vw,70px);height:clamp(58px,11vw,80px)}.ech-chars button span{font-size:clamp(26px,8vmin,38px)}.ech-chars button b{font-size:12px}.ech-actions button{min-height:46px}}`;
+@media (max-height:500px){.ech{gap:4px;padding:4px 8px}.ech-stage{height:min(22vh,120px);width:min(30vw,140px)}.ech-face{font-size:clamp(50px,14vmin,90px)}.ech-chars{grid-template-columns:repeat(10,minmax(0,70px));max-width:760px}.ech-chars button{height:clamp(58px,11vw,80px)}.ech-chars button span{font-size:clamp(26px,8vmin,38px)}.ech-chars button b{font-size:12px}.ech-actions button{min-height:46px}}`;
 function echoInjectCss() {
   if (document.getElementById('echo-css')) return;
   const st = document.createElement('style'); st.id = 'echo-css'; st.textContent = ECHO_CSS; document.head.appendChild(st);
 }
 
 registerGame({
-  id: 'echo', name: 'התוכי החוזר', emoji: '🦜', color: '#7bd88f', say: 'דברו, והתוכי יחזור אחריכם',
-  lines: ['בחרו דמות ואז לחצו על הכפתור ודברו', 'מקשיבים... דברו עכשיו!', 'שומעים איך זה יוצא!', 'אפשר לבחור דמות אחרת, או להקליט שוב', 'לא שמענו קול. נסו שוב!', 'לא ניתן להשמיע את ההקלטה. נסו שוב.', 'הקלטה חדשה', 'שמעו שוב'],
+  id: 'echo', name: 'התוכי החוזר', emoji: '🦜', color: '#7bd88f', say: 'דברי, והתוכי יחזור אחרייך',
+  lines: ['בחרי דמות ואז לחצי על הכפתור ודברי', 'מקשיבים... דברי עכשיו!', 'שומעים איך זה יוצא!', 'אפשר לבחור דמות אחרת, או להקליט שוב', 'לא שמענו קול. נסי שוב!', 'לא ניתן להשמיע את ההקלטה. נסי שוב.', 'הקלטה חדשה', 'שמעי שוב'],
   mount(root, s) {
     const tr = t => {
       if (typeof I18n === 'undefined') return t;
@@ -99,7 +100,7 @@ registerGame({
       setState('after'); phase.textContent = tr('אפשר לבחור דמות אחרת, או להקליט שוב');
       Voice.say('אפשר לבחור דמות אחרת, או להקליט שוב');
       rec.hidden = false; again.hidden = false;
-      rec.textContent = '🎤'; again.textContent = '🔊'; rec.setAttribute('aria-label', tr('הקלטה חדשה')); again.setAttribute('aria-label', tr('שמעו שוב'));
+      rec.textContent = '🎤'; again.textContent = '🔊'; rec.setAttribute('aria-label', tr('הקלטה חדשה')); again.setAttribute('aria-label', tr('שמעי שוב'));
     }
     function showProblem(message) {
       if (!s.alive) return;
@@ -169,21 +170,21 @@ registerGame({
     }
     /* אם אי אפשר לעוות עם Web Audio: משמיעים את ההקלטה בקצב שונה, ואם גם זה לא עובד מציגים הודעה */
     function fallbackPlay(c, mine) {
-      if (!lastBlob) { showProblem('לא ניתן להשמיע את ההקלטה. נסו שוב.', () => begin()); return; }
+      if (!lastBlob) { showProblem('לא ניתן להשמיע את ההקלטה. נסי שוב.', () => begin()); return; }
       const url = URL.createObjectURL(lastBlob); fallbackUrl = url;
       const audio = new Audio(url); fallbackAudio = audio; audio.preload = 'auto';
       audio.playbackRate = c.rate; audio.preservesPitch = false; audio.mozPreservesPitch = false; audio.webkitPreservesPitch = false;
       audio.onended = () => finishPlay(mine);
-      audio.onerror = () => { if (mine === job) showProblem('לא ניתן להשמיע את ההקלטה. נסו שוב.', () => begin()); };
-      audio.play().catch(() => { if (mine === job) showProblem('לא ניתן להשמיע את ההקלטה. נסו שוב.', () => begin()); });
+      audio.onerror = () => { if (mine === job) showProblem('לא ניתן להשמיע את ההקלטה. נסי שוב.', () => begin()); };
+      audio.play().catch(() => { if (mine === job) showProblem('לא ניתן להשמיע את ההקלטה. נסי שוב.', () => begin()); });
     }
     function listen(mine) {
       stopMic();
       if (!window.MicCapture || typeof window.MicCapture.startRecording !== 'function') {
-        showProblem('לא ניתן להקליט במכשיר הזה. נסו שוב.', () => begin()); return;
+        showProblem('לא ניתן להקליט במכשיר הזה. נסי שוב.', () => begin()); return;
       }
       micStop = window.MicCapture.startRecording({
-        onListening: () => { if (mine === job) { phase.textContent = tr('מקשיבים... דברו עכשיו!'); setState('listening'); } },
+        onListening: () => { if (mine === job) { phase.textContent = tr('מקשיבים... דברי עכשיו!'); setState('listening'); } },
         onRecorded: blob => {
           if (mine !== job) return;
           stopMic(); lastBlob = blob; buffer = null; rendered.clear();
@@ -191,7 +192,7 @@ registerGame({
           decode(blob).then(b => { if (mine === job && s.alive) { buffer = b; play(cur, mine); } })
             .catch(() => { if (mine === job && s.alive) fallbackPlay(cur, mine); });
         },
-        onNoSound: () => { if (mine === job) showProblem('לא שמענו קול. נסו שוב!', () => begin()); },
+        onNoSound: () => { if (mine === job) showProblem('לא שמענו קול. נסי שוב!', () => begin()); },
         onUnavailable: error => { if (mine === job) showProblem(window.MicCapture.micMessage(error, (he, en, es) => I18n.lang === 'he' ? he : I18n.lang === 'es' ? es : en), () => begin()); }
       }, () => !s.paused && performance.now() >= deafUntil);
     }
@@ -210,8 +211,8 @@ registerGame({
     function intro() {
       const mine = ++job;
       setState('prompt'); paintChar();
-      phase.textContent = tr('בחרו דמות ואז לחצו על הכפתור ודברו');
-      Voice.say('בחרו דמות ואז לחצו על הכפתור ודברו');
+      phase.textContent = tr('בחרי דמות ואז לחצי על הכפתור ודברי');
+      Voice.say('בחרי דמות ואז לחצי על הכפתור ודברי');
       rec.hidden = false; again.hidden = true; rec.textContent = '🎤'; rec.setAttribute('aria-label', tr('לדבר עכשיו'));
     }
     rec.onclick = () => { Sound.init(); Sound.pop(); begin(); };
