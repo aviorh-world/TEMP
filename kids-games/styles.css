@@ -485,8 +485,8 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .bln .inner{position:absolute;top:22%;left:50%;transform:translateX(-50%);font-size:clamp(28px,5.5vmin,48px)}
 @keyframes bfly{to{transform:translateY(-140vh)}}
 @keyframes bsway{50%{transform:translateX(18px) rotate(5deg)}}
-.bl-num{position:absolute;inset:auto 0 3vh;text-align:center;pointer-events:none;font-size:clamp(28px,6vmin,48px)}
-.bl-num span{display:inline-block;margin:0 .1em;opacity:.25;transition:.3s}
+.bl-num{position:absolute;bottom:max(12px,2.5vh);left:50%;transform:translateX(-50%);z-index:3;max-width:calc(100% - 16px);box-sizing:border-box;white-space:nowrap;text-align:center;pointer-events:none;font-size:clamp(24px,5.5vmin,44px);background:rgba(255,255,255,.88);border-radius:999px;padding:2px 14px;box-shadow:var(--shadow)}
+.bl-num span{display:inline-block;margin:0 .1em;opacity:.35;transition:.3s}
 .bl-num span.on{opacity:1;animation:bump .4s}
 .bignum{position:absolute;left:50%;top:45%;font-size:clamp(100px,30vmin,260px);color:var(--c);pointer-events:none;
   text-shadow:0 8px 0 #fff,6px 0 0 #fff,-6px 0 0 #fff,0 -6px 0 #fff,0 14px 0 rgba(0,0,0,.12);animation:bignum 1s ease-out forwards}
