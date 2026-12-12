@@ -1754,7 +1754,8 @@ window.VOICE_LANG_EL = {
   "two": "el/en/f6c5fb904d41ef.mp3",
   "three": "el/en/7bff770d33a54c.mp3",
   "four": "el/en/0a074e92551181.mp3",
-  "Another word!": "el/en/47dcd1681393d0.mp3"
+  "Another word!": "el/en/47dcd1681393d0.mp3",
+  "Touch the screen and the snake will go there": "el/en/29c9481fd42267.mp3"
  },
  "es": {
   "Mis juegos": "el/es/9c7f97b76afee4.mp3",
@@ -3549,6 +3550,7 @@ window.VOICE_LANG_EL = {
   "dos": "el/es/1604d16fd25eb5.mp3",
   "tres": "el/es/58de660fb40ba2.mp3",
   "cuatro": "el/es/45ae61acf392f3.mp3",
-  "¡Otra palabra!": "el/es/82006a8ce526a3.mp3"
+  "¡Otra palabra!": "el/es/82006a8ce526a3.mp3",
+  "Toca la pantalla y la serpiente irá allí": "el/es/149117fa21b4b1.mp3"
  }
 };
