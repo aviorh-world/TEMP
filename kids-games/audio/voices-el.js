@@ -1755,7 +1755,12 @@ window.VOICE_LANG_EL = {
   "three": "el/en/7bff770d33a54c.mp3",
   "four": "el/en/0a074e92551181.mp3",
   "Another word!": "el/en/47dcd1681393d0.mp3",
-  "Touch the screen and the snake will go there": "el/en/29c9481fd42267.mp3"
+  "Touch the screen and the snake will go there": "el/en/29c9481fd42267.mp3",
+  "Turtle": "el/en/dbc090f4212dbd.mp3",
+  "Bunny": "el/en/60e897890bc959.mp3",
+  "Grandma": "el/en/ee7d988400a0c9.mp3",
+  "Bee": "el/en/cf97cfc284b800.mp3",
+  "Ghost": "el/en/348d05a38ed412.mp3"
  },
  "es": {
   "Mis juegos": "el/es/9c7f97b76afee4.mp3",
@@ -3551,6 +3556,11 @@ window.VOICE_LANG_EL = {
   "tres": "el/es/58de660fb40ba2.mp3",
   "cuatro": "el/es/45ae61acf392f3.mp3",
   "¡Otra palabra!": "el/es/82006a8ce526a3.mp3",
-  "Toca la pantalla y la serpiente irá allí": "el/es/149117fa21b4b1.mp3"
+  "Toca la pantalla y la serpiente irá allí": "el/es/149117fa21b4b1.mp3",
+  "Tortuga": "el/es/26224513ec3291.mp3",
+  "Conejita": "el/es/32d62010c64dba.mp3",
+  "Abuela": "el/es/6f17c3c18f9335.mp3",
+  "Abeja": "el/es/f82f82774b8a85.mp3",
+  "Fantasma": "el/es/40500a2cea9d2f.mp3"
  }
 };
