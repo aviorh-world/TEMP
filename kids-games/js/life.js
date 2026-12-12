@@ -52,7 +52,7 @@ const KID_SVG = `<svg class="kid-svg" viewBox="0 0 200 280" aria-hidden="true">
     <path class="mouth mouth-frown" d="M88 108 q12 -10 24 0" stroke="#c45c6a" stroke-width="3" fill="none" stroke-linecap="round"/>
     <ellipse class="mouth mouth-oh" cx="100" cy="104" rx="5.5" ry="7" fill="#c45c6a"/>
     <g class="glasses"><circle cx="84" cy="80" r="12" fill="none" stroke="#3b2f4a" stroke-width="3"/><circle cx="116" cy="80" r="12" fill="none" stroke="#3b2f4a" stroke-width="3"/><path d="M96 80 h8" stroke="#3b2f4a" stroke-width="3"/></g>
-    <g class="cap"><path d="M66 62 q34 -36 70 0 v6 h-70z" fill="#ff5d8f"/><path d="M58 66 h86 q8 4 2 10 h-92 q-6 -6 4 -10z" fill="#ff8fab"/></g>
+    <g class="cap"><path d="M66 52 q34 -36 70 0 v6 h-70z" fill="#ff5d8f"/><path d="M58 56 h86 q8 4 2 10 h-92 q-6 -6 4 -10z" fill="#ff8fab"/></g>
     <g class="chef"><ellipse cx="100" cy="34" rx="26" ry="16" fill="#fff"/><ellipse cx="80" cy="30" rx="12" ry="10" fill="#fff"/><ellipse cx="120" cy="28" rx="12" ry="10" fill="#fff"/><rect x="72" y="40" width="56" height="12" rx="4" fill="#fff"/></g>
   </g>
   <g class="brush"><rect x="128" y="78" width="9" height="36" rx="4" fill="#4cc9f0" transform="rotate(-28 132 96)"/><rect x="118" y="68" width="20" height="10" rx="3" fill="#fff" transform="rotate(-28 128 73)"/></g>
