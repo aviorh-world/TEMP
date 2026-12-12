@@ -958,8 +958,8 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .ld{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(#e7f6ff,#fff)}
 .ld h3{margin:8px 0 0;text-align:center;font-size:clamp(28px,6vmin,42px)}
 .ld-floor{position:relative;flex:1}
-.ld-sock{position:absolute;width:clamp(72px,16vw,110px);height:clamp(72px,16vw,110px);border-radius:24px;background:var(--c);font-size:clamp(36px,8vw,56px);box-shadow:0 6px 0 rgba(0,0,0,.12)}
-@media (orientation:landscape) and (max-height:480px){.ld-sock{width:clamp(72px,16vh,96px);height:clamp(72px,16vh,96px)}}
+.ld-sock{position:absolute;--sw:clamp(72px,16vw,110px);width:var(--sw);height:var(--sw);margin-left:calc(var(--sw) / -2);border-radius:24px;background:var(--c);font-size:clamp(36px,8vw,56px);box-shadow:0 6px 0 rgba(0,0,0,.12)}
+@media (orientation:landscape) and (max-height:480px){.ld-sock{--sw:clamp(72px,16vh,96px)}}
 .ld-sock.on{outline:5px solid #fff}
 .ld-basket{align-self:center;margin-bottom:max(12px,env(safe-area-inset-bottom));background:#fff;border-radius:999px;padding:8px 18px;font-size:clamp(22px,4vmin,32px);box-shadow:var(--shadow)}
 .sp-stalls,.dc-wards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px;max-width:100%}
