@@ -37,6 +37,13 @@ function startRecording(callbacks, canListen = () => true, options = {}) {
   const noSoundTimeoutMs = Number.isFinite(options.noSoundTimeoutMs) ? Math.max(100, options.noSoundTimeoutMs) : NO_SOUND_TIMEOUT_MS;
   const silenceAfterSpeechMs = Number.isFinite(options.silenceAfterSpeechMs) ? Math.max(250, options.silenceAfterSpeechMs) : 900;
   const maxSpeechMs = Number.isFinite(options.maxSpeechMs) ? Math.max(1000, options.maxSpeechMs) : 12000;
+  // חלון כולל מרגע שההקלטה התחילה (למשל 7 שניות). בסופו: אם היה דיבור, מחזירים את ההקלטה; אם לא, "לא נשמע קול"
+  const maxTotalMs = Number.isFinite(options.maxTotalMs) ? Math.max(1000, options.maxTotalMs) : Infinity;
+  const onLevel = typeof options.onLevel === 'function' ? options.onLevel : null;
+  // סף קבוע (ברירת מחדל, כמו קודם) או סף שמתאים את עצמו לרעש בחדר: ילדים קטנים מדברים בשקט
+  const fixedThreshold = Number.isFinite(options.threshold) ? options.threshold : .07;
+  const adaptive = !!options.adaptive;
+  let floor = .006, levelAt = 0;
   let stopped = false, discarding = false, outcome = '', stream = null, raf = 0, permissionTimer = 0, contextTimer = 0, ctx = null, recorder = null;
   let listening = false, heardSpeech = false, loudMs = 0, quietMs = 0, last = 0, activeMs = 0, speechMs = 0, resumeRequested = false;
   const chunks = [];
@@ -120,10 +127,15 @@ function startRecording(callbacks, canListen = () => true, options = {}) {
           if (!listening) { listening = true; try { recorder.start(250); } catch (error) { error.name = 'AudioRecordingError'; notifyUnavailable(error); return; } onListening(); }
           else if (recorder.state === 'paused') { try { recorder.resume(); } catch (error) { error.name = 'AudioRecordingError'; notifyUnavailable(error); return; } }
           activeMs += dt;
-          if (rms > .07) { loudMs += dt; quietMs = 0; if (loudMs >= 180) heardSpeech = true; }
-          else { loudMs = 0; if (heardSpeech) quietMs += dt; }
-          if (!heardSpeech && activeMs >= noSoundTimeoutMs) { stopWithNoSound(); return; }
-          if (heardSpeech) { speechMs += dt; if (quietMs >= silenceAfterSpeechMs || speechMs >= maxSpeechMs) { endRecording(); return; } }
+          // ברבע השנייה הראשונה לומדים כמה רועש בחדר. בזמן הזה רק קול חזק (הסף הישן) נחשב לדיבור
+          const learning = adaptive && activeMs < 250;
+          if (learning) floor = Math.max(.004, floor * .8 + Math.min(rms, .03) * .2);
+          const threshold = !adaptive ? fixedThreshold : learning ? .07 : Math.min(.07, Math.max(.022, floor * 4));
+          if (rms > threshold) { loudMs += dt; quietMs = 0; if (loudMs >= (adaptive ? 120 : 180)) heardSpeech = true; }
+          else { loudMs = 0; if (heardSpeech) quietMs += dt; else if (adaptive && !learning && rms < floor * 2) floor = floor * .97 + rms * .03; }
+          if (onLevel && now - levelAt > 60) { levelAt = now; try { onLevel(Math.min(1, rms / Math.max(threshold * 3, .05))); } catch (e) {} }
+          if (!heardSpeech && activeMs >= Math.min(noSoundTimeoutMs, maxTotalMs)) { stopWithNoSound(); return; }
+          if (heardSpeech) { speechMs += dt; if (quietMs >= silenceAfterSpeechMs || speechMs >= maxSpeechMs || activeMs >= maxTotalMs) { endRecording(); return; } }
         } else if (listening && recorder.state === 'recording') { try { recorder.pause(); } catch (error) { error.name = 'AudioRecordingError'; notifyUnavailable(error); return; } }
         raf = requestAnimationFrame(loop);
       };
@@ -245,7 +257,30 @@ function startMic(callbacks, canListen = () => true, options = {}) {
   return stop;
 }
 
-if (typeof module !== 'undefined' && module.exports) module.exports = { startRecording, startMic, micMessage };
+/* בתחילת משחק: מבקשים את המיקרופון פעם אחת, כשההורה עוד ליד המכשיר, וסוגרים מיד.
+   done(true) אם יש הרשאה, done(false, error) אם אין. אחר כך ההקלטות מתחילות בלי לחכות לחלון הרשאה. */
+function warmup(callbacks) {
+  const onReady = callbacks && callbacks.onReady || (() => {});
+  const onUnavailable = callbacks && callbacks.onUnavailable || (() => {});
+  const media = typeof navigator !== 'undefined' && navigator.mediaDevices;
+  if (!media || typeof media.getUserMedia !== 'function' || typeof MediaRecorder === 'undefined') {
+    const error = new Error('Audio recording is unavailable in this browser context.');
+    error.name = 'AudioRecordingError'; onUnavailable(error); return () => {};
+  }
+  let done = false;
+  const timer = setTimeout(() => {
+    if (done) return; done = true;
+    const error = new Error('Microphone permission or device request timed out.'); error.name = 'MicrophoneTimeoutError';
+    onUnavailable(error);
+  }, FIRST_PERMISSION_TIMEOUT_MS);
+  media.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }).then(stream => {
+    stream.getTracks().forEach(track => track.stop());
+    micGranted = true;
+    if (done) return; done = true; clearTimeout(timer); onReady();
+  }).catch(error => { if (done) return; done = true; clearTimeout(timer); onUnavailable(error); });
+  return () => { done = true; clearTimeout(timer); };
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = { startRecording, startMic, micMessage, warmup };
 /* פעם אחת, לפני שהמיקרופון נפתח בפעם הראשונה: הסבר קצר להורים ואישור מאחורי תרגיל החשבון של ההורים.
    ההקלטה נשארת במכשיר ולא נשלחת. בלי אישור המשחק ממשיך בלי מיקרופון (הילד או הילדה לוחצים "אמרתי"). */
 const MIC_PARENT_KEY = 'micParent';
@@ -284,4 +319,4 @@ function gated(start) {
     return () => { cancelled = true; cancel(); if (inner) inner(); };
   };
 }
-if (typeof window !== 'undefined') window.MicCapture = { startRecording: gated(startRecording), startMic: gated(startMic), micMessage, parentNote, granted: () => micGranted };
+if (typeof window !== 'undefined') window.MicCapture = { startRecording: gated(startRecording), startMic: gated(startMic), warmup: gated(warmup), micMessage, parentNote, granted: () => micGranted };
