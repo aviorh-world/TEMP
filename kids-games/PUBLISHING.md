@@ -15,9 +15,9 @@ Free games: balloons, shapes, memory, coloring, dog, music, hide, story.
 5. Create a **non-consumable** in-app product with id `full_unlock` on both stores. Set the price to **19.90 ILS** and **$4.99** (or the closest price tier). The label in the app is only a hint. The store shows the real price.
 6. Content rating questionnaires (IARC on Google, Apple’s age rating). Declare no ads, no unrestricted web, no user-generated public sharing, and a one-time purchase behind a parent gate.
 7. Google Play Families: complete the Families policy form. Ads: none. Target age: children. Teacher approved is optional.
-8. Apple Kids: set the age category, add the privacy policy URL, and do not link out to the open web from the child UI. The TV button is hidden in the native app. Privacy, purchase, and restore open only after the parent math gate.
+8. Apple Kids: set the age category, add the privacy policy URL, and do not link out to the open web from the child UI. There is no TV or video link in the app. Privacy, purchase, and restore open only after the parent math gate.
 9. Signing. Android: create an upload keystore and keep the file and passwords offline. Enroll in Play App Signing. iOS: create a distribution certificate and a provisioning profile in Xcode. This repo has no secrets and no release keystore.
-10. Screenshots in `docs/store/screenshots/` are phone-sized (1080×1920). Add a 7-inch and a 10-inch tablet set if the consoles ask. Feature graphic for Play is 1024×500 (not generated here).
+10. Screenshots in `docs/store/screenshots/` are phone-sized (1080×1920). Add a 7-inch and a 10-inch tablet set if the consoles ask. Feature graphic for Play is 1024×500. A draft was made outside the repo (feature-graphic.png in the store-prep files). The CI job also builds an unsigned release bundle (AAB) to check that it builds.
 11. Hebrew lines that have no recorded file still use the device voice. ElevenLabs was not run for this release.
 
 ## Build

@@ -3,8 +3,8 @@
 const CATS = [
   { id: 'all', emoji: '✨', label: 'כל המשחקים' },
   { id: 'pretend', emoji: '🧸', label: 'משחקי דמיון', ids: ['restaurant', 'shop', 'treats', 'salad', 'dog', 'doctor', 'tidy', 'princess', 'feelings', 'myday', 'echo'] },
-  { id: 'move', emoji: '🏎️', label: 'משחקי תנועה', ids: ['cars', 'tower', 'adventure', 'maze', 'balloons'] },
-  { id: 'think', emoji: '🧠', label: 'משחקי חשיבה', ids: ['memory', 'shapes', 'diff', 'hide', 'puzzle', 'dots', 'letters', 'math', 'speak', 'sentence', 'fishing'] },
+  { id: 'move', emoji: '🏎️', label: 'משחקי תנועה', ids: ['cars', 'tower', 'adventure', 'snake', 'maze', 'balloons'] },
+  { id: 'think', emoji: '🧠', label: 'משחקי חשיבה', ids: ['memory', 'shapes', 'simon', 'diff', 'hide', 'puzzle', 'dots', 'letters', 'math', 'speak', 'sentence', 'fishing'] },
   { id: 'make', emoji: '🎨', label: 'משחקי יצירה', ids: ['coloring', 'music', 'story', 'laundry'] }
 ];
 
@@ -127,6 +127,58 @@ const App = {
   }
 };
 
+const SPLASH_GIRL = `<svg class="sg" viewBox="0 0 320 400" aria-hidden="true">
+  <ellipse cx="140" cy="384" rx="74" ry="11" fill="rgba(90,70,110,.14)"/>
+  <g class="sp-balloons">
+    <path d="M231,176 Q226,140 236,106 M231,176 Q262,150 288,128 M231,176 Q206,120 196,74" stroke="#b6a6c8" stroke-width="2" fill="none"/>
+    <g class="sb sb3" data-n="4"><ellipse cx="196" cy="40" rx="26" ry="33" fill="#fff1a6"/><path d="M192,72 h8 l-4,6z" fill="#f2df7e"/><ellipse cx="186" cy="28" rx="6" ry="11" fill="#fff" opacity=".6" transform="rotate(25 186 28)"/></g>
+    <g class="sb sb1" data-n="0"><ellipse cx="236" cy="64" rx="32" ry="40" fill="#ffb3c7"/><path d="M231,103 h10 l-5,7z" fill="#f59ab4"/><ellipse cx="224" cy="48" rx="7" ry="13" fill="#fff" opacity=".55" transform="rotate(25 224 48)"/></g>
+    <g class="sb sb2" data-n="2"><ellipse cx="288" cy="92" rx="28" ry="35" fill="#bfe3ff"/><path d="M284,126 h9 l-4.5,7z" fill="#9fd0f5"/><ellipse cx="278" cy="78" rx="6" ry="12" fill="#fff" opacity=".55" transform="rotate(25 278 78)"/></g>
+  </g>
+  <g class="sg-body">
+    <rect x="120" y="296" width="17" height="66" rx="8.5" fill="#ffd8c4"/>
+    <rect x="144" y="296" width="17" height="66" rx="8.5" fill="#ffd8c4"/>
+    <rect x="119" y="334" width="19" height="22" rx="7" fill="#fff"/><rect x="143" y="334" width="19" height="22" rx="7" fill="#fff"/>
+    <path d="M108,366 q0,-14 18,-14 q14,0 14,12 v4 h-28 q-4,0 -4,-2z" fill="#ff9fc0"/>
+    <path d="M142,364 q0,-12 14,-12 q18,0 18,14 q0,2 -4,2 h-28z" fill="#ff9fc0"/>
+    <g class="sg-arm-r">
+      <rect x="170" y="200" width="18" height="64" rx="9" fill="#ffd8c4" transform="rotate(-120 179 206)"/>
+      <circle cx="231" cy="176" r="11" fill="#ffd8c4"/>
+    </g>
+    <path d="M132,170 h16 v26 h-16z" fill="#ffd8c4"/>
+    <path d="M108,198 Q140,184 172,198 L204,298 Q186,312 172,304 Q156,316 140,306 Q124,316 108,304 Q94,312 76,298Z" fill="#cdbaff"/>
+    <g fill="#fff" opacity=".7"><circle cx="118" cy="262" r="4"/><circle cx="150" cy="252" r="4"/><circle cx="168" cy="272" r="4"/><circle cx="128" cy="286" r="4"/><circle cx="186" cy="292" r="4"/><circle cx="96" cy="292" r="4"/><circle cx="152" cy="294" r="4"/></g>
+    <path d="M104,232 Q140,244 176,232 L178,240 Q140,252 102,240Z" fill="#ffb3c7"/>
+    <path d="M118,196 Q140,214 162,196 Q152,204 140,204 Q128,204 118,196Z" fill="#fff"/>
+    <circle cx="170" cy="206" r="14" fill="#bba6f7"/>
+    <g class="sg-arm-l">
+      <rect x="92" y="204" width="18" height="62" rx="9" fill="#ffd8c4"/>
+      <circle cx="101" cy="266" r="11" fill="#ffd8c4"/>
+      <circle cx="101" cy="208" r="14" fill="#bba6f7"/>
+    </g>
+    <g class="sg-head">
+      <ellipse cx="72" cy="150" rx="18" ry="30" fill="#8a5a44" transform="rotate(16 72 150)"/>
+      <ellipse cx="208" cy="150" rx="18" ry="30" fill="#8a5a44" transform="rotate(-16 208 150)"/>
+      <circle cx="140" cy="116" r="66" fill="#8a5a44"/>
+      <circle cx="84" cy="130" r="10" fill="#ffd0b8"/><circle cx="196" cy="130" r="10" fill="#ffd0b8"/>
+      <circle cx="140" cy="124" r="58" fill="#ffdcc8"/>
+      <path d="M82,112 Q86,58 140,56 Q196,58 198,112 Q182,86 156,90 Q144,76 124,92 Q102,88 82,112Z" fill="#8a5a44"/>
+      <g fill="#ff8fb5"><path d="M74,108 l-14,-12 l2,22z"/><path d="M74,108 l14,-12 l-2,22z"/></g><circle cx="74" cy="108" r="5" fill="#ffd36e"/>
+      <g fill="#ff8fb5"><path d="M206,108 l-14,-12 l2,22z"/><path d="M206,108 l14,-12 l-2,22z"/></g><circle cx="206" cy="108" r="5" fill="#ffd36e"/>
+      <path d="M108,108 q10,-7 20,-1 M152,107 q10,-6 20,1" stroke="#7a4a36" stroke-width="3.5" fill="none" stroke-linecap="round"/>
+      <g class="sg-eyes">
+        <ellipse cx="118" cy="128" rx="9" ry="11" fill="#3b2f4a"/><ellipse cx="162" cy="128" rx="9" ry="11" fill="#3b2f4a"/>
+        <circle cx="121" cy="123" r="3.4" fill="#fff"/><circle cx="165" cy="123" r="3.4" fill="#fff"/>
+        <circle cx="115" cy="132" r="1.6" fill="#fff"/><circle cx="159" cy="132" r="1.6" fill="#fff"/>
+      </g>
+      <ellipse cx="140" cy="141" rx="4" ry="3" fill="#f4b49a"/>
+      <ellipse cx="102" cy="148" rx="11" ry="6.5" fill="#ffa9c2" opacity=".75"/><ellipse cx="178" cy="148" rx="11" ry="6.5" fill="#ffa9c2" opacity=".75"/>
+      <path d="M125,152 Q140,170 155,152 Q140,158 125,152Z" fill="#e07a8f"/>
+      <path d="M133,160 Q140,165 147,160 Q140,157 133,160Z" fill="#ff9fb2"/>
+    </g>
+  </g>
+</svg>`;
+
 (function boot() {
   FX.init();
   // כותרת עם אותיות קופצות
@@ -154,13 +206,10 @@ const App = {
     Sound.on = !Sound.on; Store.set('sound', Sound.on); paint();
     if (!Sound.on) { Voice.stop(); Ambient.stop(0.2); } else { Sound.init(); Sound.tap(); Ambient.start(); }
   };
+  // השפה נבחרת לבד לפי המכשיר. שינוי שפה הוא של ההורים, ולכן רק אחרי שער ההורים
   const langBtn = $('#lang');
-  if (langBtn) langBtn.onclick = () => { Sound.init(); Sound.tap(); openLanguage(); };
-  const tv = $('#tv');
-  if (tv && Billing.isNative()) tv.hidden = true;
+  if (langBtn) langBtn.onclick = () => { Sound.init(); Sound.tap(); parentGate(() => openLanguage()); };
   Billing.boot();
-  // מעבר לטלוויזיה רק אחרי תרגיל חשבון להורים
-  $('#tv').onclick = () => { Sound.init(); Sound.tap(); parentGate(() => { location.href = '../kids-tv/'; }); };
   // הגדרות להורים: בן או בת (הקריינות והטקסטים מותאמים)
   $('#settings').onclick = () => { Sound.init(); Sound.tap(); openSettings(); };
   $('#fs').onclick = () => {
@@ -208,17 +257,17 @@ function parentGate(onPass) {
   fresh();
 }
 
-/* מסך הפתיחה: ילדה מנופפת, בלונים שמנגנים, ונגיעה בכל מקום משמיעה פעמון רך */
+/* מסך הפתיחה: ילדה מצוירת במרכז, מנופפת ביד אחת ומחזיקה בלונים ביד השנייה.
+   נגיעה בבלון מנגנת תו, נגיעה בילדה – קפיצה קטנה, ונגיעה בכל מקום אחר – פעמון רך */
 function splashScene() {
   const sp = $('#splash'), kid = $('#spKid');
   if (!sp || !kid) return;
-  kid.innerHTML = Life.kid({ pose: 'wave' });
-  let poseT = 0, note = 0;
-  const pose = (p, ms) => {
-    Life.setPose(p, kid);
-    clearTimeout(poseT); poseT = setTimeout(() => Life.setPose('idle', kid), ms);
+  kid.innerHTML = SPLASH_GIRL;
+  let hopT = 0, note = 0;
+  const hop = () => {
+    kid.classList.remove('hop'); void kid.offsetWidth; kid.classList.add('hop');
+    clearTimeout(hopT); hopT = setTimeout(() => kid.classList.remove('hop'), 900);
   };
-  pose('wave', 3200);
   const ring = (x, y, c) => {
     const r = el('i', 'sp-spark');
     r.style.left = x + 'px'; r.style.top = y + 'px';
@@ -234,8 +283,8 @@ function splashScene() {
       Ambient.chime(+b.dataset.n + 2);
       b.classList.remove('tap'); void b.getBoundingClientRect(); b.classList.add('tap');
       ring(e.clientX, e.clientY, b.querySelector('ellipse').getAttribute('fill'));
-    } else if (e.target.closest('#spKid')) {
-      Ambient.chime(5); pose('cheer', 1400);
+    } else if (e.target.closest('.sg-body')) {
+      Ambient.chime(5); hop();
     } else {
       note = (note + 2) % 7; Ambient.chime(note); ring(e.clientX, e.clientY);
     }
@@ -243,7 +292,7 @@ function splashScene() {
 }
 
 function startPlay() {
-  if (!I18n.chosen()) { openLanguage(true); return; }
+  // השפה כבר נקבעה לפי המכשיר (I18n.boot), כך שבהפעלה הראשונה לא שואלים עליה
   if (!Gender.chosen) { openWho(); return; }
   App.menu();
 }
@@ -289,7 +338,9 @@ function openSettings() {
   });
   $$('.lang-opts button', o).forEach(b => b.onclick = () => {
     Sound.pop();
-    if (b.dataset.l !== I18n.lang) I18n.set(b.dataset.l);
+    if (b.dataset.l === I18n.lang) return;
+    o.remove();
+    parentGate(() => I18n.set(b.dataset.l));
   });
   $('.grown-link', o).onclick = () => { Sound.tap(); o.remove(); parentGate(openParentArea); };
   const close = () => o.remove();

@@ -62,18 +62,29 @@ svg{display:block}
 @keyframes pulse{50%{scale:1.07}}
 @keyframes popIn{from{transform:scale(0)}}
 @keyframes hop{0%,100%{transform:translateY(0)}40%{transform:translateY(-3vmin) scale(1.08,.95)}60%{transform:translateY(0) scale(1.1,.9)}}
-.sp-stage{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;height:clamp(150px,30vh,300px);
+.sp-stage{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;height:clamp(220px,46vh,500px);
   animation:spFade 1s .5s ease-out both}
 @keyframes spFade{from{opacity:0;transform:translateY(3vh)}}
-.sp-kid{height:100%;aspect-ratio:3/4;cursor:pointer}
-.sp-kid svg{width:100%;height:100%}
-.sp-balloons{height:80%;aspect-ratio:3/4;margin-inline-start:-4%;align-self:flex-start;transform-origin:50% 100%;
-  animation:spFloat 6s ease-in-out infinite}
-.sp-balloons svg{width:100%;height:100%;overflow:visible}
+/* הילדה במרכז: מתנדנדת לאט, מנופפת ביד אחת ומחזיקה בלונים ביד השנייה */
+.sp-kid{height:100%;aspect-ratio:320/400;cursor:pointer;translate:6% 0}
+.sp-kid .sg{width:100%;height:100%;overflow:visible}
+.sg-body{transform-box:view-box;transform-origin:140px 380px;animation:sgSway 6s ease-in-out infinite}
+.sg-head{transform-box:view-box;transform-origin:140px 180px;animation:sgTilt 7s ease-in-out infinite}
+.sg-arm-l{transform-box:view-box;transform-origin:101px 208px;transform:rotate(150deg);animation:sgWave 2.4s ease-in-out infinite}
+.sg-arm-r{transform-box:view-box;transform-origin:179px 206px;animation:sgHold 6s ease-in-out infinite}
+.sg-eyes{transform-box:view-box;transform-origin:140px 128px;animation:sgBlink 5.5s infinite}
+.sp-balloons{transform-box:view-box;transform-origin:231px 176px;animation:spFloat 6s ease-in-out infinite}
 .sp-balloons .sb{cursor:pointer;pointer-events:auto;transform-box:fill-box;transform-origin:50% 100%;animation:spBob 4.5s ease-in-out infinite}
 .sp-balloons .sb2{animation-delay:-1.5s}.sp-balloons .sb3{animation-delay:-3s}
 .sp-balloons .sb.tap{animation:spBoing .7s ease-out}
-@keyframes spFloat{50%{transform:rotate(-3deg) translateY(-1.5vh)}}
+.sp-kid.hop .sg-body{animation:sgHop .8s ease-out}
+@keyframes sgSway{50%{transform:rotate(1.6deg)}}
+@keyframes sgTilt{0%,100%{transform:rotate(-2deg)}50%{transform:rotate(3deg)}}
+@keyframes sgWave{0%,100%{transform:rotate(150deg)}50%{transform:rotate(118deg)}}
+@keyframes sgHold{50%{transform:rotate(-3deg)}}
+@keyframes sgBlink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+@keyframes sgHop{35%{transform:translateY(-16px) scale(1.02,.98)}70%{transform:translateY(0) scale(1.03,.97)}}
+@keyframes spFloat{50%{transform:rotate(-3deg) translateY(-6px)}}
 @keyframes spBob{50%{transform:translateY(-6px) rotate(3deg)}}
 @keyframes spBoing{30%{transform:scale(1.12,.9)}60%{transform:scale(.95,1.06)}}
 #go{position:relative;z-index:2;display:flex;align-items:center;gap:2vmin;padding:2.2vmin 6.5vmin;border-radius:999px;
@@ -1009,9 +1020,9 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
   .tr-row{flex-wrap:wrap;overflow:visible;justify-content:center}
 }
 @media (max-height:480px){
-  #splash{gap:1.5vh}
+  #splash{gap:1.2vh}
   #go{font-size:clamp(20px,5vh,40px);padding:1.6vh 5vw}
-  .sp-stage{height:26vh}
+  .sp-stage{height:48vh}
   .mhead{padding-top:max(4px,env(safe-area-inset-top))}
   .icon-btn{width:40px;height:40px}
   .pill,.gbar .pill,.gbar .icon-btn{height:40px}
@@ -1361,3 +1372,61 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .mp-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .mp-btns button{flex:1 1 130px;padding:12px 10px;border-radius:18px;font-size:18px;background:#f1edf7;box-shadow:0 4px 0 #d8d0e6}
 .mp-btns .mp-yes{background:#2ec27e;color:#fff;box-shadow:0 4px 0 #1f8f5b}
+
+/* ===== 🐦 עקבי אחרי הצבעים: ארבע ציפורים על ענף ===== */
+.sm{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;height:100%;
+  background:linear-gradient(180deg,#e3f2ff 0%,#f4f0ff 55%,#fdeef4 100%)}
+.sm-top{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 12px 0}
+.sm-status{min-height:44px;font-size:clamp(28px,6vmin,40px);line-height:44px}
+.sm-dots{display:flex;gap:10px}
+.sm-dots i{width:16px;height:16px;border-radius:50%;background:#e3dcef;transition:background .5s,transform .5s}
+.sm-dots i.on{background:#ffcf6b;transform:scale(1.15)}
+.sm-tree{position:relative;flex:1;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;padding:8px}
+.sm-branch{position:absolute;left:0;right:0;top:50%;width:100%;height:60px;translate:0 -6px;pointer-events:none}
+.sm-board{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(10px,3vmin,28px);
+  width:min(96vw,560px)}
+.sm-pad{position:relative;aspect-ratio:16/15;border-radius:40%;touch-action:manipulation;transition:transform .35s ease}
+.sm-pad::before{content:'';position:absolute;inset:6%;border-radius:50%;background:radial-gradient(circle,var(--c) 0 40%,transparent 70%);
+  opacity:0;transform:scale(.7);transition:opacity .45s ease,transform .45s ease;pointer-events:none}
+.sm-pad .sm-bird{position:relative;width:100%;height:100%;overflow:visible}
+.sm-pad .sm-body{transform-box:view-box;transform-origin:80px 120px;animation:smBreathe 4.2s ease-in-out infinite;animation-delay:calc(var(--i) * -1s)}
+.sm-pad .sm-beak-b{transform-box:view-box;transform-origin:120px 88px;transition:transform .2s}
+.sm-pad .sm-note{opacity:0}
+.sm-pad .sm-eye{transform-box:fill-box;transform-origin:50% 50%;animation:smBlink 6s infinite;animation-delay:calc(var(--i) * -1.4s)}
+.sm-pad.sing::before{opacity:.75;transform:scale(1.05)}
+.sm-pad.sing .sm-body{animation:smHop .5s ease-out}
+.sm-pad.sing .sm-beak-b{transform:rotate(22deg)}
+.sm-pad.sing .sm-note{animation:smNote .9s ease-out}
+.sm-pad.huh .sm-body{animation:smTilt 1s ease-in-out}
+.sm-pad.lv-hint{outline:none;animation:none}
+.sm-pad.lv-hint::before{opacity:.6;transform:scale(1);animation:smGlow 2.4s ease-in-out infinite}
+.sm.watch .sm-pad{cursor:default}
+@keyframes smBreathe{50%{transform:scale(1.02,.98)}}
+@keyframes smBlink{0%,92%,100%{transform:scaleY(1)}95%{transform:scaleY(.1)}}
+@keyframes smHop{40%{transform:translateY(-12px) scale(1.04,.97)}}
+@keyframes smTilt{30%{transform:rotate(-10deg)}65%{transform:rotate(7deg)}}
+@keyframes smNote{0%{opacity:0;transform:translate(0,10px)}30%{opacity:1}100%{opacity:0;transform:translate(10px,-24px)}}
+@keyframes smGlow{50%{opacity:.25}}
+@media (orientation:landscape){
+  .sm-board{grid-template-columns:repeat(4,minmax(0,1fr));width:min(96vw,900px)}
+  .sm-branch{translate:0 18%}
+}
+@media (orientation:landscape) and (max-height:520px){.sm-top{flex-direction:row;gap:14px;padding-top:4px}.sm-status{min-height:36px;line-height:36px}
+  .sm-board{width:min(92vw,calc((100vh - 170px) * 4.4))}}
+@media (prefers-reduced-motion:reduce){.sm-pad .sm-body,.sm-pad .sm-eye,.sm-pad.lv-hint::before{animation:none !important}
+  .sm-pad.sing .sm-note{animation:none;opacity:1}}
+
+/* ===== 🐍 הנחש הרעב: גינה רכה, נחש שזוחל אל האצבע ===== */
+.sn{position:relative;flex:1;min-height:0;height:100%;display:flex;flex-direction:column;background:#eafbe4}
+.sn-hud{display:flex;justify-content:center;padding:8px 10px 4px}
+.sn-goal{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:6px 14px;border-radius:999px;background:rgba(255,255,255,.8);box-shadow:0 4px 0 rgba(120,170,120,.18)}
+.sn-goal i{width:18px;height:18px;border-radius:50% 50% 45% 45%;background:#e3efe0;transition:background .5s,transform .5s}
+.sn-goal i.on{background:#ff9f9f;transform:scale(1.12)}
+.sn-goal i:last-child.on{background:#ffd86b}
+.sn-field{position:relative;flex:1;min-height:0;margin:0 8px 8px;border-radius:28px;overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 4px rgba(255,255,255,.6)}
+.sn-field canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sn-tip{position:absolute;left:50%;top:58%;font-size:clamp(40px,9vmin,64px);translate:-50% -50%;pointer-events:none;opacity:.85;
+  animation:snTip 2.4s ease-in-out infinite;transition:opacity .5s}
+.sn-tip.gone{opacity:0;animation:none}
+@keyframes snTip{50%{transform:translateY(-10px) scale(.94)}}
+@media (prefers-reduced-motion:reduce){.sn-tip{animation:none}}

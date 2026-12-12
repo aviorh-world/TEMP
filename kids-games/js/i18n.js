@@ -130,7 +130,6 @@ const I18n = {
     ['חזרה', 'Back', 'Volver'],
     ['צליל', 'Sound', 'Sonido'],
     ['מסך מלא', 'Full screen', 'Pantalla completa'],
-    ['הטלוויזיה שלי', 'My TV', 'Mi tele'],
     ['הגדרות', 'Settings', 'Ajustes'],
     ['שפה', 'Language', 'Idioma'],
     ['סגור', 'Close', 'Cerrar'],
@@ -492,6 +491,7 @@ const I18n = {
     ['תורך!', 'Your turn!', '¡Tu turno!'],
     ['עכשיו רצף ארוך יותר', 'Now a longer pattern', 'Ahora una serie más larga'],
     ['בואי נראה שוב', "Let's watch again", 'Vamos a mirar otra vez'],
+    ['געי במסך, והנחש יבוא לשם', 'Touch the screen and the snake will go there', 'Toca la pantalla y la serpiente irá allí'],
     ['פה זה אותו דבר, נסי במקום אחר', 'That spot is the same, try somewhere else', 'Ahí es igual, prueba en otro sitio'],
     ['רמז! תסתכלי על מה שמנצנץ', 'Hint! Look at what is sparkling', '¡Pista! Mira lo que brilla'],
     ['מצאת את כל ההבדלים!', 'You found all the differences!', '¡Encontraste todas las diferencias!'],
@@ -914,12 +914,27 @@ const I18n = {
   ],
   phrases: { en: {}, es: {} },
 
+  /* שפה לפי הגדרות המכשיר או הדפדפן בלבד (navigator.languages). אין בדיקת מיקום ואין פנייה לרשת.
+     עברית (he, iw) ← עברית, es-* ← ספרדית, כל השאר ← אנגלית. השפה הנתמכת הראשונה ברשימה קובעת. */
+  detect(list) {
+    if (!list) list = (typeof navigator !== 'undefined' && navigator.languages && navigator.languages.length) ? navigator.languages : [(typeof navigator !== 'undefined' && navigator.language) || ''];
+    for (const raw of list) {
+      const p = String(raw || '').toLowerCase().split(/[-_]/)[0];
+      if (p === 'he' || p === 'iw') return 'he';
+      if (p === 'es') return 'es';
+      if (p === 'en') return 'en';
+    }
+    return 'en';
+  },
   boot() {
-    try {
-      const raw = localStorage.getItem('kg_lang');
-      const v = raw ? JSON.parse(raw) : 'he';
-      if (v === 'en' || v === 'es' || v === 'he') this.lang = v;
-    } catch (e) {}
+    let saved = null;
+    try { const raw = localStorage.getItem('kg_lang'); saved = raw ? JSON.parse(raw) : null; } catch (e) {}
+    if (saved === 'en' || saved === 'es' || saved === 'he') this.lang = saved;
+    else {
+      // הפעלה ראשונה: בוחרים לבד וזוכרים. ההורה יכול לשנות אחר כך בהגדרות (אחרי שער ההורים)
+      this.lang = this.detect();
+      try { localStorage.setItem('kg_lang', JSON.stringify(this.lang)); } catch (e) {}
+    }
     const put = (lang, key, val) => {
       if (val && typeof val === 'object') {
         if (val.f) this.phrases[lang][key + '.f'] = val.f;
