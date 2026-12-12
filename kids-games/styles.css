@@ -1184,6 +1184,23 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 #game[data-life="speak"] .spk-actions button{min-height:64px;font-size:clamp(18px,4.4vmin,24px)}
 #game[data-life="speak"] .spk-actions .spk-said{background:#d9ffe8;font-size:clamp(20px,5vmin,28px)}
 #game[data-life="speak"] .spk[data-step="confirm"] .spk-said{animation:spk-mic 1.15s ease-in-out infinite}
+/* דברי איתי: המיקרופון הגדול עם טבעת שמתרוקנת (7 שניות) ומספר שיורד, והזוהר עולה כשהילד מדבר */
+#game[data-life="speak"] .spk-mic{position:relative;--lvl:0}
+#game[data-life="speak"] .spk-mic .spk-ring{position:absolute;inset:-10px;width:calc(100% + 20px);height:calc(100% + 20px);transform:rotate(-90deg);pointer-events:none}
+#game[data-life="speak"] .spk-ring circle{fill:none;stroke-width:8;stroke-linecap:round}
+#game[data-life="speak"] .spk-ring-bg{stroke:rgba(59,47,74,.12)}
+#game[data-life="speak"] .spk-ring-fg{stroke:#2ec27e;stroke-dasharray:100;stroke-dashoffset:100}
+#game[data-life="speak"] .spk-mic.run .spk-ring-fg{animation:spk-ring var(--spk-ms,7000ms) linear forwards}
+@keyframes spk-ring{from{stroke-dashoffset:0;stroke:#2ec27e}70%{stroke:#ffb703}to{stroke-dashoffset:100;stroke:#ff8c1a}}
+#game[data-life="speak"] .spk-mic-ico{transform:scale(calc(1 + var(--lvl) * .35));transition:transform .08s linear}
+#game[data-life="speak"] .spk-count{position:absolute;bottom:-4px;inset-inline-end:-4px;min-width:1.6em;padding:2px 6px;border-radius:999px;background:#2ec27e;color:#fff;font-size:clamp(18px,4.6vmin,26px);line-height:1.2;text-align:center;box-shadow:0 3px 0 rgba(59,47,74,.18)}
+#game[data-life="speak"] .spk-count:empty{display:none}
+#game[data-life="speak"] .spk[data-step="hearing"] .spk-mic{background:#d9ffe8;box-shadow:0 0 0 calc(6px + var(--lvl) * 22px) rgba(46,194,126,.35),0 8px 0 rgba(59,47,74,.14)}
+#game[data-life="speak"] .spk[data-step="hearing"][data-mic="off"] .spk-mic{box-shadow:0 0 0 10px rgba(76,201,240,.35),0 8px 0 rgba(59,47,74,.14)}
+#game[data-life="speak"] .spk[data-step="hearing"] .spk-phase{font-size:clamp(26px,6.4vmin,40px);font-weight:700}
+#game[data-life="speak"] .spk[data-step="playback"] .spk-mic{animation:spk-mic .9s ease-in-out infinite;background:#fff4cc}
+#game[data-life="speak"] .spk[data-step="playback"] .spk-word{font-size:clamp(46px,13vmin,88px)}
+#game.paused .spk-ring-fg{animation-play-state:paused !important}
 #game[data-life="speak"] .spk-choices{width:100%;max-width:520px;box-sizing:border-box;padding:0 4px;gap:clamp(6px,2vw,16px)}
 #game[data-life="speak"] .spk-choices button{flex:1 1 0;width:auto;min-width:0;max-width:148px;height:auto;aspect-ratio:1;min-height:76px;font-size:clamp(42px,13vmin,92px)}
 @media (max-height:900px){
