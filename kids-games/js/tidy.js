@@ -38,7 +38,7 @@ registerGame({
       const cols = n > 8 ? 4 : 3, rows = Math.ceil(n / cols), cells = shuffle(Array.from({ length: cols * rows }, (_, i) => i));
       pool.forEach(([e, k, name], i) => {
         const it = el('div', 'td-item', e), cIdx = cells[i];
-        it.style.left = (4 + (cIdx % cols) * (82 / (cols - 1 || 1)) + rand(-4, 4)) + '%';
+        it.style.left = (7 + (cIdx % cols) * (76 / (cols - 1 || 1)) + rand(-3, 3)) + '%';  // שוליים לשני הצדדים גם כשהפריט מסובב
         it.style.top = (6 + Math.floor(cIdx / cols) * (64 / Math.max(1, rows - 1)) + rand(-4, 4)) + '%'; it.style.setProperty('--r', randi(-35, 35) + 'deg'); it.style.setProperty('--i', i);
         floor.appendChild(it);
         draggable(it, {
