@@ -1,5 +1,5 @@
 'use strict';
-/* 🗣️ דברי איתי – שומעים מילה, אומרים אותה בקול, ואז מוצאים את התמונה.
+/* 🗣️ דברי איתי – שומעים מילה ואומרים אותה בקול.
    עברית וספרדית לומדות אנגלית. אנגלית לומדת ספרדית.
    ההקלטה מתחילה לבד אחרי צליל קצר, עם טבעת שמתרוקנת ב-7 שניות. אחר כך שומעים את ההקלטה.
    אם יש במכשיר זיהוי מילים מקומי (js/speak-check.js): נכון = כל הכבוד, לא נכון = עוד ניסיון אחד.
@@ -66,8 +66,7 @@ registerGame({
     'כמעט! בואי נשמע שוב.',
     'לא שמעתי. בואי ננסה שוב, קצת יותר חזק.',
     'כל הכבוד!',
-    'יופי! עכשיו נמצא את התמונה.',
-    'איפה זה?'
+    'יופי! ממשיכים'
   ],
   mount(root, s) {
     const topic = SPEAK.topics[s.level || 0] || SPEAK.topics[0];
@@ -87,7 +86,7 @@ registerGame({
     root.innerHTML = `<div class="spk" data-step="listen">
       <div class="spk-top">
         <div class="spk-dots">${words.map(() => '<i></i>').join('')}</div>
-        <div class="spk-flow" aria-hidden="true"><span data-k="listen">👂</span><b></b><span data-k="say">🎤</span><b></b><span data-k="find">🖼️</span></div>
+        <div class="spk-flow" aria-hidden="true"><span data-k="listen">👂</span><b></b><span data-k="say">🎤</span></div>
       </div>
       <div class="spk-phase" aria-live="polite"></div>
       <div class="spk-main">
@@ -97,11 +96,10 @@ registerGame({
           <svg class="spk-ring" viewBox="0 0 100 100"><circle class="spk-ring-bg" cx="50" cy="50" r="45"></circle><circle class="spk-ring-fg" cx="50" cy="50" r="45" pathLength="100"></circle></svg>
           <span class="spk-mic-ico">🎤</span><b class="spk-count"></b>
         </div>
-        <div class="spk-choices" hidden></div>
       </div>
     </div>`;
     const box = $('.spk', root), phase = $('.spk-phase', root), pic = $('.spk-pic', root), wordEl = $('.spk-word', root);
-    const mic = $('.spk-mic', root), ico = $('.spk-mic-ico', root), count = $('.spk-count', root), choices = $('.spk-choices', root);
+    const mic = $('.spk-mic', root), ico = $('.spk-mic-ico', root), count = $('.spk-count', root);
     s.cleanups.push(endWord, clearPlayback, () => stopWarm(), () => clearInterval(countTimer));
 
     function canRecord() {
@@ -139,7 +137,7 @@ registerGame({
     function paintFlow(key) { $$('.spk-flow span', root).forEach(el => el.classList.toggle('on', el.dataset.k === key)); }
     function step(name) { box.dataset.step = name; }
     function showWord(w) {
-      pic.hidden = false; wordEl.hidden = false; choices.hidden = true;
+      pic.hidden = false; wordEl.hidden = false;
       pic.textContent = w.e; wordEl.textContent = SPEAK.label(w);
     }
 
@@ -263,6 +261,7 @@ registerGame({
       }
     }
 
+    // אחרי מחמאה (או אחרי הניסיון השני) עוברים ישר למילה הבאה
     function praise(w, result) {
       if (!s.alive) return;
       const mine = ++job;
@@ -271,7 +270,7 @@ registerGame({
       step('praise');
       paintFlow('say');
       pose('cheer');
-      const line = result === 'tried' ? 'יופי! עכשיו נמצא את התמונה.' : 'כל הכבוד!';
+      const line = result === 'tried' ? 'יופי! ממשיכים' : 'כל הכבוד!';
       phase.textContent = tr(line);
       Sound.chime();
       if (result === 'match') {
@@ -279,37 +278,10 @@ registerGame({
         if (c) FX.burst(c.x, c.y, ['⭐', '✨', w.e], 10, 30);
       }
       hush();
-      sayThen(line, 4000, () => { if (mine === job) findPhase(); });
-    }
-
-    function findPhase() {
-      const w = words[wi], text = SPEAK.label(w), mine = ++job;
-      endWord(); clearPlayback(); hush(); ringOff();
-      const opts = shuffle([w].concat(shuffle(topic.words.filter(x => x !== w)).slice(0, 2)));
-      pic.hidden = true; mic.hidden = true; wordEl.hidden = false;
-      wordEl.textContent = text;
-      phase.textContent = tr('איפה זה?');
-      step('find');
-      paintFlow('find');
-      pose('point');
-      choices.hidden = false;
-      choices.innerHTML = opts.map((o, i) => `<button type="button" data-i="${i}">${o.e}</button>`).join('');
-      const ask = () => { if (mine === job) sayForeign(text, .9); };
-      ask();
-      wordEl.onclick = ask;
-      $$('button', choices).forEach(b => b.onclick = () => {
+      sayThen(line, 4000, () => {
         if (mine !== job) return;
-        Sound.init();
-        const pickW = opts[+b.dataset.i];
-        if (pickW !== w) {
-          Sound.boing(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
-          sayForeign(text, .85); return;
-        }
-        job++; Sound.ding(wi % 8);
-        wordEl.onclick = null;
-        const c = center(b); FX.burst(c.x, c.y, ['⭐', '✨', w.e], 8, 28);
         wi++; paintDots();
-        s.later(round, 700);
+        s.later(round, 500);
       });
     }
 
