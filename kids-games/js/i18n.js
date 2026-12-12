@@ -245,6 +245,7 @@ const I18n = {
     ['אמרי עכשיו!', 'Say it now!', '¡Dila ahora!'],
     ['יופי! אמרת את המילה!', 'Nice! You said the word!', '¡Muy bien! ¡Dijiste la palabra!'],
     ['כמעט! בואי נשמע שוב.', "Almost! Let's hear it again.", '¡Casi! Vamos a escucharla otra vez.'],
+    ['לא שמעתי. בואי ננסה שוב, קצת יותר חזק.', "I didn't hear you. Let's try again, a little louder.", 'No te oí. Probemos otra vez, un poco más fuerte.'],
     ['אמרי את המילה בקול רם. אחר כך לחצי אמרתי.', 'Say the word out loud. Then tap I said it.', 'Di la palabra en voz alta. Después toca «¡Ya lo dije!».'],
     ['מתחברים למיקרופון...', 'Connecting to the microphone...', 'Conectando con el micrófono...'],
     ['שומעים את המילה, ואז אומרים אותה', 'Listen to the word, then say it', 'Escucha la palabra y luego repítela'],

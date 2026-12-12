@@ -1,6 +1,6 @@
 'use strict';
-/* בדיקה אם הילד אמר את המילה. רק Web Speech API של הדפדפן.
-   אין שליחה לשרת שלנו. אם אין זיהוי, המשחק עובר להקלטה ולהמשך. */
+/* בדיקה אם הילד או הילדה אמרו את המילה. הזיהוי רק במכשיר עצמו (ראו למטה).
+   אם אין זיהוי במכשיר, המשחק משמיע את ההקלטה ומחמיא, בלי לשפוט. */
 (function (root) {
   const STOP = new Set(['a', 'an', 'the', 'el', 'la', 'los', 'las', 'un', 'una', 'i', 'me', 'my', 'yo', 'es', 'um', 'uh', 'eh']);
   /* טעויות שכיחות של מנוע דיבור ושל ילדים. המפתח הוא המילה אחרי קיפול. */
@@ -117,6 +117,8 @@
       const g = goalTokens[0];
       if (tokens.some(t => t === g || t === g + 's' || t === g + 'es' || forms.has(t))) return true;
     }
+    // חלק מהמילה (ילדים קטנים): "בנאנ" ל-banana, "אפל" ל-apple. רק במילה ארוכה, ומחצית ממנה לפחות
+    if (goalTokens.length === 1 && goal.length >= 5 && tokens.some(t => t.length >= 3 && t.length * 2 >= goal.length && goal.startsWith(t) && !blockers.has(t))) return true;
     const content = tokens.filter(t => !STOP.has(t));
     const use = content.length ? content : tokens;
     if (use.length > 3) return false;
@@ -146,99 +148,180 @@
     return list.some(t => matchesOne(t, target, set));
   }
 
-  /* זיהוי דיבור רק כשהוא רץ במכשיר עצמו (processLocally). זיהוי שנשלח לשרת לא בשימוש בכלל,
-     כדי שהקול של הילד או הילדה לא יוצא מהמכשיר. בלי זיהוי מקומי המשחק עובר להקלטה ושמיעה חוזרת. */
+  /* זיהוי מילה רק במכשיר עצמו. קול הילד או הילדה לא יוצא מהמכשיר אף פעם.
+     באפליקציה (אנדרואיד 13 ומעלה): מזהה הדיבור של המכשיר במצב "רק במכשיר" (createOnDeviceSpeechRecognizer),
+       ומקבל את ההקלטה עצמה אחרי שהיא נגמרה. רק אם חבילת השפה כבר מותקנת במכשיר.
+     בדפדפן: Web Speech API עם processLocally, רק כשהדפדפן אומר שהזיהוי המקומי לשפה הזו מוכן.
+     אחרת: אין זיהוי. המשחק משמיע את ההקלטה ומחמיא, בלי לשפוט נכון או לא נכון. */
   function local(Ctor) {
     return typeof Ctor === 'function' && !!Ctor.prototype && 'processLocally' in Ctor.prototype;
   }
+  function webCtor() { return root.SpeechRecognition || root.webkitSpeechRecognition; }
+  function nativeApp() {
+    const C = root.Capacitor;
+    try { return !!(C && C.isNativePlatform && C.isNativePlatform()); } catch (e) { return false; }
+  }
   function available() {
-    return local(root.SpeechRecognition || root.webkitSpeechRecognition);
+    if (nativeApp()) return !!root.NativeSpeech;
+    return local(webCtor());
+  }
+
+  const ready = {};      // lang -> 'native' | 'web' | null
+  let webBroken = false; // אחרי שגיאה של הזיהוי המקומי בדפדפן לא מנסים שוב באותה הפעלה
+
+  function withTimeout(p, ms, fallback) {
+    return new Promise(res => {
+      let done = false;
+      const t = setTimeout(() => { if (!done) { done = true; res(fallback); } }, ms);
+      Promise.resolve(p).then(v => { if (!done) { done = true; clearTimeout(t); res(v); } },
+        () => { if (!done) { done = true; clearTimeout(t); res(fallback); } });
+    });
+  }
+
+  /* בודקים פעם אחת לכל שפה איזה זיהוי מקומי יש. מחזיר Promise של 'native' | 'web' | null */
+  function prepare(lang) {
+    lang = lang || 'en-US';
+    if (lang in ready) return Promise.resolve(ready[lang]);
+    let job;
+    if (nativeApp()) {
+      // באפליקציה לא משתמשים בזיהוי של ה-WebView: באנדרואיד הוא לא עובד או שולח לשרת
+      const N = root.NativeSpeech;
+      job = !N || typeof N.available !== 'function' ? Promise.resolve(null)
+        : withTimeout(N.available({ lang }), 4000, null).then(r => r && r.available ? 'native' : null);
+    } else {
+      const C = webCtor();
+      if (!local(C)) job = Promise.resolve(null);
+      else if (typeof C.available === 'function') {
+        job = withTimeout(C.available({ langs: [lang], processLocally: true }), 4000, 'unavailable').then(st => st === 'available' ? 'web' : null);
+      } else if (typeof C.availableOnDevice === 'function') {
+        job = withTimeout(C.availableOnDevice(lang), 4000, 'unavailable').then(st => st === 'available' ? 'web' : null);
+      } else job = Promise.resolve('web'); // דפדפן בלי בדיקה: מנסים, ובשגיאה מוותרים
+    }
+    return job.then(kind => { ready[lang] = kind || null; return ready[lang]; }, () => { ready[lang] = null; return null; });
+  }
+  function kindFor(lang) {
+    const k = ready[lang || 'en-US'];
+    if (k === 'web' && webBroken) return null;
+    return k || null;
   }
 
   function blocked(code) {
     return /^(not-allowed|service-not-allowed|audio-capture|language-not-supported|network|timeout|Unavailable)$/i.test(code || '');
   }
 
-  function errorNamed(code) {
-    const err = new Error(code || 'recognition');
-    err.name = code || 'Unavailable';
-    return err;
+  function judge(alts, target, blockers) {
+    const list = (alts || []).filter(t => fold(t));
+    if (!list.length) return 'unknown';
+    return matches(list, target, blockers) ? 'match' : 'miss';
   }
 
-  /* מתחילים זיהוי. lang הוא שפת המילה (en-US כשלומדים אנגלית).
-     מחזיר פונקציית עצירה. onMatch / onMiss / onUnavailable נקראים פעם אחת. */
-  function listen(opts) {
+  /* "אוזן" לניסיון אחד. start() כשההקלטה מתחילה, finish(blob, cb) כשהיא נגמרה.
+     cb מקבל match / miss / unknown. unknown = לא יודעים (אז מחמיאים). */
+  function ear(opts) {
     opts = opts || {};
-    const onStart = opts.onStart || function () {};
-    const onMatch = opts.onMatch || function () {};
-    const onMiss = opts.onMiss || function () {};
-    const onUnavailable = opts.onUnavailable || function () {};
-    const Ctor = root.SpeechRecognition || root.webkitSpeechRecognition;
-    if (!local(Ctor)) {
-      onUnavailable(errorNamed('Unavailable'));
-      return function () {};
-    }
-    // לפני הפעם הראשונה: ההסבר להורים (אם יש). אם ההורה בחר בלי מיקרופון, ממשיכים בלי
-    const MC = root.MicCapture;
-    if (MC && MC.parentNote && !opts._parentOk) {
-      let inner = null, gone = false;
-      const cancel = MC.parentNote(() => { if (!gone) inner = listen(Object.assign({}, opts, { _parentOk: true })); },
-        () => { if (!gone) onUnavailable(errorNamed('not-allowed')); });
-      return function () { gone = true; cancel(); if (inner) inner(); };
-    }
-    let rec;
-    try { rec = new Ctor(); }
-    catch (e) { onUnavailable(e); return function () {}; }
-    let settled = false, alts = [], timer = 0, safety = 0;
-    const halt = () => {
-      clearTimeout(timer);
-      clearTimeout(safety);
-      try {
-        rec.onstart = rec.onresult = rec.onerror = rec.onend = null;
-        rec.abort();
-      } catch (e) {}
-    };
-    const finish = (kind, err) => {
-      if (settled) return;
-      settled = true;
-      halt();
-      if (kind === 'match') onMatch(alts.slice());
-      else if (kind === 'unavailable') onUnavailable(err || errorNamed('Unavailable'));
-      else onMiss(alts.slice());
-    };
-    const judge = () => finish(matches(alts, opts.target, opts.blockers) ? 'match' : 'miss');
-    rec.lang = opts.lang || 'en-US';
-    rec.processLocally = true;  // רק במכשיר. אם חבילת השפה לא מותקנת מגיעה שגיאה, ועוברים להקלטה
-    rec.interimResults = true;
-    rec.maxAlternatives = 5;
-    rec.continuous = true;
-    rec.onstart = () => {
-      clearTimeout(safety);
-      timer = setTimeout(judge, 9000);
-      onStart();
-    };
-    rec.onresult = ev => {
-      let final = false;
-      for (let i = ev.resultIndex; i < ev.results.length; i++) {
-        const res = ev.results[i];
-        for (let j = 0; j < res.length; j++) if (res[j] && res[j].transcript) alts.push(res[j].transcript);
-        if (res.isFinal) final = true;
-      }
-      if (final) judge();
-    };
-    rec.onerror = ev => {
-      if (settled) return;
-      const code = (ev && ev.error) || '';
-      if (code === 'aborted') return;
-      if (blocked(code)) finish('unavailable', errorNamed(code));
-      else finish('miss');
-    };
-    rec.onend = () => { if (!settled) judge(); };
-    safety = setTimeout(() => finish('unavailable', errorNamed('timeout')), 15000);
-    try { rec.start(); }
-    catch (e) { finish('unavailable', e); return function () {}; }
-    return () => { if (!settled) { settled = true; halt(); } };
+    const lang = opts.lang || 'en-US';
+    const kind = kindFor(lang);
+    if (kind === 'web') return webEar(opts, lang);
+    if (kind === 'native') return nativeEar(opts, lang);
+    return null;
   }
 
-  root.SpeakCheck = { fold, matches, available, blocked, listen };
+  function webEar(opts, lang) {
+    const Ctor = webCtor();
+    let rec = null, alts = [], ended = false, waiting = null, failed = false;
+    const settle = () => {
+      if (!waiting) return;
+      const cb = waiting; waiting = null;
+      cb(failed ? 'unknown' : judge(alts, opts.target, opts.blockers));
+    };
+    return {
+      start() {
+        try {
+          rec = new Ctor();
+          rec.lang = lang;
+          rec.processLocally = true; // רק במכשיר
+          rec.interimResults = false;
+          rec.maxAlternatives = 5;
+          rec.continuous = true;
+          rec.onresult = ev => {
+            for (let i = ev.resultIndex; i < ev.results.length; i++) {
+              const res = ev.results[i];
+              for (let j = 0; j < res.length; j++) if (res[j] && res[j].transcript) alts.push(res[j].transcript);
+            }
+          };
+          rec.onerror = ev => {
+            const code = (ev && ev.error) || '';
+            if (code === 'no-speech' || code === 'aborted') return;
+            failed = true;
+            if (blocked(code)) webBroken = true;
+          };
+          rec.onend = () => { ended = true; settle(); };
+          rec.start();
+        } catch (e) { failed = true; webBroken = true; ended = true; }
+      },
+      finish(blob, cb) {
+        waiting = cb;
+        if (ended || !rec) { settle(); return; }
+        try { rec.stop(); } catch (e) { ended = true; settle(); return; }
+        setTimeout(settle, 2500); // אם onend לא הגיע
+      },
+      cancel() {
+        waiting = null;
+        if (rec) { try { rec.onresult = rec.onerror = rec.onend = null; rec.abort(); } catch (e) {} }
+      }
+    };
+  }
+
+  function nativeEar(opts, lang) {
+    let cancelled = false;
+    return {
+      start() {},
+      finish(blob, cb) {
+        toPcm16(blob, 16000).then(pcm => {
+          if (cancelled) return null;
+          if (!pcm) return { results: [] };
+          return withTimeout(root.NativeSpeech.recognize({ pcm, sampleRate: 16000, lang }), 9000, { results: [], error: 'timeout' });
+        }).then(r => {
+          if (cancelled || !r) return;
+          cb(r.error && !(r.results && r.results.length) ? 'unknown' : judge(r.results, opts.target, opts.blockers));
+        }, () => { if (!cancelled) cb('unknown'); });
+      },
+      cancel() { cancelled = true; }
+    };
+  }
+
+  /* ההקלטה (webm/mp4) → PCM 16 ביט, מונו, 16kHz, בבסיס 64. הכול במכשיר. */
+  function toPcm16(blob, rate) {
+    const AC = root.AudioContext || root.webkitAudioContext;
+    const OAC = root.OfflineAudioContext || root.webkitOfflineAudioContext;
+    if (!blob || !AC || !OAC || typeof blob.arrayBuffer !== 'function') return Promise.resolve(null);
+    return blob.arrayBuffer().then(buf => new Promise((res, rej) => {
+      const ac = new AC();
+      const close = () => { try { const c = ac.close(); if (c && c.catch) c.catch(() => {}); } catch (e) {} };
+      const ok = audio => { close(); res(audio); }, bad = e => { close(); rej(e); };
+      try { const p = ac.decodeAudioData(buf, ok, bad); if (p && p.then) p.then(ok, bad); } catch (e) { bad(e); }
+    })).then(audio => {
+      const len = Math.max(1, Math.ceil(audio.duration * rate));
+      const off = new OAC(1, len, rate);
+      const src = off.createBufferSource();
+      src.buffer = audio; src.connect(off.destination); src.start(0);
+      return off.startRendering();
+    }).then(out => pcmBase64(out.getChannelData(0), Math.round(rate * .3)), () => null);
+  }
+  function pcmBase64(f32, padSamples) {
+    const n = f32.length + (padSamples || 0);
+    const bytes = new Uint8Array(n * 2);
+    for (let i = 0; i < f32.length; i++) {
+      const v = Math.max(-1, Math.min(1, f32[i]));
+      const x = v < 0 ? v * 32768 : v * 32767;
+      const y = x | 0;
+      bytes[i * 2] = y & 255; bytes[i * 2 + 1] = (y >> 8) & 255;
+    }
+    let bin = '';
+    for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode.apply(null, bytes.subarray(i, i + 32768));
+    return typeof btoa === 'function' ? btoa(bin) : Buffer.from(bin, 'binary').toString('base64');
+  }
+
+  root.SpeakCheck = { fold, matches, available, blocked, prepare, kindFor, ear, judge, pcmBase64, _reset() { Object.keys(ready).forEach(k => delete ready[k]); webBroken = false; } };
+  if (typeof module !== 'undefined' && module.exports) module.exports = root.SpeakCheck;
 })(typeof globalThis !== 'undefined' ? globalThis : window);
