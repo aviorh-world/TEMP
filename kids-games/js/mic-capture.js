@@ -289,9 +289,9 @@ function parentNote(go, no) {
   if (ok || typeof document === 'undefined') { go(); return () => {}; }
   const lang = (typeof I18n !== 'undefined' && I18n.lang) || 'he';
   const T = {
-    he: ['🎤 להורים: המיקרופון', 'במשחקי הדיבור הילד או הילדה אומרים מילה, והמשחק משמיע את ההקלטה בחזרה. ההקלטה נשארת במכשיר הזה בלבד, לא נשמרת ולא נשלחת לשום מקום.', 'אפשר מיקרופון', 'בלי מיקרופון'],
-    en: ['🎤 For parents: the microphone', 'In the talking games your child says a word and the game plays the recording back. The recording stays on this device only. It is not saved and is not sent anywhere.', 'Allow microphone', 'No microphone'],
-    es: ['🎤 Para padres: el micrófono', 'En los juegos de hablar, tu hijo o hija dice una palabra y el juego reproduce la grabación. La grabación se queda solo en este dispositivo. No se guarda ni se envía a ningún lugar.', 'Permitir micrófono', 'Sin micrófono']
+    he: ['🎤 להורים: המיקרופון', 'במשחקי הדיבור הילד או הילדה אומרים מילה, והמשחק משמיע את ההקלטה בחזרה. ההקלטה נשארת במכשיר הזה בלבד, לא נשמרת ולא נשלחת לשום מקום. בדיקה אם המילה נכונה פועלת רק במכשירים שמזהים דיבור בעצמם, בלי אינטרנט; בשאר המכשירים המשחק מחמיא בכל מקרה.', 'אפשר מיקרופון', 'בלי מיקרופון'],
+    en: ['🎤 For parents: the microphone', 'In the talking games your child says a word and the game plays the recording back. The recording stays on this device only. It is not saved and is not sent anywhere. Checking whether the word was right works only on devices that recognize speech by themselves, offline; elsewhere the game always praises.', 'Allow microphone', 'No microphone'],
+    es: ['🎤 Para padres: el micrófono', 'En los juegos de hablar, tu hijo o hija dice una palabra y el juego reproduce la grabación. La grabación se queda solo en este dispositivo. No se guarda ni se envía a ningún lugar. Revisar si la palabra fue correcta solo funciona en dispositivos que reconocen la voz por sí mismos, sin internet; en los demás el juego siempre felicita.', 'Permitir micrófono', 'Sin micrófono']
   }[lang] || null;
   const t = T || ['🎤 להורים: המיקרופון', '', 'אפשר מיקרופון', 'בלי מיקרופון'];
   const o = document.createElement('div');
