@@ -7,10 +7,10 @@ registerGame({
   lines: [...REST_ORDER, ...REST_WRONG, ...REST_THANKS, 'כל הכבוד, שפית!'],
   id: 'restaurant', name: 'המסעדה', emoji: '🍔', color: '#ff8a5b', say: 'המסעדה! בואי נכין לחיות אוכל',
   levels: [
-    { name: 'שניים', emoji: '🍔' },
+    { name: 'שתיים', emoji: '🍔' },
     { name: 'שלוש', emoji: '🍟' },
     { name: 'ארבע', emoji: '🥤' },
-    { name: 'חמישה', emoji: '👩‍🍳' }
+    { name: 'חמש', emoji: '👩‍🍳' }
   ],
   mount(root, s) {
     const ANIMALS = ['🐻', '🐰', '🐼', '🦊', '🐸', '🐷', '🐨', '🐯', '🐵', '🐮', '🦁', '🐱', '🐹', '🐧'];

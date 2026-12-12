@@ -47,13 +47,29 @@ const App = {
       row.appendChild(b);
     });
   },
+  /* כותרת המשחק בפס העליון: שם המשחק בשורה אחת, ושם השלב קטן מתחתיו (לא נשבר לשתי שורות בטלפון).
+     כששם השלב זהה לשם המשחק ("אני רואה · אני רואה") מראים רק את שם המשחק. */
+  title(g, step) {
+    const el = $('#gtitle');
+    el.textContent = '';
+    const name = document.createElement('span');
+    name.className = 'gt-name';
+    name.textContent = g.emoji + ' ' + g.name;
+    el.appendChild(name);
+    if (step && step.name && step.name !== g.name) {
+      const lv = document.createElement('span');
+      lv.className = 'gt-lv';
+      lv.textContent = I18n.t(step.name);
+      el.appendChild(lv);
+    }
+  },
   open(g) {
     if (g && !Access.canPlay(g.id)) { askGrownup(g); return; }
     this.stop();
     this.cur = g;
     this.level = null;
     $('#game').style.setProperty('--gc', g.color);
-    $('#gtitle').textContent = g.emoji + ' ' + g.name;
+    this.title(g);
     this.show('game'); Stars.render();
     const root = $('#groot'); root.innerHTML = '';
     if (g.levels && g.levels.length) {
@@ -73,7 +89,7 @@ const App = {
     this.level = i;
     $('#game').style.setProperty('--gc', g.color);
     const step = g.levels && g.levels[i];
-    $('#gtitle').textContent = g.emoji + ' ' + g.name + (step ? ' · ' + I18n.t(step.name) : '');
+    this.title(g, step);
     this.show('game'); Stars.render();
     const root = $('#groot'); root.innerHTML = '';
     this.scope = makeScope();

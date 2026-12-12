@@ -68,7 +68,8 @@ registerGame({
         if (sk.gone) return;
         const b = el('button', 'ld-sock', `<span>${sk.spec.mark || '🧦'}</span>`);
         b.style.background = face(sk);
-        b.style.left = (6 + (i % cols) * (88 / cols)) + '%';
+        // מרכז כל עמודה, והגרב ממורכזת עליו (margin שלילי ב-CSS), כך שהרשת באמצע המסך
+        b.style.left = ((i % cols) + 0.5) * (100 / cols) + '%';
         b.style.top = (8 + Math.floor(i / cols) * 28) + '%';
         b.dataset.i = i;
         floor.appendChild(b);

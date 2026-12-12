@@ -31,8 +31,8 @@ registerGame({
   id: 'feelings', name: 'איך הוא מרגיש?', emoji: '😊', color: '#ffb4a2', say: 'איך הוא מרגיש?',
   levels: [
     { name: 'שלוש', emoji: '😊' },
-    { name: 'חמישה', emoji: '😢' },
-    { name: 'שישה', emoji: '😠' },
+    { name: 'חמש', emoji: '😢' },
+    { name: 'שש', emoji: '😠' },
     { name: 'דומה', emoji: '🤗' }
   ],
   lines: FEEL.lines,

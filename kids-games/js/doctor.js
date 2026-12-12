@@ -17,8 +17,8 @@ const DOCTOR = (() => {
 registerGame({
   id: 'doctor', name: 'רופאה לחיות', emoji: '🩺', color: '#4cc9f0', say: 'ברוכה הבאה למרפאה!',
   levels: [
-    { name: 'אחד', emoji: '🧸' },
-    { name: 'שניים', emoji: '🐱' },
+    { name: 'אחת', emoji: '🧸' },
+    { name: 'שתיים', emoji: '🐱' },
     { name: 'שלוש', emoji: '🩺' },
     { name: 'ארבע', emoji: '⭐' }
   ],
@@ -27,7 +27,7 @@ registerGame({
     const { TOOLS } = DOCTOR;
     const EMO = { cow: '🐄', pig: '🐷', sheep: '🐑', duck: '🦆', fish: '🐠', crab: '🦀', whale: '🐳', octopus: '🐙' };
     const GROUPS = [
-      { id: 'pets', pack: 'core', e: '🧸', name: 'המרפאה', animals: ['bear', 'cat', 'bunny', 'panda'], cases: DOCTOR.CASES },
+      { id: 'pets', pack: 'core', e: '🏥', name: 'המרפאה', animals: ['bear', 'cat', 'bunny', 'panda'], cases: DOCTOR.CASES },
       { id: 'farm', pack: 'clinic-farm', e: '🐄', name: 'החווה', animals: ['cow', 'pig', 'sheep', 'duck'], cases: DOCTOR.CASES },
       { id: 'sea', pack: 'clinic-sea', e: '🐠', name: 'הים', animals: ['fish', 'crab', 'whale', 'octopus'], cases: DOCTOR.CASES }
     ].filter(g => packOpen(g.pack));
