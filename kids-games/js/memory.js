@@ -15,7 +15,9 @@ registerGame({
     s.cleanups.push(clearWin);
     const onWin = (ev, fn) => { window.addEventListener(ev, fn); winOff.push(() => window.removeEventListener(ev, fn)); };
     const FACES = ['🦄', '🐶', '🐱', '🐰', '🦋', '🌈', '🍓', '🍦', '🐸', '🐼', '🌻', '🚗', '🐠', '🍉', '🐞', '🎈', '🐥', '🍭'];
-    const FC = ['#ffe3f1', '#e1f3ff', '#fff4c7', '#e3fbe0', '#efe4ff', '#ffe6d5'];
+    // צבע לכל זוג: FC רקע הקלף הפתוח (בהיר, שהציור ייראה), PC מסגרת חזקה באותו גוון, וכשהזוג נמצא כל הקלף נצבע בו
+    const FC = ['#ffc2dc', '#bfe6ff', '#ffe98a', '#c4f2b8', '#dcc8ff', '#ffd0ad'];
+    const PC = ['#ff4d8d', '#1fa8e8', '#f5b800', '#2ebd5b', '#8f5bf0', '#ff7a1a'];
     const BC = ['#ff70a6', '#4cc9f0', '#ffc300', '#2ec27e', '#9b5de5', '#ff8c1a'];
 
     function chooser() {
@@ -31,7 +33,7 @@ registerGame({
       const grid = $('.mem-grid', root), wrap = $('.mem', root);
       const similar = ['🐶', '🐱', '🐰', '🐻', '🐼', '🐹', '🐭', '🦊', '🐨', '🐷', '🐸', '🐵'];
       const faces = shuffle((s.level || 0) >= 2 ? similar : FACES).slice(0, n / 2);
-      const deck = shuffle(faces.flatMap((f, i) => [{ f, fc: FC[i % FC.length] }, { f, fc: FC[i % FC.length] }]));
+      const deck = shuffle(faces.flatMap((f, i) => [{ f, fc: FC[i % FC.length], pc: PC[i % PC.length] }, { f, fc: FC[i % FC.length], pc: PC[i % PC.length] }]));
       let open = [], lock = false, found = 0;
 
       function layout() {
@@ -46,7 +48,7 @@ registerGame({
 
       deck.forEach((d, i) => {
         const c = el('button', 'card3d', `<div class="in"><div class="b"></div><div class="f">${d.f}</div></div>`);
-        c.style.setProperty('--i', i); c.style.setProperty('--bc', BC[i % BC.length]); c.style.setProperty('--fc', d.fc);
+        c.style.setProperty('--i', i); c.style.setProperty('--bc', BC[i % BC.length]); c.style.setProperty('--fc', d.fc); c.style.setProperty('--pc', d.pc);
         c.onclick = () => flip(c, d);
         grid.appendChild(c);
       });

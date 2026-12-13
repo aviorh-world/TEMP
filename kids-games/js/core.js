@@ -406,9 +406,10 @@ function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3,
   let next = null;
   if (g && lv != null && g.levels && typeof Levels !== 'undefined') {
     Levels.complete(g.id, lv, stars);
-    if (lv + 1 < g.levels.length && Levels.unlocked(g, lv + 1)) next = lv + 1;
+    if (lv + 1 < g.levels.length && Levels.unlocked(g, lv + 1) && !Levels.paid(g, lv + 1)) next = lv + 1;
   }
-  const last = !!(g && g.levels && next == null);
+  // החגיגה הגדולה רק בשלב האחרון באמת, לא כשהשלב הבא נעול לרכישה
+  const last = !!(g && g.levels && (lv == null || lv + 1 >= g.levels.length));
   if (last) o.classList.add('finale');
   const backLabel = typeof I18n !== 'undefined' ? I18n.t('לשלבים') : 'לשלבים';
   const heroKid = (typeof Life !== 'undefined') ? `<div class="ce-kid">${Life.kid({ pose: 'cheer', wear: 'wear-shirt wear-shorts' })}</div>` : '';

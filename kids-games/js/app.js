@@ -79,6 +79,11 @@ const App = {
   },
   /* מתחילים שלב שכבר נבחר. stop() מאפס את המשחק, לכן שומרים את הבחירה כאן. */
   play(g, i) {
+    if (g.levels && g.levels.length && Levels.paid(g, i)) {
+      if (this.cur !== g || this.level != null) this.open(g);
+      askGrownup(g);
+      return;
+    }
     if (g.levels && g.levels.length && !Levels.unlocked(g, i)) {
       Sound.boing(); Voice.say('קודם השלב הקודם');
       if (this.cur !== g || this.level != null) this.open(g);

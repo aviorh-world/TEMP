@@ -1,7 +1,9 @@
 'use strict';
 /* שלבים משותפים. כל משחק מצהיר levels: [{ name, emoji }].
    שלב הראשון פתוח. כל שלב שאחריו נפתח רק אחרי שמסיימים את זה שלפניו.
-   משחק שאינו ב-FREE_GAMES נעול כולו עד full_unlock. אין נעילה נפרדת לשלב. */
+   משחק שאינו ב-FREE_GAMES נעול כולו עד full_unlock.
+   במשחק שב-FREE_LEVELS (למשל מרוץ מכוניות) רק השלבים הראשונים חינם, והשאר נעולים עד full_unlock:
+   שלב כזה מסומן במנעול, ונגיעה בו פותחת את אותו שער "בקשי ממבוגר" של משחק נעול. */
 const Levels = {
   read(id) {
     const all = Store.get('levels', {});
@@ -18,6 +20,10 @@ const Levels = {
     if (i === 0) return true;
     return !!this.read(g.id).done[i - 1];
   },
+  /* נעול בגלל רכישה (לא בגלל התקדמות) */
+  paid(g, i) {
+    return !!(g && typeof Access !== 'undefined' && Access.canPlayLevel && !Access.canPlayLevel(g.id, i));
+  },
   complete(id, i, stars) {
     const d = this.read(id);
     d.done[i] = 1;
@@ -28,13 +34,14 @@ const Levels = {
   mount(root, g) {
     const rec = this.read(g.id);
     // השלב הבא לשחק: הראשון שפתוח ועוד לא נגמר. הוא פועם בעדינות.
-    let next = g.levels.findIndex((lv, i) => this.unlocked(g, i) && !rec.done[i]);
+    let next = g.levels.findIndex((lv, i) => this.unlocked(g, i) && !this.paid(g, i) && !rec.done[i]);
     const nodes = g.levels.map((lv, i) => {
-      const open = this.unlocked(g, i);
+      const paid = this.paid(g, i);
+      const open = this.unlocked(g, i) && !paid;
       const stars = rec.stars[i] || 0;
       const done = rec.done[i];
       const name = typeof I18n !== 'undefined' ? I18n.t(lv.name) : lv.name;
-      return `<button class="lv-node${open ? '' : ' lock'}${done ? ' done' : ''}${i === next ? ' next' : ''}" data-i="${i}" style="--i:${i}">
+      return `<button class="lv-node${open ? '' : ' lock'}${paid ? ' paid' : ''}${done ? ' done' : ''}${i === next ? ' next' : ''}" data-i="${i}" style="--i:${i}">
         <span class="lv-em">${open ? lv.emoji : '🔒'}</span>
         <b>${name}</b>
         <span class="lv-st">${'⭐'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}</span>
@@ -61,6 +68,7 @@ const Levels = {
     $$('.lv-node[data-i]', root).forEach(b => b.onclick = () => {
       Sound.init();
       const i = +b.dataset.i;
+      if (this.paid(g, i)) { Sound.boing(); if (typeof askGrownup === 'function') askGrownup(g); return; }
       if (!this.unlocked(g, i)) { Sound.boing(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake'); Voice.say('קודם השלב הקודם'); return; }
       Sound.pop(); ring(b, g.color);
       if (typeof Ambient !== 'undefined') Ambient.chime(i + 2, .2);
