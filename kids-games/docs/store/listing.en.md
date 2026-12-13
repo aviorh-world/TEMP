@@ -8,7 +8,7 @@
 
 My Games is a set of touch games for children aged 4–5. There are no ads and no account.
 
-Eight games are open from the start: balloons, shapes and colors, memory, coloring, the dog, music, hide and seek, and stories. The other games open with a one-time purchase. The child never sees a price or a buy button. Only a grown-up who passes a math check can unlock or restore.
+Eight games are open from the start: shapes and colors, memory, coloring, the dog, music, stories, the restaurant, and the first stage of the car race. The other games open with a one-time purchase. The child never sees a price or a buy button. Only a grown-up who passes a math check can unlock or restore.
 
 Play is by touch. Reading is not required. There is no “you lose” and no advertising. Stars stay on the device.
 

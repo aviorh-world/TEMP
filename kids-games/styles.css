@@ -330,8 +330,13 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .card3d .b{background:radial-gradient(circle at 30% 25%,rgba(255,255,255,.5) 0 10%,transparent 11%),
   radial-gradient(circle at 70% 75%,rgba(255,255,255,.3) 0 14%,transparent 15%),var(--bc)}
 .card3d .b::after{content:'⭐';font-size:calc(var(--cs)*.34);opacity:.85;filter:drop-shadow(0 3px 0 rgba(0,0,0,.1))}
-.card3d .f{transform:rotateY(180deg);background:var(--fc);font-size:calc(var(--cs)*.58);border:5px solid #fff}
-.card3d.done .f{animation:matched .7s cubic-bezier(.3,1.7,.5,1)}
+.card3d .f{transform:rotateY(180deg);background:var(--fc);font-size:calc(var(--cs)*.58);border:calc(var(--cs)*.06 + 3px) solid var(--pc,#fff);transition:box-shadow .2s,border-color .2s}
+/* קלף שנבחר ועוד לא נמצא לו זוג: מסגרת צהובה עבה וזוהר, והקלף מורם */
+.card3d.up:not(.done) .in{transform:rotateY(180deg) translateY(-4px) scale(1.06)}
+.card3d.up:not(.done) .f{border-color:#ffd23f;box-shadow:0 0 0 4px #fff,0 0 0 8px #ff9f1c,0 0 22px 6px rgba(255,159,28,.75)}
+/* זוג שנמצא: הצבע של הזוג מלא וחזק, זוהר באותו צבע וסימן ✓ */
+.card3d.done .f{background:var(--pc);border-color:#fff;box-shadow:0 0 0 4px var(--pc),0 0 20px 6px var(--pc);animation:matched .7s cubic-bezier(.3,1.7,.5,1)}
+.card3d.done .f::after{content:'✓';position:absolute;top:-6%;left:-6%;width:34%;height:34%;border-radius:50%;background:#2ec27e;color:#fff;border:3px solid #fff;display:grid;place-items:center;font:900 calc(var(--cs)*.2)/1 system-ui,sans-serif;box-shadow:0 3px 0 rgba(0,0,0,.18)}
 @keyframes matched{40%{transform:rotateY(180deg) scale(1.18)}}
 
 /* ================= PRINCESS ================= */
@@ -993,6 +998,7 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .lv-node .lv-st{font-size:13px;letter-spacing:0}
 .lv-node.done{box-shadow:0 0 0 4px #ffd23f,var(--shadow)}
 .lv-node.lock{opacity:.6}
+.lv-node.paid{opacity:.72;background:#fff8e1;box-shadow:0 0 0 3px #ffd23f,var(--shadow)}
 .lv-hint{animation:pulse .7s ease-in-out 3;outline:4px solid #ffd23f;border-radius:18px}
 @media (max-height:480px){
   .lv-node{min-height:72px;flex-basis:88px}

@@ -4,7 +4,7 @@ App id and product id live in `native/app.json`. Change `appId` there before the
 
 The website build does not sell anything: every game is open. In the grown-up area, “Store preview” shows the locks so you can test them. In the Android and iOS apps, games that are not in `FREE_GAMES` (`js/access.js`) stay locked until Google Play or the App Store reports `full_unlock`.
 
-Free games: balloons, shapes, memory, coloring, dog, music, hide, story.
+Free games: shapes, memory, coloring, dog, music, story, restaurant, and car race (first stage only; its other stages stay locked until `full_unlock`, see `FREE_LEVELS` in `js/access.js`).
 
 ## What you do by hand
 

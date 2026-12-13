@@ -8,7 +8,7 @@
 
 Mis juegos es un conjunto de juegos táctiles para niñas y niños de 4 a 5 años. No hay anuncios ni cuenta.
 
-Ocho juegos están abiertos desde el principio: globos, formas y colores, memoria, colorear, el perro, música, escondite y cuentos. Los demás se abren con una compra única. La niña o el niño no ve un precio ni un botón de compra. Solo un adulto que resuelve una cuenta puede abrir o restaurar.
+Ocho juegos están abiertos desde el principio: formas y colores, memoria, colorear, el perro, música, cuentos, el restaurante y la primera etapa de la carrera de coches. Los demás se abren con una compra única. La niña o el niño no ve un precio ni un botón de compra. Solo un adulto que resuelve una cuenta puede abrir o restaurar.
 
 Se juega con el dedo. No hace falta saber leer. No hay “has perdido” ni publicidad. Las estrellas se quedan en el aparato.
 
