@@ -12,8 +12,8 @@ const App = {
   scope: null, overlay: null, cur: null, level: null, paused: false, pauseEl: null, cat: Store.get('cat', 'all'),
   show(id) {
     $$('.screen').forEach(s => s.classList.toggle('on', s.id === id));
-    // מוזיקת הרקע מתנגנת רק בפתיחה ובתפריט, ונעצרת בתוך משחק
-    if (typeof Ambient !== 'undefined') { if (id === 'game') Ambient.stop(); else Ambient.start(); }
+    // מוזיקת הפתיחה לא ממשיכה לתפריט או למשחקים.
+    if (id !== 'splash') Ambient.stop(0);
   },
   menu() {
     this.stop();
@@ -209,7 +209,8 @@ const SPLASH_GIRL = `<svg class="sg" viewBox="0 0 320 400" aria-hidden="true">
   splashScene();
   $('#go').onclick = e => {
     e.stopPropagation();
-    Sound.init(); Ambient.start(); Sound.chime(); Voice.say('בואי נשחק!');
+    Ambient.stop(0);
+    Sound.init(); Sound.chime(); Voice.say('בואי נשחק!');
     FX.confetti(innerWidth / 2, innerHeight / 2, 24);
     $('#splash').classList.add('out');
     setTimeout(startPlay, 650);
@@ -225,7 +226,7 @@ const SPLASH_GIRL = `<svg class="sg" viewBox="0 0 320 400" aria-hidden="true">
   paint();
   snd.onclick = () => {
     Sound.on = !Sound.on; Store.set('sound', Sound.on); paint();
-    if (!Sound.on) { Voice.stop(); Ambient.stop(0.2); } else { Sound.init(); Sound.tap(); Ambient.start(); }
+    if (!Sound.on) { Voice.stop(); Ambient.stop(0.2); } else { Sound.init(); Sound.tap(); }
   };
   // השפה נבחרת לבד לפי המכשיר. שינוי שפה הוא של ההורים, ולכן רק אחרי שער ההורים
   const langBtn = $('#lang');
@@ -313,6 +314,7 @@ function splashScene() {
 }
 
 function startPlay() {
+  Ambient.stop(0);
   // השפה כבר נקבעה לפי המכשיר (I18n.boot), כך שבהפעלה הראשונה לא שואלים עליה
   if (!Gender.chosen) { openWho(); return; }
   App.menu();
