@@ -89,6 +89,8 @@ const Voice = {
     const bare = k.replace(/[\u0591-\u05C7]/g, '');
     return bare === k ? [k] : [k, bare];
   },
+  /* המשפט עם ניקוד לקול (מָצָאת / מָצָאתָ), או null */
+  niqqud(t) { return typeof HeNiqqud !== 'undefined' ? HeNiqqud.say(this.key(t)) : null; },
   lookup(map, t) {
     if (!map) return null;
     for (const k of this.keys(t)) if (map[k]) return map[k];
@@ -101,7 +103,12 @@ const Voice = {
     const hit = this.lookup(el, t);
     if (hit) return hit;
     // רק הקלטה של אותו ניסוח. אין נפילה לניסוח של המגדר השני.
-    if (lang === 'he') return this.lookup(window.VOICE_MANIFEST, t);
+    if (lang === 'he') {
+      // קודם הקלטה מנוקדת לפי המגדר (he-niqqud.js), ואם אין – ההקלטה הרגילה
+      const nq = this.niqqud(t);
+      if (nq && window.VOICE_MANIFEST && window.VOICE_MANIFEST[nq]) return window.VOICE_MANIFEST[nq];
+      return this.lookup(window.VOICE_MANIFEST, t);
+    }
     return null;
   },
   unlock() {
@@ -154,7 +161,7 @@ const Voice = {
     if (tok !== this.token) return;
     const lang = typeof I18n !== 'undefined' ? I18n.lang : 'he';
     const code = typeof I18n !== 'undefined' ? I18n.voiceLang() : 'he-IL';
-    let txt = this.key(t); Object.entries(this.fix || {}).forEach(([a, b]) => { txt = txt.split(a).join(b); });
+    let txt = (lang === 'he' && this.niqqud(t)) || this.key(t); Object.entries(this.fix || {}).forEach(([a, b]) => { txt = txt.split(a).join(b); });
     const finish = () => { if (tok === this.token && done) done(); };
     if (window.NativeTTS && window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) {
       window.NativeTTS.speak({ text: txt, lang: code, rate: 0.9, pitch: 1.05, category: 'ambient' }).then(finish).catch(finish);
@@ -248,12 +255,14 @@ const Gender = {
     'קפצי': 'קפוץ', 'החזיקי': 'החזק', 'תני': 'תן', 'בחרי': 'בחר', 'נגעי': 'גע', 'עזרי': 'עזור', 'תזרקי': 'תזרוק', 'מצאי': 'מצא',
     'חברי': 'חבר', 'סעי': 'סע', 'עקפי': 'עקוף', 'פוצצי': 'פוצץ', 'חתכי': 'חתוך', 'תוציאי': 'תוציא', 'תקשיבי': 'תקשיב', 'עקבי': 'עקוב',
     'שימי': 'שים', 'שטפי': 'שטוף', 'צחצחי': 'צחצח', 'תפסי': 'תפוס', 'תעזרי': 'תעזור', 'הקשיבי': 'הקשב', 'תבחרי': 'תבחר', 'חשבי': 'חשוב',
-    'תגידי': 'תגיד', 'תחבקי': 'תחבק', 'נשמי': 'נשום', 'תאכלי': 'תאכל', 'החליקי': 'החלק', 'שפית': 'שף', 'אלופה': 'אלוף', 'גאונה': 'גאון', 'מקשיבה': 'מקשיב', 'אמרי': 'אמור', 'געי': 'גע', 'דברי': 'דבר', 'שמעי': 'שמע', 'אחרייך': 'אחריך', 'ספרי': 'ספור', 'תלבישי': 'תלביש'
+    'תגידי': 'תגיד', 'תחבקי': 'תחבק', 'נשמי': 'נשום', 'תאכלי': 'תאכל', 'החליקי': 'החלק', 'שפית': 'שף', 'אלופה': 'אלוף', 'גאונה': 'גאון', 'מקשיבה': 'מקשיב', 'אמרי': 'אמור', 'געי': 'גע', 'דברי': 'דבר', 'שמעי': 'שמע', 'אחרייך': 'אחריך', 'ספרי': 'ספור', 'תלבישי': 'תלביש', 'בקשי': 'בקש'
   },
-  re: null,
+  re: null, pre: null,
   m(t) {
     if (!t) return t;
-    for (const [a, b] of this.PHRASES) t = t.split(a).join(b);
+    // צירוף שלם בלבד, כדי ש"עכשיו את" לא יתפוס את "עכשיו אתה"
+    if (!this.pre) this.pre = this.PHRASES.map(([a, b]) => [new RegExp('(^|[^א-ת])' + a.replace(/[.*+?^$()|[\]\\{}]/g, '\\$&') + '(?=[^א-ת]|$)', 'g'), b]);
+    for (const [re, b] of this.pre) t = t.replace(re, (_, p) => p + b);
     // מותר ו' בתחילת המילה ("ונגעי" ← "וגע")
     if (!this.re) this.re = new RegExp(`(^|[^א-ת])(ו?)(${Object.keys(this.WORDS).join('|')})(?=[^א-ת]|$)`, 'g');
     return t.replace(this.re, (_, pre, vav, w) => pre + vav + this.WORDS[w]);

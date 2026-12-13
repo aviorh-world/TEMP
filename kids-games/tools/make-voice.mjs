@@ -61,8 +61,13 @@ let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromiu
 const browser = await chromium.launch();
 const page = await browser.newPage();
 await page.goto(pathToFileURL(path.join(ROOT, 'index.html')).href);
-// כל משפט בלשון נקבה, ואחריו (בסוף הרשימה) הגרסאות בלשון זכר – כך המכסה מנוצלת קודם לחשובים
-const lines = await page.evaluate(() => { const f = allLines(); return [...new Set(f.concat(f.map(t => Gender.m(t))))]; });
+// כל משפט בלשון נקבה, ואחריו (בסוף הרשימה) הגרסאות בלשון זכר – כך המכסה מנוצלת קודם לחשובים.
+// בסוף: גרסאות מנוקדות לפי מגדר (js/he-niqqud.js) למשפטים שנכתבים אותו דבר לבת ולבן או שאפשר לקרוא אחרת.
+const lines = await page.evaluate(() => {
+  const f = allLines(), m = f.map(t => Gender.m(t));
+  const nq = typeof HeNiqqud === 'undefined' ? [] : f.map(t => HeNiqqud.say(t, false)).concat(m.map(t => HeNiqqud.say(t, true))).filter(Boolean);
+  return [...new Set(f.concat(m, nq))];
+});
 await browser.close();
 console.log(`${lines.length} משפטים`);
 
