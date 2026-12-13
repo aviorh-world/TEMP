@@ -35,6 +35,8 @@ const LT = (() => {
     L.forEach(([, n, , w]) => out.push(`זו האות ${n}`, `${n} כמו ${w}`));
     names.forEach(n => out.push(`האות ${n}`, `עכשיו האות ${n}`));
     WORDS.forEach(([w]) => out.push(`בואי נכתוב ${w}`, w, `כתבת ${w}!`));
+    // מילות הדוגמה של האותיות (letter-words.js) נכתבות גם הן במשחק המילים
+    if (typeof LETTER_WORDS !== 'undefined' && LETTER_WORDS.he) Object.values(LETTER_WORDS.he).forEach(ws => ws.forEach(([w]) => out.push(`בואי נכתוב ${w}`, w, `כתבת ${w}!`)));
     return out;
   }
   return { L, FINAL, WORDS, PRAISE, HALF, DEFAULT_NAME, lines, pack };
