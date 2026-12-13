@@ -405,7 +405,7 @@ function makeScope() {
 }
 
 /* ===== מסך "כל הכבוד" ===== */
-function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3, again, color = '#ffd23f' } = {}) {
+function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3, again, autoAdvance = true, color = '#ffd23f' } = {}) {
   // נגיעה כפולה מהירה (או סיום אוטומטי יחד עם ✅) לא פותחת חגיגה שנייה ולא נותנת כוכבים פעמיים
   if (App.overlay && App.overlay.isConnected && App.overlay.classList.contains('celebrate')) return;
   const o = el('div', 'celebrate');
@@ -415,7 +415,7 @@ function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3,
   let next = null;
   if (g && lv != null && g.levels && typeof Levels !== 'undefined') {
     Levels.complete(g.id, lv, stars);
-    if (lv + 1 < g.levels.length && Levels.unlocked(g, lv + 1) && !Levels.paid(g, lv + 1)) next = lv + 1;
+    if (autoAdvance && lv + 1 < g.levels.length && Levels.unlocked(g, lv + 1) && !Levels.paid(g, lv + 1)) next = lv + 1;
   }
   // החגיגה הגדולה רק בשלב האחרון באמת, לא כשהשלב הבא נעול לרכישה
   const last = !!(g && g.levels && (lv == null || lv + 1 >= g.levels.length));
