@@ -59,7 +59,7 @@ registerGame({
     const latin = I18n.lang !== 'he';
     let winOff = [];
     const clearWin = () => { winOff.forEach(f => f()); winOff = []; };
-    s.cleanups.push(clearWin);
+    s.cleanups.push(() => { stopPrev(); clearWin(); });
     const onWin = (ev, fn) => { window.addEventListener(ev, fn); winOff.push(() => window.removeEventListener(ev, fn)); };
     const info = ch => {
       const r = L.find(x => x[0] === ch);
@@ -67,7 +67,7 @@ registerGame({
       const f = FINAL[ch]; return { ch, name: f ? f[0] : ch, show: f ? f[1] : ch, word: '', emo: '' };
     };
     const FONT = '"Varela Round", "Arial Hebrew", Arial, sans-serif';
-    const ROUND = 5, NEED = (s.level || 0) === 0 ? .72 : .78;
+    const ROUND = 5, NEED = (s.level || 0) === 0 ? .62 : .68;
     const plain = t => t.replace(/[֑-ׇ]/g, '');
     const read = w => (typeof heNikud === 'function' ? heNikud(w) : w);
     const nameRead = () => (/[֑-ׇ]/.test(nameSay) ? nameSay : read(kidName));
@@ -78,8 +78,8 @@ registerGame({
     let kidName = plain(nameSay);
     Voice.fix = Object.assign(Voice.fix || {}, { [kidName]: nameSay });
     const GUIDES = [1, .5, .22, .06];          // הקווקוו של השם הולך ונעלם
-    const WORD_NEED = [.82, .78, .72, .66];
-    const PIC_GUIDES = [1, .35], PIC_NEED = [.80, .74];
+    const WORD_NEED = [.70, .65, .60, .55];
+    const PIC_GUIDES = [1, .35], PIC_NEED = [.68, .60];
 
     /* ---------- מסך בחירה ---------- */
     function chooser() {
@@ -152,6 +152,7 @@ registerGame({
 
     /* ---------- משחק ---------- */
     function play(seq, mode) {
+      stopPrev();
       clearWin();
       const isName = mode === 'name';
       root.innerHTML = `<div class="lt">
@@ -167,8 +168,11 @@ registerGame({
       const bctx = bg.getContext('2d'), ictx = ink.getContext('2d');
       const check = document.createElement('canvas'), cctx = check.getContext('2d', { willReadFrequently: true });
       let idx = 0, step = null, cur = null, W = 0, H = 0, DPR = 1, pts = [], fs = 0, done = false, hue = 0, lastP = null, drawId = null, idleT = 0, saidHalf = false, moves = 0;
-      let autoNextT = 0;
-      stopPrev(); stopPrev = () => { done = true; clearTimeout(autoNextT); clearTimeout(idleT); };
+      let autoNextT = 0, active = true, skipped = false, observer;
+      stopPrev = () => {
+        active = false; releaseStroke(); clearTimeout(autoNextT); clearTimeout(idleT);
+        if (observer) observer.disconnect();
+      };
       // text = מה שמוצג בבועה, voice = מה שנאמר (משפט או רשימת משפטים מוקלטים)
       function talk(text, voice) {
         bubble.textContent = text; bubble.classList.remove('bounce'); void bubble.offsetWidth; bubble.classList.add('bounce');
@@ -177,12 +181,14 @@ registerGame({
       }
 
       // אות בודדת: לוח ריבועי. מילה: לוח רחב
-      function size() {
+      function dimensions() {
         const r = board.getBoundingClientRect();
-        if (step.kind === 'word') { W = Math.floor(Math.min(r.width - 12, 1000)); H = Math.floor(Math.min(r.height - 12, W * .6)); }
-        else { W = H = Math.floor(Math.min(r.width - 12, r.height - 12)); }
-        W = Math.max(0, W); H = Math.max(0, H);
-        DPR = Math.min(2, window.devicePixelRatio || 1);
+        const w = Math.floor(step.kind === 'word' ? Math.min(r.width - 12, 1000) : Math.min(r.width, r.height) - 12);
+        const h = Math.floor(step.kind === 'word' ? Math.min(r.height - 12, w * .6) : w);
+        return [w, h, Math.min(2, window.devicePixelRatio || 1)];
+      }
+      function size(w, h, dpr) {
+        W = Math.max(1, w); H = Math.max(1, h); DPR = dpr;
         [bg, ink].forEach(c => { c.width = W * DPR; c.height = H * DPR; c.style.width = W + 'px'; c.style.height = H + 'px'; });
         bctx.setTransform(DPR, 0, 0, DPR, 0, 0); ictx.setTransform(DPR, 0, 0, DPR, 0, 0);
         check.width = W; check.height = H;
@@ -221,28 +227,22 @@ registerGame({
 
       // נקודות דגימה בתוך האות – לפיהן בודקים כמה כוסה
       function buildMask() {
-        if (W < 8 || H < 8) { pts = []; cur.wide = new Uint8ClampedArray(0); return; }
+        if (W < 8 || H < 8) { pts = []; ink._pts = pts; return; }
         cctx.clearRect(0, 0, W, H); cctx.fillStyle = '#000';
         const y = place(cctx); cctx.fillText(cur.ch, W / 2, y);
         const d = cctx.getImageData(0, 0, W, H).data, st = Math.max(3, Math.round(fs / 90));
         pts = [];
         for (let yy = 0; yy < H; yy += st) for (let xx = 0; xx < W; xx += st) if (d[(yy * W + xx) * 4 + 3] > 140) pts.push([xx, yy]);
-        // מסכה מורחבת לזיהוי שרבוט מחוץ לאות (רחבה יותר כשהקווקוו חלש)
-        const lenient = step.kind === 'word' ? 1 + (1 - step.guide) * .8 : 1;
-        cctx.clearRect(0, 0, W, H); cctx.lineWidth = fs * .12 * lenient; cctx.lineJoin = 'round'; cctx.strokeStyle = '#000';
-        cctx.fillText(cur.ch, W / 2, y); cctx.strokeText(cur.ch, W / 2, y);
-        cur.wide = cctx.getImageData(0, 0, W, H).data;
         cctx.clearRect(0, 0, W, H);
         ink._pts = pts; // לבדיקות אוטומטיות
       }
 
       function coverage() {
-        if (W < 8 || H < 8 || !pts.length) return { cov: 0, out: 0 };
+        if (!pts.length) return 0;
         const d = cctx.getImageData(0, 0, W, H).data;
-        let hitN = 0; for (const [x, y] of pts) if (d[(y * W + x) * 4 + 3] > 0) hitN++;
-        let inkN = 0, out = 0; const st = 6;
-        for (let y = 0; y < H; y += st) for (let x = 0; x < W; x += st) { const i = (y * W + x) * 4 + 3; if (d[i] > 0) { inkN++; if (cur.wide[i] === 0) out++; } }
-        return { cov: pts.length ? hitN / pts.length : 0, out: inkN ? out / inkN : 0 };
+        let hitN = 0;
+        for (const [x, y] of pts) if (d[(y * W + x) * 4 + 3] > 0) hitN++;
+        return hitN / pts.length;
       }
       const need = () => step.need || NEED;
 
@@ -251,12 +251,12 @@ registerGame({
       const wordSay = w => step.custom ? ['בואי נכתוב את המילה', w] : `בואי נכתוב ${w}`;
 
       function start() {
-        done = false; clearTimeout(autoNextT); step = seq[idx];
+        releaseStroke(); moves = 0; done = false; clearTimeout(autoNextT); step = seq[idx];
         cur = step.kind === 'word' ? { ch: step.ch } : info(step.ch);
         lt.classList.toggle('wordmode', step.kind === 'word');
         lt.classList.toggle('picmode', !!step.pic);
         picEl.textContent = step.pic || '';
-        size(); buildMask(); drawLetter(false); clearInk();
+        size(...dimensions()); buildMask(); drawLetter(false); clearInk();
         wordEl.className = 'lt-word'; wordEl.textContent = '';
         if (step.kind === 'word') {
           $$('.lt-name span', root).forEach(e => { e.classList.remove('cur'); e.classList.add('ok'); });
@@ -287,7 +287,7 @@ registerGame({
               b.onclick = () => { Sound.pop(); const [w, e] = ex[+b.dataset.i]; playWord(w, e, false); };
             });
           }
-          const sayBits = I18n.lang === 'he' ? [cur.name, ex[0] && ex[0][0]] : [cur.ch, ex[0] && ex[0][0]];
+          const sayBits = I18n.lang === 'he' ? [`האות ${cur.name}`, ex[0] && ex[0][0]] : [cur.ch, ex[0] && ex[0][0]];
           talk(`${cur.ch} ${ex.map(x => x[1]).join('')}`, sayBits.filter(Boolean));
         } else if (latin) {
           const line = I18n.lang === 'es' ? `${cur.ch} de ${cur.word}` : `${cur.ch} for ${cur.word}`;
@@ -302,7 +302,7 @@ registerGame({
       function resetIdle() {
         clearTimeout(idleT);
         idleT = s.later(() => {
-          if (done) return;
+          if (!active || done || drawId !== null) return;
           if (isName && step.kind === 'word' && step.guide < .3) talk(`כתבי ${kidName} עם האצבע ☝️`, `כתבי ${kidName} עם האצבע`);
           else talk('ציירי על הקווים עם האצבע ☝️', 'ציירי על הקווים עם האצבע');
           owl.classList.add('wiggle');
@@ -311,7 +311,7 @@ registerGame({
 
       function success() {
         done = true; clearTimeout(idleT);
-        drawLetter(true); ictx.clearRect(0, 0, W, H);
+        drawLetter(true);
         Sound.tada();
         const r = board.getBoundingClientRect(); FX.confetti(r.left + r.width / 2, r.top + r.height / 2, 50);
         FX.burst(r.left + r.width / 2, r.top + r.height / 2, ['⭐', '✨', '💖'], 12, 40);
@@ -336,12 +336,16 @@ registerGame({
 
       function next() {
         clearTimeout(autoNextT); autoNextT = 0;
+        if (!active || idx >= seq.length) return;
         if (mode === 'one') {
-          celebrate({ emoji: cur.ch, title: 'יופי של אות!', stars: 2, again: letterPicker });
+          idx = seq.length;
+          celebrate({ emoji: cur.ch, title: 'יופי של אות!', stars: 2, autoAdvance: false });
           return;
         }
         idx++;
         if (idx < seq.length) { start(); return; }
+        done = true;
+        if (skipped) { if (mode === 'word') wordPicker(); else chooser(); return; }
         if (isName) {
           talk(`${nameRead()}! כתבת את השם שלך לבד! 🎉`, `וואו! כתבת את השם שלך לבד! ${kidName}!`);
           lt.classList.remove('wordmode'); $('.lt-name', root).classList.add('win');
@@ -354,78 +358,92 @@ registerGame({
             return;
           }
           wordsDone = 0;
-          s.later(() => celebrate({ emoji: seq[0].pic, title: `כתבת ${read(w)}!`, say: seq[0].custom ? ['כתבת', w] : `כתבת ${w}!`, stars: 2, again: wordPicker }), 1800);
+          s.later(() => celebrate({ emoji: seq[0].pic, title: `כתבת ${read(w)}!`, autoAdvance: false, say: seq[0].custom ? ['כתבת', w] : `כתבת ${w}!`, stars: 2, again: wordPicker }), 1800);
         } else celebrate({ emoji: '🦉', title: 'למדת אותיות!', stars: 3, again: chooser });
       }
 
+      function releaseStroke() {
+        const id = drawId; drawId = lastP = null;
+        if (id !== null && ink.hasPointerCapture(id)) ink.releasePointerCapture(id);
+      }
       // ציור עם האצבע
       const pos = e => { const r = ink.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
       function seg(a, b) {
         const w = Math.max(16, fs * (step.kind === 'word' ? .13 : .1));
+        const tolerance = Math.max(6, fs * .04);
         hue = (hue + 4) % 360;
         ictx.strokeStyle = `hsl(${hue} 90% 60%)`; ictx.lineWidth = w; ictx.lineCap = ictx.lineJoin = 'round';
         ictx.beginPath(); ictx.moveTo(a[0], a[1]); ictx.lineTo(b[0], b[1]); ictx.stroke();
-        cctx.strokeStyle = '#000'; cctx.lineWidth = w; cctx.lineCap = cctx.lineJoin = 'round';
+        cctx.strokeStyle = '#000'; cctx.lineWidth = w + tolerance; cctx.lineCap = cctx.lineJoin = 'round';
         cctx.beginPath(); cctx.moveTo(a[0], a[1]); cctx.lineTo(b[0], b[1]); cctx.stroke();
       }
       ink.addEventListener('pointerdown', e => {
-        if (done || drawId !== null) return;
+        if (!active || !cur || done || drawId !== null || e.button !== 0) return;
         Sound.init(); drawId = e.pointerId; try { ink.setPointerCapture(drawId); } catch (_) {}
         lastP = pos(e); seg(lastP, [lastP[0] + .1, lastP[1]]); owl.classList.remove('wiggle'); resetIdle();
       });
       ink.addEventListener('pointermove', e => {
-        if (e.pointerId !== drawId || done) return;
+        if (!active || e.pointerId !== drawId || done) return;
         const p = pos(e); seg(lastP, p); lastP = p;
         if (++moves % 12 === 0) {
           Sound.tone(500 + Math.random() * 500, .06, { type: 'triangle', vol: .05 });
-          const { cov } = coverage();
+          const cov = coverage();
           if (cov > need() * .6 && !saidHalf) { saidHalf = true; const h = pick(HALF); talk(h + ' ✨', h); }
-          if (cov >= need()) finishStroke();
         }
       });
-      const up = e => { if (e.pointerId !== drawId) return; drawId = null; finishStroke(); };
-      ink.addEventListener('pointerup', up); ink.addEventListener('pointercancel', up);
-      function finishStroke() {
-        if (done) return;
-        const { cov, out } = coverage();
-        if (out > .45 && cov > .3) {
-          Sound.wrong();
-          if (step.kind === 'word') talk('אופס, ננסה שוב 🙂', 'אופס, ננסה שוב'); else talk('אופס, נסי לצייר רק על האות 🙂', 'אופס, נסי לצייר רק על האות');
-          clearInk(); return;
-        }
-        if (cov >= need()) { drawId = null; success(); }
-      }
+      ink.addEventListener('pointerup', e => {
+        if (!active || e.pointerId !== drawId) return;
+        const p = pos(e); seg(lastP, p);
+        releaseStroke();
+        if (coverage() >= need()) success();
+        else resetIdle();
+      });
+      const cancelStroke = e => { if (e.pointerId === drawId) { releaseStroke(); resetIdle(); } };
+      ink.addEventListener('pointercancel', cancelStroke);
+      ink.addEventListener('lostpointercapture', cancelStroke);
 
       $('.lt-say', root).onclick = () => {
-        Sound.tap(); if (!cur) return;
-        Voice.say(step.kind === 'word' ? step.ch : isName ? `האות ${cur.name}` : `${cur.name} כמו ${cur.word}`);
+        Sound.tap(); if (!active || !cur) return;
+        Voice.say(step.kind === 'word' ? step.ch : latin ? cur.ch : `האות ${cur.name}`);
       };
-      $('.lt-clear', root).onclick = () => { Sound.whoosh(); if (!done) clearInk(); };
+      $('.lt-clear', root).onclick = () => { if (active && !done) { Sound.whoosh(); releaseStroke(); clearInk(); } };
       $('.lt-next', root).onclick = () => {
-        Sound.tap();
-        if (done) return;
-        clearTimeout(autoNextT); autoNextT = 0;
-        const { cov } = coverage();
-        if (cov < 0.12) { Voice.say('ציירי על הקווים עם האצבע'); owl.classList.add('wiggle'); return; }
-        clearTimeout(idleT); next();
+        if (!active || !cur || idx >= seq.length) return;
+        Sound.tap(); clearTimeout(idleT); Voice.stop();
+        releaseStroke();
+        if (mode === 'one' && !done) {
+          const i = L.findIndex(([ch]) => ch === cur.ch);
+          play([{ kind: 'letter', ch: L[(i + 1) % L.length][0] }], 'one');
+          return;
+        }
+        if (!done) skipped = true;
+        next();
       };
-      onWin('resize', () => { if (cur && !done) { size(); buildMask(); drawLetter(false); clearInk(); } });
+      // Keep both the visible ink and its scoring mask aligned to the resized glyph.
+      function resizeKeep() {
+        if (!active || !cur) return;
+        const [w, h, dpr] = dimensions();
+        if (w < 8 || h < 8 || (w === W && h === H && dpr === DPR)) return;
+        const snap = document.createElement('canvas'), snapC = document.createElement('canvas');
+        const oldW = W, oldH = H, oldFs = fs;
+        snap.width = ink.width; snap.height = ink.height; snap.getContext('2d').drawImage(ink, 0, 0);
+        snapC.width = check.width; snapC.height = check.height; snapC.getContext('2d').drawImage(check, 0, 0);
+        releaseStroke();
+        size(w, h, dpr); buildMask(); drawLetter(done);
+        const scale = oldFs ? fs / oldFs : 1;
+        const rw = oldW * scale, rh = oldH * scale;
+        const x = (W - rw) / 2, y = (H - rh) / 2;
+        ictx.drawImage(snap, x, y, rw, rh);
+        cctx.drawImage(snapC, x, y, rw, rh);
+      }
+      onWin('resize', resizeKeep);
       if (window.ResizeObserver) {
-        let lastBox = '';
-        const ro = new ResizeObserver(() => {
-          if (!cur || done) return;
-          const r = board.getBoundingClientRect();
-          const key = Math.round(r.width) + 'x' + Math.round(r.height);
-          if (key === lastBox) return;
-          lastBox = key;
-          size(); buildMask(); drawLetter(false);
-        });
-        ro.observe(board);
-        s.cleanups.push(() => ro.disconnect());
+        observer = new ResizeObserver(resizeKeep);
+        observer.observe(board);
       }
 
       const ready = document.fonts && document.fonts.load ? document.fonts.load(`100px ${FONT}`, 'אבג') : Promise.resolve();
-      ready.catch(() => {}).then(() => { if (s.alive) requestAnimationFrame(start); });
+      ready.catch(() => {}).then(() => { requestAnimationFrame(() => { if (s.alive && active) start(); }); });
     }
     const lv = s.level || 0;
     function same(a, b) { return String(a).toLowerCase() === String(b).toLowerCase(); }
@@ -438,15 +456,16 @@ registerGame({
       const target = pick(group.filter(ch => L.some(x => same(x[0], ch)))) || group[0];
       const real = L.find(x => same(x[0], target)) || L[0];
       const opts = shuffle(group.map(ch => L.find(x => same(x[0], ch)) || [ch, ch, ch]));
-      let misses = 0;
+      let misses = 0, picked = false;   // picked: אחרי מענה נכון הכפתורים הישנים מתים (טאפ כפול לא שואל שוב)
       root.innerHTML = `<div class="picker"><h3>✏️ ${I18n.t('מצאי')}</h3><div class="lt-abc-grid lv-find"></div></div>`;
-      const sayFind = () => Voice.say(['מצאי את', info(real[0]).name || real[0]]);
+      const sayFind = () => Voice.say(['מצאי את', latin ? real[0] : `האות ${info(real[0]).name}`]);
       sayFind();
       opts.forEach((x, i) => {
         const b = el('button', 'lt-let', x[0]);
         b.style.setProperty('--i', i);
         b.onclick = () => {
-          if (x[0] === real[0]) { Sound.chime(); play([{ kind: 'letter', ch: real[0] }], 'one'); return; }
+          if (picked) return;
+          if (x[0] === real[0]) { picked = true; Sound.chime(); play([{ kind: 'letter', ch: real[0] }], 'one'); return; }
           misses++; Sound.wrong();
           if (misses === 1) Voice.say('כמעט! נסי שוב'); else sayFind();
           if (misses >= 2) { const good = $$('.lt-let', root).find(el => el.textContent === real[0]); if (good) good.classList.add('lv-hint'); }
