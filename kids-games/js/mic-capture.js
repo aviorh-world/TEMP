@@ -8,6 +8,9 @@ const CONTEXT_START_TIMEOUT_MS = 2500;
 
 function micMessage(error, tr) {
   const say = (he, en, es) => tr(he, en, es);
+  if (error?.name === 'ParentMicDeclined') {
+    return say('אפשר להמשיך לשחק בלי מיקרופון.', 'You can keep playing without the microphone.', 'Puedes seguir jugando sin el micrófono.');
+  }
   if (error && (error.name === 'NotAllowedError' || error.name === 'PermissionDeniedError' || error.name === 'SecurityError')) {
     return say('המיקרופון חסום. אפשר להפעיל אותו בהגדרות המכשיר.', 'Microphone access is blocked. You can allow it in device settings.', 'El acceso al micrófono está bloqueado. Puedes permitirlo en los ajustes del dispositivo.');
   }
@@ -285,27 +288,32 @@ if (typeof module !== 'undefined' && module.exports) module.exports = { startRec
    ההקלטה נשארת במכשיר ולא נשלחת. בלי אישור המשחק ממשיך בלי מיקרופון (הילד או הילדה לוחצים "אמרתי"). */
 const MIC_PARENT_KEY = 'micParent';
 function parentNote(go, no) {
-  const ok = typeof Store === 'undefined' || Store.get(MIC_PARENT_KEY, false);
-  if (ok || typeof document === 'undefined') { go(); return () => {}; }
+  if (typeof Store === 'undefined' || typeof document === 'undefined') { no(); return () => {}; }
+  if (Store.get(MIC_PARENT_KEY, false)) { go(); return () => {}; }
   const lang = (typeof I18n !== 'undefined' && I18n.lang) || 'he';
   const T = {
-    he: ['🎤 להורים: המיקרופון', 'במשחקי הדיבור הילד או הילדה אומרים מילה, והמשחק משמיע את ההקלטה בחזרה. ההקלטה נשארת במכשיר הזה בלבד, לא נשמרת ולא נשלחת לשום מקום. בדיקה אם המילה נכונה פועלת רק במכשירים שמזהים דיבור בעצמם, בלי אינטרנט; בשאר המכשירים המשחק מחמיא בכל מקרה.', 'אפשר מיקרופון', 'בלי מיקרופון'],
-    en: ['🎤 For parents: the microphone', 'In the talking games your child says a word and the game plays the recording back. The recording stays on this device only. It is not saved and is not sent anywhere. Checking whether the word was right works only on devices that recognize speech by themselves, offline; elsewhere the game always praises.', 'Allow microphone', 'No microphone'],
-    es: ['🎤 Para padres: el micrófono', 'En los juegos de hablar, tu hijo o hija dice una palabra y el juego reproduce la grabación. La grabación se queda solo en este dispositivo. No se guarda ni se envía a ningún lugar. Revisar si la palabra fue correcta solo funciona en dispositivos que reconocen la voz por sí mismos, sin internet; en los demás el juego siempre felicita.', 'Permitir micrófono', 'Sin micrófono']
+    he: ['🎤 להורים: המיקרופון', 'המיקרופון מאפשר להקליט ולהשמיע קול במשחקי הדיבור. ההקלטה נשמרת זמנית בזיכרון להשמעה חוזרת ואינה נשלחת מהמשחק לשרת. במשחק המתאים, שירות הדיבור המקומי של המכשיר יכול לבדוק את המילה. אפשר להמשיך בלי מיקרופון, ולבטל את האישור באזור ההורים.', 'אפשר מיקרופון', 'בלי מיקרופון'],
+    en: ['🎤 For parents: the microphone', 'The microphone records and replays speech in talking games. Recordings stay temporarily in memory for replay; the game does not upload them. In the word-checking game, the device’s on-device speech service may check the word. You can skip the microphone or clear this approval in the parent area.', 'Allow microphone', 'No microphone'],
+    es: ['🎤 Para padres: el micrófono', 'El micrófono graba y reproduce la voz en los juegos de hablar. Las grabaciones se guardan temporalmente en la memoria para reproducirlas; el juego no las sube a un servidor. En el juego de palabras, el servicio de voz local puede comprobar la palabra. Puedes seguir sin micrófono o borrar este permiso en el área para adultos.', 'Permitir micrófono', 'Sin micrófono']
   }[lang] || null;
   const t = T || ['🎤 להורים: המיקרופון', '', 'אפשר מיקרופון', 'בלי מיקרופון'];
   const o = document.createElement('div');
   o.className = 'gate mic-parent';
   o.innerHTML = `<div class="gate-box"><h3>${t[0]}</h3><p>${t[1]}</p><div class="mp-btns"><button class="mp-yes">${t[2]}</button><button class="mp-no">${t[3]}</button></div></div>`;
   document.body.appendChild(o);
-  let done = false;
-  const close = () => { if (o.parentNode) o.parentNode.removeChild(o); };
-  o.querySelector('.mp-no').onclick = () => { if (done) return; done = true; close(); no(); };
+  let done = false, cancelGate;
+  const close = () => o.remove();
+  const decline = () => { if (done) return; done = true; close(); no(); };
+  o.querySelector('.mp-no').onclick = decline;
   o.querySelector('.mp-yes').onclick = () => {
-    const pass = () => { if (done) return; done = true; close(); if (typeof Store !== 'undefined') Store.set(MIC_PARENT_KEY, true); go(); };
-    if (typeof parentGate === 'function') parentGate(pass); else pass();
+    if (done || cancelGate) return;
+    if (typeof parentGate !== 'function') return decline();
+    cancelGate = parentGate(() => {
+      if (done) return;
+      done = true; close(); Store.set(MIC_PARENT_KEY, true); go();
+    }, decline);
   };
-  return () => { done = true; close(); };
+  return () => { done = true; if (cancelGate) cancelGate(); close(); };
 }
 function gated(start) {
   return (callbacks, canListen, options) => {
@@ -313,10 +321,10 @@ function gated(start) {
     const cancel = parentNote(() => { if (!cancelled) inner = start(callbacks, canListen, options); }, () => {
       if (cancelled) return;
       const error = new Error('A parent chose to play without the microphone.');
-      error.name = 'NotAllowedError';
+      error.name = 'ParentMicDeclined';
       if (callbacks && callbacks.onUnavailable) callbacks.onUnavailable(error);
     });
     return () => { cancelled = true; cancel(); if (inner) inner(); };
   };
 }
-if (typeof window !== 'undefined') window.MicCapture = { startRecording: gated(startRecording), startMic: gated(startMic), warmup: gated(warmup), micMessage, parentNote, granted: () => micGranted };
+if (typeof window !== 'undefined') window.MicCapture = { startRecording: gated(startRecording), startMic: gated(startMic), warmup: gated(warmup), micMessage, parentNote, resetConsent: () => Store.set(MIC_PARENT_KEY, false), granted: () => micGranted };
