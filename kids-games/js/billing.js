@@ -5,6 +5,7 @@ const Billing = {
   PRODUCT: 'full_unlock',
   owned: false,
   ready: false,
+  _booting: false,
   isNative() {
     try { return !!(window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()); } catch (e) { return false; }
   },
@@ -14,47 +15,59 @@ const Billing = {
     if (!this.isNative()) return true;
     return this.owned;
   },
-  priceLabel() {
-    const he = (typeof I18n === 'undefined') || I18n.lang === 'he';
-    return he ? '19.90 ₪' : '$4.99';
+  platform() {
+    const P = window.CdvPurchase?.Platform;
+    const os = window.Capacitor?.getPlatform?.();
+    return os === 'android' ? P?.GOOGLE_PLAY : os === 'ios' ? P?.APPLE_APPSTORE : undefined;
+  },
+  offer() {
+    const platform = this.platform();
+    const store = window.CdvPurchase?.store;
+    return (platform && store?.get(this.PRODUCT, platform)?.getOffer?.()) || null;
+  },
+  priceLabel(offer = this.offer()) {
+    const price = offer?.pricingPhases?.[0]?.price;
+    return typeof price === 'string' && price.trim() ? price.trim() : '';
   },
   async boot() {
     if (!this.isNative()) { this.owned = !!Store.get('devUnlock', false); this.ready = true; return; }
+    if (this._booting || this.ready) return;
+    this._booting = true;
     this.owned = !!Store.get('entitled', false);
     const C = window.CdvPurchase;
-    if (!C || !C.store) { this.ready = true; return; }
-    const { store, ProductType, Platform } = C;
+    const platform = this.platform();
+    if (!C || !C.store || !platform) { this._booting = false; return; }
+    const { store, ProductType } = C;
     const item = { id: this.PRODUCT, type: ProductType.NON_CONSUMABLE };
     try {
-      store.register([
-        Object.assign({ platform: Platform.GOOGLE_PLAY }, item),
-        Object.assign({ platform: Platform.APPLE_APPSTORE }, item)
-      ]);
+      store.register({ platform, ...item });
       store.when().approved(function (tx) { tx.finish(); });
       store.when().finished(() => this._readOwned(store));
-      await store.initialize([Platform.GOOGLE_PLAY, Platform.APPLE_APPSTORE]);
+      store.when().productUpdated(() => document.dispatchEvent(new Event('kg-billing-change')));
+      await store.initialize([platform]);
       this._readOwned(store);
     } catch (e) {}
+    this._booting = false;
     this.ready = true;
+    document.dispatchEvent(new Event('kg-billing-change'));
   },
   _readOwned(store) {
     try {
-      const p = store.get(this.PRODUCT);
+      const p = store.get(this.PRODUCT, this.platform());
       const owned = !!(p && (p.owned || (p.canPurchase === false && p.owned)));
       const owned2 = !!(p && p.owned);
       this.owned = owned || owned2;
-      if (store.owned) this.owned = store.owned(this.PRODUCT) || this.owned;
+      if (store.owned) this.owned = store.owned({ id: this.PRODUCT, platform: this.platform() }) || this.owned;
     } catch (e) {}
     Store.set('entitled', this.owned);
     if (typeof App !== 'undefined' && document.getElementById('menu') && document.getElementById('menu').classList.contains('on')) App.menu();
   },
-  async purchase() {
+  async purchase(shownPrice) {
     if (!this.isNative()) { this.owned = true; Store.set('devUnlock', true); return true; }
     const C = window.CdvPurchase;
     if (!C || !C.store) throw new Error('store');
-    const p = C.store.get(this.PRODUCT);
-    const offer = p && p.getOffer && p.getOffer();
-    if (!offer) throw new Error('offer');
+    const offer = this.offer();
+    if (!offer || !shownPrice || this.priceLabel(offer) !== shownPrice) throw new Error('offer');
     const err = await offer.order();
     if (err) throw err;
     this._readOwned(C.store);

@@ -99,13 +99,13 @@ registerGame({
         else play([...kidName.replace(/\s/g, '')].map(ch => ({ kind: 'letter', ch }))
           .concat(GUIDES.map((g, i) => ({ kind: 'word', ch: kidName, guide: g, need: WORD_NEED[i], pass: i }))), 'name');
       });
-      $('.lt-rename', root).onclick = () => {
+      $('.lt-rename', root).onclick = () => parentGate(() => {
         const n = (prompt(I18n.t('מה השם? בעברית. אפשר עם ניקוד כדי שגם קול המכשיר יקרא נכון (למשל אוֹרִי)'), nameSay) || '').trim();
         const nameOk = I18n.lang === 'he' ? /^[֑-ׇא-ת ]{1,20}$/ : /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{1,20}$/;
         if (n && nameOk.test(n) && plain(n).trim()) {
           nameSay = n; kidName = plain(n); Store.set(pack.nameKey, n); Voice.fix[kidName] = nameSay; $('.nm', root).textContent = nameRead();
         }
-      };
+      });
       Voice.say('מה נלמד היום?');
     }
 

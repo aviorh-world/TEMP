@@ -157,28 +157,49 @@ const Voice = {
     };
     next(0);
   },
+  localVoice(voices, code) {
+    const tag = String(code).toLowerCase(), prefix = tag.split('-')[0];
+    const language = v => String(v.lang || '').toLowerCase().split('-')[0].replace(/^iw$/, 'he');
+    const local = voices.filter(v => v.localService === true && language(v) === prefix.replace(/^iw$/, 'he'));
+    return local.find(v => String(v.lang).toLowerCase() === tag) || local[0];
+  },
   tts(t, done, tok) {
     if (tok !== this.token) return;
     const lang = typeof I18n !== 'undefined' ? I18n.lang : 'he';
     const code = typeof I18n !== 'undefined' ? I18n.voiceLang() : 'he-IL';
     let txt = (lang === 'he' && this.niqqud(t)) || this.key(t); Object.entries(this.fix || {}).forEach(([a, b]) => { txt = txt.split(a).join(b); });
-    const finish = () => { if (tok === this.token && done) done(); };
-    if (window.NativeTTS && window.Capacitor && Capacitor.isNativePlatform && Capacitor.isNativePlatform()) {
-      window.NativeTTS.speak({ text: txt, lang: code, rate: 0.9, pitch: 1.05, category: 'ambient' }).then(finish).catch(finish);
+    this.localTTS(txt, code, lang === 'he' ? .92 : .95, done, tok);
+  },
+  localTTS(text, code, rate, done, tok) {
+    let finished = false;
+    const current = () => tok === this.token && Sound.on;
+    const finish = () => { if (!finished) { finished = true; if (current() && done) done(); } };
+    if (!current()) return;
+    if (window.Capacitor?.isNativePlatform?.()) {
+      const plugin = window.NativeTTS;
+      if (!plugin) return finish();
+      Promise.resolve().then(() => speakWithLocalVoice(plugin)).catch(finish);
+      // Do not hand app text to the native plugin unless a local voice was identified.
+      async function speakWithLocalVoice(plugin) {
+        const result = await plugin.getSupportedVoices();
+        const voices = result?.voices || [];
+        const voice = Voice.localVoice(voices, code);
+        if (!current() || finished) return;
+        if (!voice) return finish();
+        await plugin.speak({ text, lang: voice.lang, voice: voices.indexOf(voice), rate, pitch: 1.05, category: 'ambient' });
+        finish();
+      }
+      setTimeout(finish, 4800);
       return;
     }
     if (!('speechSynthesis' in window)) return finish();
-    const re = lang === 'es' ? /^es/i : lang === 'en' ? /^en/i : /^(he|iw)/i;
-    const voices = speechSynthesis.getVoices();
-    this.loaded = voices.length > 0;
-    const mine = voices.filter(v => re.test(v.lang));
-    const voice = mine.find(v => /natural|neural|online|premium|enhanced/i.test(v.name)) || mine[0] || null;
-    if (lang === 'he') this.he = voice;
-    if (lang === 'he' && this.loaded && !voice) return finish();
     try {
-      const u = new SpeechSynthesisUtterance(txt); u.lang = code; if (voice) u.voice = voice;
-      u.rate = lang === 'he' ? .92 : .95; u.pitch = 1.05; u.onend = finish;
-      speechSynthesis.speak(u);
+      const voice = this.localVoice(speechSynthesis.getVoices(), code);
+      if (!voice) return finish();
+      const u = new SpeechSynthesisUtterance(String(text));
+      u.lang = voice.lang; u.voice = voice; u.rate = rate; u.pitch = 1.05; u.onend = u.onerror = finish;
+      speechSynthesis.resume(); speechSynthesis.speak(u);
+      setTimeout(finish, 4800);
     } catch (e) { finish(); }
   },
   /* מילה או משפט בשפה אחרת. קודם קטע ElevenLabs (voices-el.js), ואז קול המכשיר.
@@ -208,29 +229,7 @@ const Voice = {
     this._foreignDevice(text, lang, rate, done);
   },
   _foreignDevice(text, lang, rate, done) {
-    if (!('speechSynthesis' in window)) { if (done) done(); return; }
-    const make = () => {
-      const u = new SpeechSynthesisUtterance(String(text));
-      u.lang = lang || 'en-US'; u.rate = rate || .85; u.pitch = 1.05;
-      const prefix = String(u.lang).slice(0, 2).toLowerCase();
-      const voices = speechSynthesis.getVoices().filter(v => (v.lang || '').toLowerCase().startsWith(prefix));
-      const voice = voices.find(v => /natural|neural|premium|enhanced/i.test(v.name)) || voices[0];
-      if (voice) u.voice = voice;
-      return u;
-    };
-    let finished = false;
-    const finish = () => { if (finished) return; finished = true; if (done) done(); };
-    const kick = () => {
-      try {
-        const u = make();
-        u.onend = finish; u.onerror = finish;
-        speechSynthesis.resume();
-        speechSynthesis.speak(u);
-      } catch (e) { finish(); }
-    };
-    kick();
-    setTimeout(() => { if (!finished && !speechSynthesis.speaking && !speechSynthesis.pending) kick(); }, 160);
-    setTimeout(finish, 2800);
+    this.localTTS(text, lang || 'en-US', rate || .85, done, this.token);
   }
 };
 if ('speechSynthesis' in window) { Voice.find(); speechSynthesis.onvoiceschanged = () => Voice.find(); }

@@ -1461,3 +1461,7 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .sn-tip.gone{opacity:0;animation:none}
 @keyframes snTip{50%{transform:translateY(-10px) scale(.94)}}
 @media (prefers-reduced-motion:reduce){.sn-tip{animation:none}}
+
+/* Parent controls remain reachable with large text or in landscape. */
+.parent-box{max-height:calc(100dvh - 24px);overflow-y:auto}
+.parent-box button:disabled{opacity:.6;cursor:default}
