@@ -6,7 +6,8 @@
   "scripts": {
     "copy-www": "node scripts/copy-www.mjs",
     "localize": "node scripts/localize-name.mjs",
-    "sync": "node scripts/copy-www.mjs && npx cap sync && node scripts/localize-name.mjs"
+    "sync": "node scripts/copy-www.mjs && npx cap sync && node scripts/localize-name.mjs",
+    "postinstall": "node scripts/require-local-tts.mjs"
   },
   "dependencies": {
     "@capacitor-community/text-to-speech": "^6.1.0",

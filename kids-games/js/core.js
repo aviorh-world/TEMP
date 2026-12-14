@@ -185,8 +185,8 @@ const Voice = {
         const voices = result?.voices || [];
         const voice = Voice.localVoice(voices, code);
         if (!current() || finished) return;
-        if (!voice) return finish();
-        await plugin.speak({ text, lang: voice.lang, voice: voices.indexOf(voice), rate, pitch: 1.05, category: 'ambient' });
+        if (!voice || !voice.voiceURI) return finish();
+        await plugin.speak({ text, lang: voice.lang, voiceURI: voice.voiceURI, rate, pitch: 1.05, category: 'ambient' });
         finish();
       }
       setTimeout(finish, 4800);

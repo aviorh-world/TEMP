@@ -35,8 +35,8 @@ test('fallback never sends text to a native speech plugin without a matching loc
   const say = text => new Promise(res => Voice.localTTS(text, 'en-US', .9, res, Voice.token));
   await say('Never spoken');
   assert.equal(calls.length, 0);
-  voices.push({ lang: 'en-US', localService: true });
+  voices.push({ lang: 'en-US', localService: true, voiceURI: 'local-en' });
   await say('Local only');
-  assert.equal(calls[0].voice, 2);
+  assert.equal(calls[0].voiceURI, 'local-en');
   assert.equal(calls[0].text, 'Local only');
 });
