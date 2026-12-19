@@ -20,7 +20,20 @@ const FEEL = (() => {
     ['🐼🎨🏆', 'הפנדה ציירה ציור יפה וכולם מחאו כפיים', 'happy', 1],
     ['🦊🧱💥', 'מישהו הפיל לשועל את המגדל שהוא בנה', 'angry'],
     ['🐵🎩🐇', 'הקוף ראה ארנב קופץ מתוך כובע', 'surprised'],
-    ['🐻🌑👻', 'החושך בחדר, והדובי שמע רעש מוזר', 'scared']
+    ['🐻🌑👻', 'החושך בחדר, והדובי שמע רעש מוזר', 'scared'],
+    ['🐸🏊🌊', 'הצפרדע קפצה לבריכה וזה היה כיף', 'happy'],
+    ['🐶🦴💔', 'מישהו לקח לכלב את העצם שלו', 'angry'],
+    ['🐱🧶🎊', 'החתולה מצאה כדור צמר מתחת לספה', 'surprised', 1],
+    ['🐰🌧️🏠', 'בחוץ גשם חזק והארנב רוצה לשחק', 'sad'],
+    ['🐥🦅😱', 'האפרוח ראה ציפור גדולה בשמיים', 'scared'],
+    ['🐻🍯🎉', 'הדובי מצא צנצנת דבש מלאה', 'happy'],
+    ['🦊📦❓', 'השועל קיבל חבילה ולא יודע ממי', 'surprised'],
+    ['🐼🎢😨', 'הפנדה עלתה על נדנדה גבוהה מאוד', 'scared', 1],
+    ['🐵🍌🐵', 'הקוף השני לקח את הבננה בלי לשאול', 'angry'],
+    ['🐱🎵🎶', 'החתולה שמעה שיר יפה ורקדה', 'happy', 1],
+    ['🐶🏖️⛱️', 'הכלב הלך לטייל בחוף הים עם המשפחה', 'happy'],
+    ['🐰🥕🚫', 'הארנבת חיפשה גזר אבל לא מצאה', 'sad', 1],
+    ['🐸🎪🤡', 'הצפרדע ראה ליצן עם אף אדום ענק', 'surprised']
   ];
   const lines = () => ['איך הוא מרגיש?', 'איך היא מרגישה?', 'נסי שוב, תסתכלי על מה שקרה', 'את חברה אמיתית!', ...SC.map(x => x[1]),
     ...Object.values(F).flatMap(f => [f[2], f[3], f[4]])];
@@ -52,7 +65,9 @@ registerGame({
       text.textContent = sent; q.textContent = fem ? 'איך היא מרגישה?' : 'איך הוא מרגיש?'; tip.textContent = ''; tip.classList.remove('on');
       // לא מציעים רגש שגם הוא תשובה הוגנת (מופתע לצד שמח, מפחד לצד עצוב)
       const close = { surprised: 'happy', happy: 'surprised', scared: 'sad', sad: 'scared' };
-      const choices = shuffle([feel, ...shuffle(Object.keys(F).filter(k => k !== feel && k !== close[feel])).slice(0, 2)]);
+      const lv = s.level || 0;
+      const pool = lv >= 3 ? Object.keys(F).filter(k => k !== feel) : Object.keys(F).filter(k => k !== feel && k !== close[feel]);
+      const choices = shuffle([feel, ...shuffle(pool).slice(0, 2)]);
       opts.innerHTML = choices.map(k => `<button class="fl-o" data-k="${k}"><span>${F[k][1]}</span>${heNikud(fem ? F[k][3].replace('היא ', '') : F[k][0])}</button>`).join('');
       $$('.sh-dots i', root).forEach((d, i) => d.classList.toggle('on', i < round));
       Voice.say([sent, fem ? 'איך היא מרגישה?' : 'איך הוא מרגיש?']);
@@ -69,7 +84,7 @@ registerGame({
       const c = center(b); FX.burst(c.x, c.y, ['💖', '✨'], 10, 32);
       tip.textContent = f[1] + ' ' + f[4]; tip.classList.add('on');
       Voice.say([pick(PRAISE), fem ? f[3] : f[2], f[4]]);
-      s.later(() => { round++; if (round < ROUNDS) start(); else celebrate({ emoji: '🤗', title: 'את חברה אמיתית!', stars: 3, again: () => App.restart() }); }, 6200);
+      s.later(() => { round++; if (round < ROUNDS) start(); else celebrate({ emoji: '🤗', title: 'את חברה אמיתית!', stars: 3, again: () => App.restart() }); }, 3200);
     }
     start();
   }

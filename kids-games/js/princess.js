@@ -175,7 +175,7 @@ registerGame({
       stage.className = 'pr-stage ' + bg.c;
       stage.innerHTML = bg.d.concat(bg.d).map((e, i) => `<span class="pr-deco" style="left:${(i * 37 + 7) % 92}%;top:${(i * 23 + 5) % 70}%;--s:${22 + (i * 13) % 26}px;--d:${-i * .7}s">${e}</span>`).join('') + PR.svg(st)
         // בשלבי "כמו התמונה" רואים בפינה את הנסיכה שצריך להלביש
-        + (goal ? `<div class="pr-goal" aria-hidden="true">${PR.svg(Object.assign({}, st, goal), '0 0 300 520', 'pr-goal-svg')}<b>🖼️</b></div>` : '');
+        + (goal ? `<div class="pr-goal pulse" aria-hidden="true"><span class="pr-goal-title">התלבשי כמו!</span>${PR.svg(Object.assign({}, st, goal), '0 0 300 520', 'pr-goal-svg')}</div>` : '');
       Store.set('princess', st);
       if (fx) { const c = center(stage); FX.burst(c.x, c.y, ['✨', '💖', '⭐'], 10, 32); Sound.sparkle(); }
     }

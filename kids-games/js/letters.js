@@ -100,11 +100,12 @@ registerGame({
           .concat(GUIDES.map((g, i) => ({ kind: 'word', ch: kidName, guide: g, need: WORD_NEED[i], pass: i }))), 'name');
       });
       $('.lt-rename', root).onclick = () => parentGate(() => {
-        const n = (prompt(I18n.t('מה השם? בעברית. אפשר עם ניקוד כדי שגם קול המכשיר יקרא נכון (למשל אוֹרִי)'), nameSay) || '').trim();
-        const nameOk = I18n.lang === 'he' ? /^[֑-ׇא-ת ]{1,20}$/ : /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{1,20}$/;
-        if (n && nameOk.test(n) && plain(n).trim()) {
-          nameSay = n; kidName = plain(n); Store.set(pack.nameKey, n); Voice.fix[kidName] = nameSay; $('.nm', root).textContent = nameRead();
-        }
+        gameInput(root, I18n.t('מה השם?'), nameSay, n => {
+          const nameOk = I18n.lang === 'he' ? /^[֑-ׇא-ת ]{1,20}$/ : /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{1,20}$/;
+          if (n && nameOk.test(n) && plain(n).trim()) {
+            nameSay = n; kidName = plain(n); Store.set(pack.nameKey, n); Voice.fix[kidName] = nameSay; $('.nm', root).textContent = nameRead();
+          }
+        });
       });
       Voice.say('מה נלמד היום?');
     }
@@ -130,13 +131,15 @@ registerGame({
       $$('.lt-wc', root).forEach(b => b.onclick = () => {
         Sound.pop();
         if (b.classList.contains('mine')) {
-          const raw = (prompt(I18n.t('איזו מילה? (בעברית, עד 8 אותיות)'), Store.get('lastWord', '')) || '').trim();
-          const w = plain(raw).replace(/\s+/g, ' ');
-          const wordOk = I18n.lang === 'he' ? /^[א-ת ]{1,9}$/ : /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{1,12}$/;
-          if (!w || !wordOk.test(w)) return;
-          Store.set('lastWord', raw);
-          if (raw !== w) Voice.fix[w] = raw;
-          return playWord(w, '✍️', true, true);
+          gameInput(root, I18n.t('איזו מילה?'), Store.get('lastWord', ''), raw => {
+            const w = plain(raw).replace(/\s+/g, ' ');
+            const wordOk = I18n.lang === 'he' ? /^[א-ת ]{1,9}$/ : /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{1,12}$/;
+            if (!w || !wordOk.test(w)) return;
+            Store.set('lastWord', raw);
+            if (raw !== w) Voice.fix[w] = raw;
+            playWord(w, '✍️', true, true);
+          });
+          return;
         }
         const [w, e] = WORDS[+b.dataset.i]; playWord(w, e, false, true);
       });

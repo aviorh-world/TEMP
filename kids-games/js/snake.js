@@ -3,7 +3,7 @@
    אוכלים תפוחים והנחש גדל. אין פסילה: נחש שמגיע לקצה רק נתקל בעדינות, מסתובב וממשיך.
    מותר לעבור על עצמו. במקלדת: החצים מסובבים אותו. */
 const SNAKE = {
-  lines: ['הנחש הרעב! תאכלי תפוחים והוא יגדל', 'געי במסך, והנחש יבוא לשם', 'חצי דרך!', 'עוד תפוח אחד!',
+  lines: ['הנחש הרעב! תאכלי תפוחים והוא יגדל', 'געי במסך, והנחש יבוא לשם', 'יופי! ממשיכים!', 'חצי דרך!', 'כמעט שם!', 'עוד תפוח אחד!',
     'הנחש גדול מספיק! ניצחת!', 'יאמי!', 'קראנץ׳!'],
   // תפוחים בפסטל. האחרון בכל שלב זהוב
   FRUIT: [
@@ -36,6 +36,17 @@ registerGame({
     let W = 0, H = 0, U = 40, DPR = 1;
     let head = null, ang = 0, trail = [], len = 5, target = null, fruit = null;
     let eaten = 0, done = false, t = 0, chew = 0, bump = 0, sparks = [], idle = 0, nudges = 0, touched = false, keyTurn = 0;
+    const FRUIT_EMO = ['🍎', '🍊', '🍋', '🍇', '🍓', '🫐', '🍑', '🍒', '🥝', '🍐', '🌟'];
+    const ROCK_COUNT = [0, 0, 2, 3][lv];
+    let rocks = [];
+
+    function placeRocks() {
+      rocks = [];
+      for (let i = 0; i < ROCK_COUNT; i++) {
+        const m = U * 2.5;
+        rocks.push({ x: rand(m, Math.max(m + 1, W - m)), y: rand(m, Math.max(m + 1, H - m)), r: U * rand(.7, 1) });
+      }
+    }
 
     function resize() {
       DPR = Math.min(2, window.devicePixelRatio || 1);
@@ -52,14 +63,18 @@ registerGame({
       do {
         p = { x: rand(m, Math.max(m + 1, W - m)), y: rand(m, Math.max(m + 1, H - m)) };
         tries++;
-      } while (head && tries < 40 && Math.hypot(p.x - head.x, p.y - head.y) < U * 3);
+      } while (tries < 60 && (
+        (head && Math.hypot(p.x - head.x, p.y - head.y) < U * 3) ||
+        rocks.some(r => Math.hypot(p.x - r.x, p.y - r.y) < r.r + U)
+      ));
       const last = eaten === GOAL - 1;
-      fruit = { ...p, k: last ? SNAKE.GOLD : SNAKE.FRUIT[eaten % SNAKE.FRUIT.length], born: t };
+      fruit = { ...p, k: last ? SNAKE.GOLD : SNAKE.FRUIT[eaten % SNAKE.FRUIT.length], emo: FRUIT_EMO[eaten % FRUIT_EMO.length], born: t };
     }
 
     function reset() {
       head = { x: W * .3, y: H * .55 }; ang = 0; len = 5; trail = [];
       for (let i = 0; i < 60; i++) trail.push({ x: head.x - i * U * .12, y: head.y });
+      placeRocks();
       placeFruit();
     }
 
@@ -90,7 +105,8 @@ registerGame({
       if (!calm) for (let i = 0; i < 8; i++) sparks.push({ x: fruit.x, y: fruit.y, vx: rand(-70, 70), vy: rand(-90, 10), life: .7, c: fruit.k.c });
       const r = cv.getBoundingClientRect(), px = r.left + fruit.x, py = r.top + fruit.y;
       if (eaten >= GOAL) return win(px, py);
-      const say = eaten === Math.ceil(GOAL / 2) ? 'חצי דרך!' : eaten === GOAL - 1 ? 'עוד תפוח אחד!' : (Math.random() < .35 ? pick(['יאמי!', 'קראנץ׳!']) : null);
+      const q25 = Math.ceil(GOAL / 4), q50 = Math.ceil(GOAL / 2), q75 = Math.ceil(GOAL * 3 / 4);
+      const say = eaten === q25 ? 'יופי! ממשיכים!' : eaten === q50 ? 'חצי דרך!' : eaten === q75 ? 'כמעט שם!' : eaten === GOAL - 1 ? 'עוד תפוח אחד!' : (Math.random() < .35 ? pick(['יאמי!', 'קראנץ׳!']) : null);
       if (say) Voice.say(say);
       placeFruit();
     }
@@ -124,6 +140,16 @@ registerGame({
       if (head.y < m) { head.y = m; ang = -ang; hitWall = true; }
       if (head.y > H - m) { head.y = H - m; ang = -ang; hitWall = true; }
       if (hitWall && bump <= 0) { bump = .45; Sound.tone(220, .18, { type: 'sine', vol: .1, to: 180 }); if (target && !down) target = null; }
+      rocks.forEach(rk => {
+        const dx = head.x - rk.x, dy = head.y - rk.y, dist = Math.hypot(dx, dy);
+        if (dist < rk.r + U * .4) {
+          const a = Math.atan2(dy, dx);
+          head.x = rk.x + Math.cos(a) * (rk.r + U * .4);
+          head.y = rk.y + Math.sin(a) * (rk.r + U * .4);
+          ang = a; if (bump <= 0) { bump = .3; Sound.tone(200, .12, { type: 'sine', vol: .08, to: 160 }); }
+          if (target && !down) target = null;
+        }
+      });
       trail.unshift({ x: head.x, y: head.y });
       if (trail.length > 900) trail.length = 900;
       if (fruit && Math.hypot(fruit.x - head.x, fruit.y - head.y) < U * .85) eat();
@@ -168,6 +194,11 @@ registerGame({
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = 'rgba(255,255,255,.45)';
       for (let i = 0; i < 9; i++) { const fx = ((i * 137) % 100) / 100 * W, fy = ((i * 61 + 23) % 100) / 100 * H; ctx.beginPath(); ctx.arc(fx, fy, U * .12, 0, 7); ctx.fill(); }
+      rocks.forEach(rk => {
+        ctx.fillStyle = '#b5a899'; ctx.beginPath(); ctx.arc(rk.x, rk.y, rk.r, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(rk.x - rk.r * .25, rk.y - rk.r * .3, rk.r * .4, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); ctx.ellipse(rk.x, rk.y + rk.r * .9, rk.r * .8, rk.r * .15, 0, 0, 7); ctx.fill();
+      });
       if (fruit) drawApple(fruit);
       const pts = body();
       // גוף: מהזנב לראש, חוליות עגולות בירוק מנטה עם נקודות בהירות

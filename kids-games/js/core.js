@@ -458,6 +458,19 @@ function praise(x, y, extra) {
   if (x != null) { FX.burst(x, y, ['⭐', '✨', '💖'], 9, 32); FX.text(x, y - 40, typeof I18n !== 'undefined' ? I18n.t(p) : p, pick(['#ff4d8d', '#9b5de5', '#2ec27e', '#ff8c1a'])); }
   return p;
 }
+function gameInput(container, label, defaultVal, cb) {
+  const overlay = el('div', 'gi-overlay');
+  overlay.innerHTML = `<div class="gi-box"><h3>${label}</h3><input class="gi-inp" type="text" dir="auto" autocomplete="off" maxlength="20"><div class="gi-btns"><button class="gi-ok">✅</button><button class="gi-no">❌</button></div></div>`;
+  container.appendChild(overlay);
+  const inp = $('.gi-inp', overlay);
+  inp.value = defaultVal || '';
+  requestAnimationFrame(() => inp.focus());
+  const close = () => overlay.remove();
+  const submit = () => { const v = inp.value.trim(); close(); if (v) cb(v); };
+  $('.gi-ok', overlay).onclick = submit;
+  $('.gi-no', overlay).onclick = close;
+  inp.addEventListener('keydown', e => { if (e.key === 'Enter') submit(); if (e.key === 'Escape') close(); });
+}
 const CORE_LINES = ['בואי נשחק!', ...PRAISE, ...TRY_AGAIN];
 function allLines() {
   const out = new Set();

@@ -12,7 +12,7 @@ const BALLOONS = (() => {
     const t = Math.floor(n / 10), o = n % 10;
     return o ? `${TENS[t]} ו${ONES[o - 1]}` : TENS[t];
   }
-  const GOALS = [[10, 'עשר'], [20, 'עשרים'], [100, 'מאה']];
+  const GOALS = [[5, 'חמש'], [10, 'עשר'], [20, 'עשרים'], [30, 'שלושים'], [100, 'מאה']];
   const lines = () => [...Array.from({ length: 100 }, (_, i) => he(i + 1)), 'עד כמה נספור?', ...GOALS.map(g => `ספרת עד ${g[1]}!`)];
   return { he, GOALS, lines };
 })();
@@ -34,7 +34,7 @@ registerGame({
     function chooser() {
       paused = true;
       root.innerHTML = `<div class="picker"><h3>🎈 עד כמה נספור?</h3><div class="opts">
-        ${GOALS.map(([n], i) => `<button class="opt" data-n="${n}" style="--c:${['#ff70a6', '#4cc9f0', '#ffc300'][i]};--i:${i}"><span class="oe">${['🎈', '🎈🎈', '🎈🎈🎈'][i]}</span><b style="font-size:1.4em">${n}</b></button>`).join('')}</div></div>`;
+        ${GOALS.map(([n], i) => `<button class="opt" data-n="${n}" style="--c:${['#ff70a6', '#4cc9f0', '#ffc300', '#a0e548', '#9b5de5'][i]};--i:${i}"><span class="oe">${'🎈'.repeat(Math.min(i + 1, 3))}</span><b style="font-size:1.4em">${n}</b></button>`).join('')}</div></div>`;
       $$('.opt', root).forEach(b => b.onclick = () => { Sound.pop(); start(+b.dataset.n); });
       Voice.say('עד כמה נספור?');
     }
@@ -99,6 +99,6 @@ registerGame({
       }
     }
     s.every(spawn, 700);
-    start([5, 10, 20, 30][s.level || 0] || 5);
+    start([5, 10, 20, 100][s.level || 0] || 5);
   }
 });

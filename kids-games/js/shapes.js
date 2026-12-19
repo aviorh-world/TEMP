@@ -91,7 +91,8 @@ registerGame({
             target.dataset.done = 1; target.innerHTML = holeSVG(k) + shapeSVG(k, col.c); target.classList.add('ok');
             target.style.setProperty('--i', n - left);
             p.remove(); Sound.ding(left); Ambient.chime(n - left + 2, 0.22); Voice.say(SHAPES[k].n);
-            ripple(target, col.c);
+            ripple(target, col.c); misses = 0;
+            $$('.sil', board).forEach(e => e.classList.remove('lv-hint'));
             if (--left === 0) roundDone();
             return true;
           }
@@ -139,7 +140,8 @@ registerGame({
             }
             b.remove(); bk.classList.remove('ok'); void bk.offsetWidth; bk.classList.add('ok');
             Sound.ding(items.length - left); Ambient.chime(items.length - left + 1, 0.22); Voice.say(c.n);
-            ripple(bk, c.c);
+            ripple(bk, c.c); misses = 0;
+            $$('.bucket', tray).forEach(e => e.classList.remove('lv-hint'));
             if (--left === 0) roundDone();
             return true;
           }

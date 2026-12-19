@@ -3,18 +3,19 @@
 const MATH = (() => {
   const ANIMALS = ['🐄', '🐑', '🐔', '🐷', '🐸', '🐶', '🐱', '🐰', '🐝', '🐢', '🦋', '🐠', '🐘', '🦁', '🐵'];
   const STAGES = [
-    // 4 שלבים עם שמות קצרים. השלב "רק מספרים" ירד: קשה מדי לגיל 4, ושלב 4 כבר מלמד מספרים עם עזרה בציורים
     { name: 'עד 5', emoji: '🐄', max: 5, showPics: true, showNums: true },
     { name: 'עד 10', emoji: '🐑', max: 10, showPics: true, showNums: true },
     { name: 'רק ציורים', emoji: '🐔', max: 7, showPics: true, showNums: false },
-    { name: 'מספרים', emoji: '🔢', max: 10, showPics: false, showNums: true, helpPics: true }
+    { name: 'מספרים', emoji: '🔢', max: 10, showPics: false, showNums: true, helpPics: true },
+    { name: 'חיסור', emoji: '➖', max: 10, showPics: true, showNums: true, sub: true }
   ];
   function lines() {
     return [
       'חשבון! בואי נספור!', 'כמה ביחד?', 'נכון! כל הכבוד!', 'כמעט! בואי נספור ביחד',
       'ועוד', 'שווה', 'לחצי על החיה כדי לספור', 'ספרי את החיות',
       'מה התשובה?', 'בואי ננסה עוד אחת', 'כמעט! נסי שוב', 'סיימת! את אלופה בחשבון!',
-      '1', '2', '3', '4', '5', '6', '7', '8', '9', '10'
+      '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
+      'פחות', 'כמה נשאר?'
     ];
   }
   return { ANIMALS, STAGES, lines };
@@ -31,7 +32,10 @@ registerGame({
     let round = 0, totalRounds = 6, correct = 0, qid = 0;
 
     function makeQ() {
-      // שאלה: a + b, כך ש-a>=1, b>=1 ו-a+b <= max
+      if (stage.sub) {
+        const a = randi(2, stage.max), b = randi(1, a - 1);
+        return { a, b, ans: a - b, sub: true };
+      }
       const sum = randi(2, stage.max);
       const a = randi(1, sum - 1), b = sum - a;
       return { a, b, ans: sum };
@@ -66,13 +70,14 @@ registerGame({
       html += '<div class="mt-groups">';
       if (stage.showPics) {
         html += `<div class="mt-grp">${animalRow(q.a, 'mt-a')}</div>`;
-        html += '<div class="mt-plus">➕</div>';
-        html += `<div class="mt-grp">${animalRow(q.b, 'mt-b')}</div>`;
+        html += `<div class="mt-plus">${q.sub ? '➖' : '➕'}</div>`;
+        if (!q.sub) html += `<div class="mt-grp">${animalRow(q.b, 'mt-b')}</div>`;
+        else html += `<div class="mt-grp mt-sub-hint">${animalRow(q.b, 'mt-b mt-cross')}</div>`;
       }
       if (stage.showNums) {
         html += `<div class="mt-eq">`;
         html += `<span class="mt-num">${q.a}</span>`;
-        html += `<span class="mt-op">+</span>`;
+        html += `<span class="mt-op">${q.sub ? '−' : '+'}</span>`;
         html += `<span class="mt-num">${q.b}</span>`;
         html += `<span class="mt-op">=</span>`;
         html += `<span class="mt-num mt-qmark">?</span>`;
@@ -157,15 +162,22 @@ registerGame({
             Sound.wrong();
             btn.classList.add('mt-wrong');
             btn.disabled = true;
-            // ספירה משותפת. בשלב "מספרים + עזרה" פותחים קודם את הציורים.
+            const wrongCount = $$('.mt-opt.mt-wrong', root).length;
+            if (wrongCount < 2) {
+              Voice.say('כמעט! נסי שוב');
+              return;
+            }
             const pics = $('.mt-help-pics', root);
             if (pics) pics.hidden = false;
             const anis = $$('.mt-ani', root).filter(a => a.offsetParent !== null || !a.closest('[hidden]'));
             if (!anis.length) {
-              // שלב "רק מספרים": אין ציורים לספור, אז אומרים את התרגיל שוב
-              Voice.say(['כמעט! נסי שוב', String(q.a), 'ועוד', String(q.b), 'מה התשובה?']);
+              const opWord = q.sub ? 'פחות' : 'ועוד';
+              Voice.say(['כמעט! נסי שוב', String(q.a), opWord, String(q.b), 'מה התשובה?']);
               return;
             }
+            const retryBtn = el('button', 'mt-retry', '🔄 לנסות שוב?');
+            retryBtn.onclick = () => { Sound.pop(); round--; showQuestion(); };
+            $('.mt-opts', root).appendChild(retryBtn);
             Voice.say('כמעט! בואי נספור ביחד');
             let cnt = 0;
             anis.forEach((a, i) => {
@@ -186,12 +198,12 @@ registerGame({
 
       // הקראה
       if (stage.showPics && !stage.showNums) {
-        Voice.say('ספרי את החיות');
+        Voice.say(q.sub ? 'כמה נשאר?' : 'ספרי את החיות');
       } else if (!stage.showPics) {
-        // ילדה שלא קוראת שומעת את התרגיל עצמו
-        Voice.say([String(q.a), 'ועוד', String(q.b), 'מה התשובה?']);
+        const opWord = q.sub ? 'פחות' : 'ועוד';
+        Voice.say([String(q.a), opWord, String(q.b), 'מה התשובה?']);
       } else if (round === 1) {
-        Voice.say('מה התשובה?');
+        Voice.say(q.sub ? 'כמה נשאר?' : 'מה התשובה?');
       }
     }
 
@@ -199,7 +211,7 @@ registerGame({
       celebrate({
         emoji: '➕', title: 'סיימת! את אלופה בחשבון!',
         say: ['סיימת!', pick(PRAISE)],
-        stars: Math.min(3, Math.ceil(correct / 2)),
+        stars: correct >= 6 ? 3 : correct >= 4 ? 2 : 1,
         color: '#06b6d4'
       });
     }

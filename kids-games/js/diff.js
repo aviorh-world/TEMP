@@ -22,7 +22,9 @@ registerGame({
   mount(root, s) {
     const { NUM, OF } = DIFF;
     const lv = s.level || 0;
-    const PAGES = [COLORING.PAGES[lv % COLORING.PAGES.length]], COUNTS = [[3, 4, 4, 5][lv]];
+    const nRounds = [2, 2, 3, 3][lv];
+    const allPages = shuffle([...COLORING.PAGES]);
+    const PAGES = allPages.slice(0, nRounds), COUNTS = PAGES.map(() => [3, 4, 4, 5][lv]);
     const shift = lv >= 2 ? 1 : 4;
     const hintAfter = [10000, 14000, 18000, 22000][lv];
     let wrongs = 0;
@@ -111,7 +113,12 @@ registerGame({
           busy = true; clearTimeout(idleT);
           FX.burst(e.clientX, e.clientY, ['⭐', '✨', '💖'], 12, 36); Sound.chime(); Voice.say('מצאת את כל ההבדלים!');
           const c = center(pb); Stars.add(c.x, c.y, 1); FX.confetti(c.x, c.y, 50);
-          s.later(() => celebrate({ emoji: '🕵️‍♀️', title: 'את בלשית אמיתית!', stars: 3, again: () => App.restart() }), 2600);
+          round++;
+          if (round < PAGES.length) {
+            s.later(start, 2600);
+          } else {
+            s.later(() => celebrate({ emoji: '🕵️‍♀️', title: 'את בלשית אמיתית!', stars: 3, again: () => App.restart() }), 2600);
+          }
         }
       } else {
         Sound.boing(); panel.classList.remove('shake'); void panel.offsetWidth; panel.classList.add('shake');

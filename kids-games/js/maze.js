@@ -146,7 +146,7 @@ registerGame({
       // עזרה רק כשהילדה לא זזה זמן מה: צעד אחד בכיוון הנכון (דרך moveTo, כך שגם ניצחון נספר)
       s.every(() => {
         if (!s.alive || busy || pos === goal || helped >= 6) return;
-        if (performance.now() - lastMove < 15000) return;
+        if (performance.now() - lastMove < [12000, 15000, 20000, 25000][lv]) return;
         const next = nbrs(pos).slice().sort((a, b) => distTo[a] - distTo[b])[0];
         if (next == null) return;
         helped++; Sound.chime(); moveTo(next); lastMove = performance.now();

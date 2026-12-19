@@ -161,7 +161,7 @@ registerGame({
         won = true;
         s.later(() => {
           const c = center(svg); FX.confetti(c.x, c.y, 60); Sound.tada();
-          s.later(() => celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 2, again: () => App.restart() }), 900);
+          s.later(() => celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 2, again: chooser }), 900);
         }, 400);
       }
       svg.addEventListener('pointerdown', e => {
@@ -182,7 +182,7 @@ registerGame({
       $('.done', root).onclick = () => {
         // דף ריק עוד לא "סיימתי": מזכירים מה עושים במקום לתת כוכבים
         if (regs.every(r => r.getAttribute('fill') === '#ffffff')) { Sound.boing(); Voice.say('בחרי צבע ונגעי בציור'); return; }
-        won = true; Sound.tada(); celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 2, again: () => App.restart() });
+        won = true; Sound.tada(); celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 2, again: chooser });
       };
       // דף חדש: מוחקים את הצבעים ומתחילים שוב (ציור שכבר נצבע כולו מקבל ניצנוץ על הכפתור)
       const fresh = $('.fresh', root);
@@ -195,9 +195,7 @@ registerGame({
       $('.save', root).onclick = () => { Sound.coin(); saveSVG(svg, pg.name); Voice.say('איזה יופי!'); };
       Voice.say('בחרי צבע ונגעי בציור');
     }
-    const lv = s.level || 0;
-    const pickPage = PAGES[Math.min(lv, PAGES.length - 1)] || PAGES[0];
-    page(pickPage);
+    chooser();
   }
 });
 

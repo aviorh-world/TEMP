@@ -43,7 +43,7 @@ registerGame({
     const { BIRDS } = SIMON;
     const GOAL = [3, 4, 5, 6][s.level || 0];
     const START = 2;
-    let seq = [], pos = 0, busy = true, help = 0, misses = 0, idle = 0;
+    let seq = [], pos = 0, busy = true, help = 0, misses = 0, idle = 0, bonus = false, bonusStart = 0;
     root.innerHTML = `<div class="sm">
       <div class="sm-top"><div class="sm-status" aria-live="polite"></div><div class="sm-dots">${Array.from({ length: GOAL - START + 1 }, () => '<i></i>').join('')}</div></div>
       <div class="sm-tree">
@@ -73,7 +73,7 @@ registerGame({
       root.querySelector('.sm').classList.add('watch');
       if (again) Voice.say('בואי נראה שוב');
       // רצף קצר מתנגן לאט. אחרי טעות – עוד יותר לאט
-      const gap = Math.max(700, 1000 - seq.length * 40) + help * 220;
+      const gap = Math.max(700, 1000 - seq.length * 40 - (s.level || 0) * 60) + help * 220;
       const lead = again ? 1500 : 1100;
       seq.forEach((k, i) => s.later(() => lit(k, gap * .7), lead + i * gap));
       s.later(() => {
@@ -98,6 +98,16 @@ registerGame({
       lit(i, 420);
       if (i !== seq[pos]) {
         // ניסיון חוזר רך: הציפור מטה את הראש, הנכונה זוהרת, והרצף מתנגן שוב
+        if (bonus) {
+          busy = true;
+          p.classList.remove('huh'); void p.offsetWidth; p.classList.add('huh');
+          Sound.tone(330, .3, { type: 'sine', vol: .09, to: 294 });
+          const extra = seq.length - bonusStart;
+          pads.forEach((q, k) => s.later(() => { q.classList.add('sing'); sing(k, 300); }, 300 + k * 180));
+          s.later(() => { FX.confetti(c.x, c.y, 40); Sound.tada(); }, 1200);
+          s.later(() => celebrate({ emoji: '🐦', title: extra ? `איזה זיכרון! בונוס: +${extra}` : 'איזה זיכרון!', stars: 3, again: () => App.restart() }), 2300);
+          return;
+        }
         busy = true; misses++; help++;
         p.classList.remove('huh'); void p.offsetWidth; p.classList.add('huh');
         Sound.tone(330, .3, { type: 'sine', vol: .09, to: 294 });
@@ -109,14 +119,15 @@ registerGame({
       if (pos < seq.length) return;
       busy = true;
       const c = center(p);
-      if (seq.length >= GOAL) {
+      if (seq.length >= GOAL && !bonus) {
+        bonus = true; bonusStart = seq.length;
         dots.forEach(d => d.classList.add('on'));
-        pads.forEach((q, k) => s.later(() => { q.classList.add('sing'); sing(k, 300); }, 300 + k * 180));
-        s.later(() => { FX.confetti(c.x, c.y, 40); Sound.tada(); }, 1200);
-        s.later(() => celebrate({ emoji: '🐦', title: 'איזה זיכרון!', stars: misses ? 2 : 3, again: () => App.restart() }), 2300);
+        Sound.chime(); FX.burst(c.x, c.y, ['⭐', '✨'], 10, 32);
+        Voice.say('כל הכבוד! עכשיו בונוס!');
+        s.later(grow, 2800);
         return;
       }
-      Sound.chime(); praise(c.x, c.y - 40, ['עכשיו רצף ארוך יותר']);
+      Sound.chime(); praise(c.x, c.y - 40, [bonus ? `רצף של ${seq.length}!` : 'עכשיו רצף ארוך יותר']);
       s.later(grow, 3200);
     }));
     // ילדה שלא נוגעת: אחרי 12 שניות הרצף מתנגן שוב

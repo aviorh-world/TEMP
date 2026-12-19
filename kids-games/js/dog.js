@@ -3,7 +3,9 @@
 const DOG_YUM = ['יאמי!', 'הב הב! טעים!', 'אממ, טעים!', 'עוד!'];
 const DOG_YUCK = ['איכס! אני לא אוהב את זה', 'פו! לא רוצה'];
 registerGame({
-  lines: [...DOG_YUM, ...DOG_YUCK, 'הכלב שבע! תודה!', 'הוא רוצה לשחק! תזרקי לו את הכדור', 'הב הב! הבאתי את הכדור!', 'הכלב שוב רעב!', 'הכלב מאושר!'],
+  lines: [...DOG_YUM, ...DOG_YUCK, 'הכלב שבע! תודה!', 'הוא רוצה לשחק! תזרקי לו את הכדור', 'הב הב! הבאתי את הכדור!', 'הכלב שוב רעב!', 'הכלב מאושר!',
+    'אני רוצה עצם!', 'אני רוצה בשר!', 'אני רוצה סטייק!', 'אני רוצה עוף!', 'אני רוצה גזר!', 'אני רוצה תפוח!', 'אני רוצה גבינה!',
+    'לא, אני רוצה עצם!', 'לא, אני רוצה בשר!', 'לא, אני רוצה סטייק!', 'לא, אני רוצה עוף!', 'לא, אני רוצה גזר!', 'לא, אני רוצה תפוח!', 'לא, אני רוצה גבינה!'],
   id: 'dog', name: 'הכלב שלי', emoji: '🐶', color: '#f4a259', say: 'הכלב שלי רעב! בואי נביא לו אוכל',
   levels: [
     { name: 'רעב', emoji: '🦴' },
@@ -12,7 +14,11 @@ registerGame({
     { name: 'חבר', emoji: '🐶' }
   ],
   mount(root, s) {
-    const FOODS = [['🦴', 1, 'עצם'], ['🍖', 1, 'בשר'], ['🥩', 1, 'סטייק'], ['🍗', 1, 'עוף'], ['🥕', 1, 'גזר'], ['🍎', 1, 'תפוח'], ['🧀', 1, 'גבינה'], ['🥦', 0, 'ברוקולי'], ['🍋', 0, 'לימון']];
+    const ALL_FOODS = [['🦴', 1, 'עצם'], ['🍖', 1, 'בשר'], ['🥩', 1, 'סטייק'], ['🍗', 1, 'עוף'], ['🥕', 1, 'גזר'], ['🍎', 1, 'תפוח'], ['🧀', 1, 'גבינה'], ['🥦', 0, 'ברוקולי'], ['🍋', 0, 'לימון'], ['🌶️', 0, 'פלפל חריף'], ['🧅', 0, 'בצל']];
+    const yuckCount = [2, 2, 3, 4][s.level || 0];
+    const liked = ALL_FOODS.filter(f => f[1]);
+    const yuck = shuffle(ALL_FOODS.filter(f => !f[1])).slice(0, yuckCount);
+    const FOODS = shuffle([...liked, ...yuck]);
     const FULL = [3, 4, 5, 6][s.level || 0];
     const B = '#e8b77a', L = '#fff1dc', E = '#a8683a';
     const dogSVG = `<svg viewBox="0 0 300 330" xmlns="http://www.w3.org/2000/svg">
@@ -39,9 +45,17 @@ registerGame({
       </g></svg>`;
 
     root.innerHTML = `<div class="dg"><div class="dg-top">${'<i>🦴</i>'.repeat(FULL)}</div>
+      <div class="dg-want"></div>
       <div class="dg-stage"><div class="dog">${dogSVG}</div></div><div class="dg-food"></div></div>`;
-    const dog = $('.dog', root), stageEl = $('.dg-stage', root), foodRow = $('.dg-food', root), meter = $$('.dg-top i', root);
-    let full = 0, busy = false, mode = 'eat';
+    const dog = $('.dog', root), stageEl = $('.dg-stage', root), foodRow = $('.dg-food', root), meter = $$('.dg-top i', root), wantEl = $('.dg-want', root);
+    let full = 0, busy = false, mode = 'eat', wanted = null;
+    function pickWant() {
+      wanted = pick(liked);
+      wantEl.innerHTML = `<span>${wanted[0]}</span> אני רוצה ${wanted[2]}!`;
+      wantEl.classList.remove('on'); void wantEl.offsetWidth; wantEl.classList.add('on');
+      Voice.say(`אני רוצה ${wanted[2]}!`);
+    }
+    s.later(pickWant, 1200);
 
     const head = () => $('.head', dog);
     const setFull = n => { full = n; meter.forEach((m, i) => m.classList.toggle('on', i < n)); };
@@ -50,7 +64,7 @@ registerGame({
       if (busy || mode !== 'eat') return false;
       busy = true;
       const [emo, likes, name] = f;
-      // האוכל עף לפה
+      const isWanted = wanted && emo === wanted[0];
       const a = center(fromEl), m = center(head());
       const fly = el('span', 'ballfly', emo); fly.style.transition = 'all .6s cubic-bezier(.3,.2,.6,1)'; fly.style.left = (a.x - 30) + 'px'; fly.style.top = (a.y - 30) + 'px'; fly.style.position = 'fixed';
       document.body.appendChild(fly);
@@ -59,7 +73,17 @@ registerGame({
       dog.classList.add('open');
       s.later(() => {
         fly.remove();
-        if (likes) {
+        if (!likes) {
+          dog.classList.remove('open'); dog.classList.add('yuck'); Sound.wrong();
+          const c = center(head()); FX.text(c.x, c.y - 80, 'איכס! 😝', '#2ec27e');
+          Voice.say(pick(DOG_YUCK));
+          s.later(() => { dog.classList.remove('yuck'); busy = false; }, 900);
+        } else if (!isWanted) {
+          dog.classList.remove('open'); Sound.boing();
+          const c = center(head()); FX.text(c.x, c.y - 80, `לא, אני רוצה ${wanted[2]}!`, '#ff9f1c');
+          Voice.say(`לא, אני רוצה ${wanted[2]}!`);
+          s.later(() => { busy = false; }, 900);
+        } else {
           Sound.munch(); dog.classList.remove('open');
           s.later(() => { dog.classList.add('open'); Sound.munch(); }, 250);
           s.later(() => {
@@ -67,13 +91,8 @@ registerGame({
             setFull(full + 1); Sound.ding(full * 2);
             const c = center(head()); FX.burst(c.x, c.y, ['💖', '✨'], 7, 30);
             Voice.say(pick(DOG_YUM));
-            s.later(() => { dog.classList.remove('happy', 'wag'); busy = false; if (full >= FULL) fullDog(); }, 550);
+            s.later(() => { dog.classList.remove('happy', 'wag'); busy = false; if (full >= FULL) fullDog(); else pickWant(); }, 550);
           }, 450);
-        } else {
-          dog.classList.remove('open'); dog.classList.add('yuck'); Sound.wrong();
-          const c = center(head()); FX.text(c.x, c.y - 80, 'איכס! 😝', '#2ec27e');
-          Voice.say(pick(DOG_YUCK));
-          s.later(() => { dog.classList.remove('yuck'); busy = false; }, 900);
         }
       }, 650);
       return true;
