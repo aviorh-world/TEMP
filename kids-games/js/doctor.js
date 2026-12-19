@@ -7,9 +7,12 @@ const DOCTOR = (() => {
     { k: 'bump', say: 'אאוץ׳! נפלתי וקיבלתי מכה', look: 'bump', steps: [['cream', 'בואי נמרח משחה', 'עכשיו פלסטר'], ['band', '', 'הפלסטר במקום!']] },
     { k: 'dirty', say: 'התלכלכתי בבוץ!', look: 'dirty', steps: [['soap', 'בואי נסבן עם סבון', 'עכשיו מקלחת'], ['shower', '', 'איזה נקי!']] },
     { k: 'tummy', say: 'כואבת לי הבטן', look: 'sad', steps: [['steth', 'בואי נקשיב עם הסטטוסקופ', 'עכשיו כפית סירופ'], ['spoon', '', 'הבטן כבר לא כואבת!']] },
-    { k: 'cold', say: 'אפצ׳י! אני מצונן', look: 'cold', steps: [['scarf', 'בואי נשים צעיף חם', 'ועכשיו תה חם'], ['tea', '', 'איזה חמים ונעים!']] }
+    { k: 'cold', say: 'אפצ׳י! אני מצונן', look: 'cold', steps: [['scarf', 'בואי נשים צעיף חם', 'ועכשיו תה חם'], ['tea', '', 'איזה חמים ונעים!']] },
+    { k: 'fever3', say: 'אוי, יש לי חום גבוה מאוד...', look: 'fever', steps: [['thermo', 'בואי נמדוד חום עם המדחום', 'יש חום! עכשיו תרופה'], ['pill', '', 'ועכשיו צעיף חם לשמור על החום'], ['scarf', '', 'החום ירד!']], hard: true },
+    { k: 'bump3', say: 'נפלתי! כואב לי מאוד', look: 'bump', steps: [['steth', 'בואי נבדוק', 'עכשיו משחה'], ['cream', '', 'ועכשיו פלסטר'], ['band', '', 'הפלסטר במקום!']], hard: true },
+    { k: 'dirty3', say: 'התלכלכתי בבוץ ונשרטתי!', look: 'dirty', steps: [['soap', 'בואי נסבן עם סבון', 'עכשיו מקלחת'], ['shower', '', 'ועכשיו פלסטר על השריטה'], ['band', '', 'נקי ומטופל!']], hard: true }
   ];
-  const lines = () => ['ברוכה הבאה למרפאה!', 'תודה דוקטורית! עכשיו הרבה יותר טוב לי!', 'הנה מדבקה בשבילך!', 'הבא בתור!', 'חפשי את מה שמנצנץ', 'את רופאה מצוינת!',
+  const lines = () => ['ברוכה הבאה למרפאה!', 'תודה דוקטורית! עכשיו הרבה יותר טוב לי!', 'הנה מדבקה בשבילך!', 'הבא בתור!', 'חפשי את מה שמנצנץ', 'את רופאה מצוינת!', 'נסי כלי אחר',
     ...CASES.flatMap(c => [c.say, ...c.steps.flatMap(s => [s[1], s[2]]).filter(Boolean)])];
   return { TOOLS, CASES, lines };
 })();
@@ -31,8 +34,9 @@ registerGame({
       { id: 'farm', pack: 'clinic-farm', e: '🐄', name: 'החווה', animals: ['cow', 'pig', 'sheep', 'duck'], cases: DOCTOR.CASES },
       { id: 'sea', pack: 'clinic-sea', e: '🐠', name: 'הים', animals: ['fish', 'crab', 'whale', 'octopus'], cases: DOCTOR.CASES }
     ].filter(g => packOpen(g.pack));
-    let CASES = DOCTOR.CASES, ANIMALS = GROUPS[0].animals;
-    const PER = [1, 2, 3, 4][s.level || 0];
+    const lv = s.level || 0;
+    let CASES = lv >= 2 ? DOCTOR.CASES : DOCTOR.CASES.filter(c => !c.hard), ANIMALS = GROUPS[0].animals;
+    const PER = [1, 2, 3, 4][lv];
     let n = 0, cur = null, step = 0, busy = true, wrongs = 0;
     root.innerHTML = `<div class="dc"><div class="dc-top">${'<i>❤️</i>'.repeat(PER)}</div>
       <div class="dc-room"><div class="dc-bubble"></div><div class="dc-pat"><div class="dc-an animal"></div><div class="dc-fx"></div></div><div class="dc-bed"></div></div>
@@ -47,10 +51,10 @@ registerGame({
         : l === 'dirty' ? Array.from({ length: 7 }, (_, i) => `<span class="mud" style="left:${18 + (i * 37) % 64}%;top:${30 + (i * 23) % 55}%"></span>`).join('')
         : l === 'cold' ? '<span class="sneeze">🤧</span>' : l === 'sad' ? '<span class="hot">😣</span>' : '';
     }
-    const hint = () => $$('.dc-tool', root).forEach(t => t.classList.toggle('next', !busy && cur && t.dataset.k === cur.steps[step][0]));
+    const hint = () => $$('.dc-tool', root).forEach(t => t.classList.toggle('next', !busy && cur && (lv < 2 || (lv === 2 && wrongs >= 2)) && t.dataset.k === cur.steps[step][0]));
 
     function nextPatient() {
-      busy = true; cur = pick(CASES.filter(c => !cur || c.k !== cur.k)); step = 0;
+      busy = true; wrongs = 0; cur = pick(CASES.filter(c => !cur || c.k !== cur.k)); step = 0;
       const kind = pick(ANIMALS);
       an.innerHTML = EMO[kind] ? `<div class="dc-emoji">${EMO[kind]}</div>` : animalSVG(kind); looks(cur.look);
       pat.classList.add('enter');
@@ -65,7 +69,9 @@ registerGame({
       Sound.init();
       if (k !== cur.steps[step][0]) {
         Sound.boing(); fromEl.classList.remove('shake'); void fromEl.offsetWidth; fromEl.classList.add('shake');
-        if (++wrongs % 2 === 1) Voice.say('חפשי את מה שמנצנץ');
+        wrongs++;
+        if (lv < 2 || (lv === 2 && wrongs >= 2)) { hint(); Voice.say('חפשי את מה שמנצנץ'); }
+        else if (wrongs === 1) Voice.say('נסי כלי אחר');
         return false;
       }
       busy = true; hint();

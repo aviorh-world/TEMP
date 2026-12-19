@@ -77,7 +77,14 @@ registerGame({
         }
       }
       for (; c < L; c++) ground(c);
-      return { g, L, items, snails, house: L - 6, firstPit, firstGift, firstSnail };
+      const checkpoints = [];
+      const spacing = Math.floor(L / 4);
+      for (let i = 1; i <= 2; i++) {
+        let cx = spacing * i;
+        while (cx < L - 14 && !g[GR][cx]) cx++;
+        if (cx < L - 14 && g[GR][cx]) checkpoints.push({ x: cx + .5, reached: false });
+      }
+      return { g, L, items, snails, house: L - 6, firstPit, firstGift, firstSnail, checkpoints };
     }
 
     function play(lv) {
@@ -234,6 +241,12 @@ registerGame({
         if (!said.gift && M.firstGift > 0 && hero.x > M.firstGift) { said.gift = 1; Voice.say('קפצי מתחת לקופסה!'); }
         if (!said.snail && M.firstSnail > 0 && hero.x > M.firstSnail - 3) { said.snail = 1; Voice.say('חילזון! קפצי מעליו'); }
         if (!said.half && hero.x > M.L / 2) { said.half = 1; Voice.say('חצי דרך!'); }
+        M.checkpoints.forEach(cp => {
+          if (!cp.reached && hero.x >= cp.x) {
+            cp.reached = true; hero.safe = cp.x;
+            Sound.chime(); const [px, py] = scr(cp.x, GR - 1); FX.burst(px, py, ['🚩', '⭐'], 8, 28);
+          }
+        });
         progEl.style.width = Math.min(100, hero.x / M.house * 100) + '%';
         const view = W / T; cam += (Math.max(0, Math.min(M.L - view, hero.x - view * .38)) - cam) * Math.min(1, dt * 6);
         if (hero.x >= M.house) win();
@@ -283,6 +296,7 @@ registerGame({
           ctx.font = `${T}px serif`; ctx.fillText('🎈', hx - T * .4, GR * T - T * 2.6 + Math.sin(t * 2) * 4); ctx.fillText('🎈', hx + T * 2.4, GR * T - T * 2.9 + Math.cos(t * 2) * 4);
         }
         ctx.textBaseline = 'middle'; ctx.textAlign = 'center';
+        M.checkpoints.forEach(cp => { const fx = (cp.x - cam) * T; if (fx < -T || fx > W + T) return; ctx.font = `${T * (cp.reached ? .9 : 1.1)}px serif`; ctx.fillText(cp.reached ? '✅' : '🚩', fx, (GR - .6) * T + Math.sin(t * 2 + cp.x) * T * .04); });
         M.items.forEach(it => { const x = (it.x - cam) * T; if (x < -T || x > W + T) return; ctx.font = `${T * .7}px serif`; ctx.fillText(it.k === 'mush' ? '🍄' : '🍓', x, it.y * T + Math.sin(t * 4 + it.x) * T * .06); });
         pops.forEach(p => { ctx.globalAlpha = p.life; ctx.font = `${T * .8}px serif`; ctx.fillText('🍓', (p.x - cam) * T, p.y * T); }); ctx.globalAlpha = 1;
         M.snails.forEach(sn => {

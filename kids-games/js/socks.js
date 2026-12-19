@@ -33,12 +33,12 @@ registerGame({
         { key: 'd', c: '#ff4d6d', stripes: 4 }
       ],
       [
-        { key: 'an', c: '#ffe5ec', mark: '🐶' },
-        { key: 'an', c: '#ffe5ec', mark: '🐱' },
-        { key: 'fl', c: '#e7f8e7', mark: '🌷' },
-        { key: 'fl', c: '#e7f8e7', mark: '🌻' },
-        { key: 'fd', c: '#fff4d6', mark: '🍎' },
-        { key: 'fd', c: '#fff4d6', mark: '🍌' }
+        { key: 'dog', c: '#ffe5ec', mark: '🐶' },
+        { key: 'cat', c: '#ffe5ec', mark: '🐱' },
+        { key: 'tulip', c: '#e7f8e7', mark: '🌷' },
+        { key: 'sunfl', c: '#e7f8e7', mark: '🌻' },
+        { key: 'apple', c: '#fff4d6', mark: '🍎' },
+        { key: 'banana', c: '#fff4d6', mark: '🍌' }
       ],
       [
         { key: 'p2', c: '#9b5de5', stripes: 2, mark: '' },

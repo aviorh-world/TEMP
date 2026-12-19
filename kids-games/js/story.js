@@ -431,6 +431,6 @@ registerGame({
 
     s.onFrame(dt => { t += dt; pt += dt; if (story && c) drawScene(c, W, H, story.P[page][0], t, pt); });
     const list = STORIES.filter(st => !st.pack || packOpen(st.pack));
-    play(list[Math.min(s.level || 0, list.length - 1)]);
+    if (list.length > 1) chooser(); else play(list[0]);
   }
 });

@@ -24,7 +24,7 @@ registerGame({
     const SPOTS = [['🌳', 14, 46], ['🎁', 40, 78], ['☁️', 34, 16], ['🏠', 66, 44], ['🌷', 88, 80], ['🧺', 12, 82], ['🚗', 64, 78], ['🌲', 90, 42]];
     const lv = s.level || 0;
     const ROUNDS = [2, 3, 4, 5][lv];
-    const peekMs = [900, 650, 450, 300][lv];
+    const peekMs = [800, 550, 350, 220][lv];
     const hideLagMs = Math.min(500, peekMs);
     const howMany = [2, 3, 4, 5][lv];
     let round = 0, target = null, busy = true, hid = [], misses = 0;
@@ -78,7 +78,16 @@ registerGame({
         if (misses >= 2) { const btn = $$('.hd-spot', scene).find(x => hid[+x.dataset.i] === target); if (btn) btn.classList.add('lv-hint'); }
         Voice.say([notMe(a), where(target)]);
         FX.burst(c.x, c.y, ['😄'], 3, 26);
-        s.later(() => b.classList.remove('open'), 2400);
+        s.later(() => {
+          b.classList.remove('open');
+          if (lv >= 2) {
+            const closed = $$('.hd-spot', scene).filter(x => !x.classList.contains('open') && !x.classList.contains('win'));
+            const idxs = closed.map(x => +x.dataset.i);
+            const animals = idxs.map(j => hid[j]);
+            const shuffled = shuffle([...animals]);
+            idxs.forEach((j, k) => { hid[j] = shuffled[k]; const an = $$('.hd-spot', scene).find(x => +x.dataset.i === j); if (an) $('.hd-an', an).textContent = shuffled[k] ? shuffled[k][2] : ''; });
+          }
+        }, 2400);
       } else {
         Voice.say('אין כאן אף אחד');
         s.later(() => b.classList.remove('open'), 1300);

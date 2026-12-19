@@ -36,7 +36,7 @@ registerGame({
       cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
       oldW = prevW; oldH = prevH;
       ctx.setTransform(DPR, 0, 0, DPR, 0, 0); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-      if (cv.width !== oldW || cv.height !== oldH) hist = [];
+      if (cv.width !== oldW || cv.height !== oldH) hist = hist.map(() => null);
       if (old) { const im = new Image(); im.onload = () => ctx.drawImage(im, 0, 0, W, H); im.src = old; }
     }
     resize(); s.on(window, 'resize', resize);
@@ -66,14 +66,14 @@ registerGame({
     $('.undo', root).onclick = () => {
       Sound.tap(); const im = hist.pop(); if (!im) return;
       try {
-        if (im.width !== cv.width || im.height !== cv.height) return;
+        if (im.width !== cv.width || im.height !== cv.height) { hist.length = 0; return; }
         ctx.save(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.putImageData(im, 0, 0); ctx.restore();
       } catch (e) {}
     };
     $('.trash', root).onclick = () => { Sound.whoosh(); snap(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); Voice.say('דף חדש'); };
     $('.done', root).onclick = () => {
       finishTries++;
-      const needC = lv === 1 ? 3 : 0, needS = lv === 2 ? 2 : 0;
+      const needC = lv === 1 ? 5 : 0, needS = lv === 2 ? 4 : 0;
       if (used.size < needC || stuck.n < needS) {
         if (finishTries < 2) {
           // בשלב המדבקות מנצנץ כפתור המדבקות, ובשלב הצבעים הצבעים

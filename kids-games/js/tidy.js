@@ -1,10 +1,13 @@
 'use strict';
 /* 🧸 מסדרים את החדר – צעצועים לקופסה, בגדים לארון, ספרים למדף */
 const TIDY = (() => {
-  const BINS = [['toy', '🧺', 'קופסת הצעצועים', 'צעצועים לקופסה', 'לקופסת הצעצועים'], ['cloth', '🚪', 'הארון', 'בגדים לארון', 'לארון'], ['book', '📚', 'המדף', 'ספרים למדף', 'למדף']];
+  const BINS = [['toy', '🧺', 'קופסת הצעצועים', 'צעצועים לקופסה', 'לקופסת הצעצועים'], ['cloth', '🚪', 'הארון', 'בגדים לארון', 'לארון'], ['book', '📚', 'המדף', 'ספרים למדף', 'למדף'],
+    ['food', '🧊', 'המקרר', 'אוכל למקרר', 'למקרר'], ['art', '🗄️', 'המגירה', 'ציוד ציור למגירה', 'למגירה']];
   const ITEMS = [['🧸', 'toy', 'דובי'], ['🚗', 'toy', 'מכונית'], ['⚽', 'toy', 'כדור'], ['🧩', 'toy', 'פאזל'], ['🪀', 'toy', 'יויו'], ['🦆', 'toy', 'ברווז'],
     ['👕', 'cloth', 'חולצה'], ['👗', 'cloth', 'שמלה'], ['🧦', 'cloth', 'גרביים'], ['👟', 'cloth', 'נעל'], ['🧢', 'cloth', 'כובע'], ['👖', 'cloth', 'מכנסיים'],
-    ['📕', 'book', 'ספר אדום'], ['📗', 'book', 'ספר ירוק'], ['📘', 'book', 'ספר כחול'], ['📙', 'book', 'ספר כתום']];
+    ['📕', 'book', 'ספר אדום'], ['📗', 'book', 'ספר ירוק'], ['📘', 'book', 'ספר כחול'], ['📙', 'book', 'ספר כתום'],
+    ['🍎', 'food', 'תפוח'], ['🧃', 'food', 'מיץ'], ['🥛', 'food', 'חלב'], ['🍌', 'food', 'בננה'], ['🥕', 'food', 'גזר'], ['🧀', 'food', 'גבינה'],
+    ['✏️', 'art', 'עיפרון'], ['🖍️', 'art', 'צבע'], ['📐', 'art', 'סרגל'], ['✂️', 'art', 'מספריים'], ['🖌️', 'art', 'מכחול'], ['📎', 'art', 'אטב']];
   const lines = () => ['בואי נסדר את החדר!', ...BINS.map(b => b[3]), ...BINS.map(b => `זה הולך ${b[4]}`), ...ITEMS.map(i => i[2]), 'איזה חדר נקי!', 'עוד קצת ונגמר!', 'החדר מסודר! כל הכבוד!'];
   return { BINS, ITEMS, lines };
 })();
@@ -20,18 +23,23 @@ registerGame({
   lines: TIDY.lines,
   mount(root, s) {
     const { BINS, ITEMS } = TIDY;
-    const COUNTS = [[4, 6, 8, 10][s.level || 0]];
-    let round = 0, left = 0, misses = 0;
+    const COUNTS = [[4, 4], [5, 6], [6, 7], [7, 8, 10]][s.level || 0];
+    const BIN_SETS = [['toy', 'cloth', 'book'], ['toy', 'cloth', 'food'], ['toy', 'book', 'art'], ['cloth', 'food', 'art']];
+    let round = 0, left = 0, misses = 0, curBins;
+    function pickBins() { curBins = BIN_SETS[(round + randi(0, BIN_SETS.length - 1)) % BIN_SETS.length]; }
+    pickBins();
     root.innerHTML = `<div class="td"><div class="sh-dots">${COUNTS.map(() => '<i></i>').join('')}</div>
       <div class="td-floor"></div>
-      <div class="td-bins">${BINS.map(([k, e, n]) => `<div class="td-bin" data-k="${k}"><span class="be">${e}</span><span class="bn">${n.replace('ה', '')}</span><span class="bc"></span></div>`).join('')}</div></div>`;
+      <div class="td-bins"></div></div>`;
     const floor = $('.td-floor', root);
 
     function start() {
+      pickBins();
+      const binsEl = $('.td-bins', root);
+      binsEl.innerHTML = curBins.map(k => { const b = BINS.find(x => x[0] === k); return `<div class="td-bin" data-k="${k}"><span class="be">${b[1]}</span><span class="bn">${b[2].replace('ה', '')}</span><span class="bc"></span></div>`; }).join('');
       const n = COUNTS[round];
       const byK = k => shuffle(ITEMS.filter(i => i[1] === k));
-      // מערבבים מכל סוג באופן שווה
-      const pool = shuffle([].concat(...['toy', 'cloth', 'book'].map(k => byK(k).slice(0, Math.ceil(n / 3))))).slice(0, n);
+      const pool = shuffle([].concat(...curBins.map(k => byK(k).slice(0, Math.ceil(n / curBins.length))))).slice(0, n);
       left = n; floor.innerHTML = ''; $$('.td-bin .bc', root).forEach(c => c.textContent = '');
       floor.classList.remove('clean');
       // פיזור על רשת עם תזוזה קטנה – בלי חפצים שמסתירים זה את זה

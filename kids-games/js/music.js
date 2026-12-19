@@ -77,7 +77,7 @@ registerGame({
       Voice.say('בחרי שיר');
     }
     function startSong(sg) {
-      song = sg; pos = 0; piano(); mark();
+      song = sg; pos = 0; wrongs = 0; piano(); mark();
       Voice.say([`בואי ננגן את ${sg.n}!`, 'לחצי על הקליד שמנצנץ']);
       notesEl.innerHTML = sg.notes.map(() => '<i></i>').join('');
     }

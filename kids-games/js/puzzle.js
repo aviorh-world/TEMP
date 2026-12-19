@@ -115,7 +115,8 @@ registerGame({
     }
 
     async function play(pic) {
-      root.innerHTML = `<div class="pzl"><div class="pz-board"><canvas class="pz-ghost"></canvas><div class="pz-cells"></div></div><div class="pz-tray"></div>${showRef ? '<div class="pz-ref-wrap"></div>' : ''}</div>`;
+      let peeksLeft = [3, 3, 2, 1][lv], peekStars = 0;
+      root.innerHTML = `<div class="pzl"><div class="pz-board"><canvas class="pz-ghost"></canvas><div class="pz-cells"></div></div><div class="pz-tray"></div>${showRef ? '<div class="pz-ref-wrap"></div>' : ''}<button class="pz-peek">👁️ הצצה (${peeksLeft})</button></div>`;
       const wrap = $('.pzl', root), board = $('.pz-board', root), tray = $('.pz-tray', root), cells = $('.pz-cells', root), ghost = $('.pz-ghost', root);
       const land = wrap.clientWidth > wrap.clientHeight;
       wrap.classList.toggle('land', land);
@@ -180,12 +181,22 @@ registerGame({
             if (left === 0) {
               board.classList.add('done'); Sound.tada();
               const c = center(board); FX.confetti(c.x, c.y, 70); Voice.say(['הפאזל מוכן!', pick(PRAISE)]);
-              s.later(() => celebrate({ emoji: '🧩', title: 'איזה יופי של פאזל!', stars: 3, again: () => App.restart() }), 2200);
+              s.later(() => celebrate({ emoji: '🧩', title: 'איזה יופי של פאזל!', stars: Math.max(1, 3 - peekStars), again: () => App.restart() }), 2200);
             }
             return true;
           }
         });
       });
+      const peekBtn = $('.pz-peek', root);
+      if (peekBtn) peekBtn.onclick = () => {
+        if (peeksLeft <= 0) return;
+        peeksLeft--; peekStars++;
+        peekBtn.textContent = peeksLeft > 0 ? `👁️ הצצה (${peeksLeft})` : '👁️';
+        peekBtn.disabled = peeksLeft <= 0;
+        Sound.sparkle();
+        ghost.style.transition = 'opacity .3s'; ghost.style.opacity = 1;
+        s.later(() => { ghost.style.opacity = ghostOp; }, 1500);
+      };
       requestAnimationFrame(() => requestAnimationFrame(fitTray));
       Voice.say('גררי כל חלק למקום שלו');
     }
