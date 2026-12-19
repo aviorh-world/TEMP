@@ -266,7 +266,14 @@ registerGame({
   mount(root, s) {
     const { STORIES } = STORY;
     let story = null, page = 1, t = 0, pt = 0, W, H, DPR, c, cv, wrap;
+    let viz = {};
     const ease = (a, b, k) => a + (b - a) * (1 - Math.pow(1 - Math.min(1, k), 3));
+    function rerollViz() {
+      const bc = shuffle(['#ff70a6', '#9b5de5', '#4cc9f0', '#ffd60a', '#ff4d4d', '#2ec27e']);
+      viz = { bc, fishCol: pick(['#ff8c42', '#4cc9f0', '#ff70a6', '#ffd60a']),
+        birdY: rand(.12, .24), birdX: rand(.6, .85), ballCols: shuffle(['#ff70a6', '#ffd60a', '#4cc9f0', '#9b5de5', '#2ec27e', '#ff4d4d']),
+        extraBug: pick(['🐞', '🦋', '🐝']), bugX: rand(.15, .4), bugY: rand(.2, .32) };
+    }
 
     // ===== ציור סצנה לפי שם =====
     function drawScene(c, W, H, sc, t, pt) {
@@ -289,8 +296,9 @@ registerGame({
         SD.flowers(c, W, H, H * .93, t);
         const dx = W * .62, dy = G + H * .16;
         if (sc === 'park') {
-          SD.butterfly(c, W * .5 + Math.sin(t) * W * .2, H * .35 + Math.sin(t * 2) * H * .05, S * .06, t);
-          SD.butterfly(c, W * .3 + Math.cos(t * .8) * W * .15, H * .3 + Math.cos(t * 1.7) * H * .05, S * .05, t, '#9b5de5');
+          SD.butterfly(c, W * .5 + Math.sin(t) * W * .2, H * .35 + Math.sin(t * 2) * H * .05, S * .06, t, viz.bc[0]);
+          SD.butterfly(c, W * .3 + Math.cos(t * .8) * W * .15, H * .3 + Math.cos(t * 1.7) * H * .05, S * .05, t, viz.bc[1]);
+          c.font = `${S * .06}px serif`; c.textAlign = 'center'; c.fillText(viz.extraBug, W * viz.bugX + Math.sin(t * 1.2) * 10, H * viz.bugY + Math.cos(t * 1.8) * 6);
           noni(ease(-W * .1, W * .45, pt / 3), G + H * .14 - Math.abs(Math.sin(t * 6)) * H * .02, S * .2);
         }
         if (sc === 'hear') { c.fillStyle = '#4bb33b'; c.beginPath(); c.arc(dx + S * .02, dy - S * .05, S * .14, 0, 7); c.arc(dx + S * .14, dy - S * .03, S * .11, 0, 7); c.fill();
@@ -308,7 +316,7 @@ registerGame({
         SD.sky(c, W, H, '#9fe3ff', '#e9fbff'); SD.sun(c, W * .15, H * .14, S * .06, t); SD.clouds(c, W, H, t);
         SD.hills(c, W, H, G - H * .1, '#9be15d', '#8fdb7e'); SD.pond(c, W * .55, G + H * .12, W * .4, H * .14, t);
         const jp = (t % 3) / 3, fx = W * .4 + jp * W * .3, fy = G + H * .1 - Math.sin(jp * Math.PI) * H * .25;
-        if (jp < .95) SD.fish(c, fx, fy, S * .1, Math.cos(jp * Math.PI) * -.9);
+        if (jp < .95) SD.fish(c, fx, fy, S * .1, Math.cos(jp * Math.PI) * -.9, viz.fishCol);
         if (jp > .4 && jp < .9) SD.bubble(c, W * .55, G - H * .22, 'ליד הגשר!', S * .045);
         noni(W * .14, G + H * .2, S * .18); SD.duck(c, W * .26, G + H * .2, S * .13, t, { dir: 1 });
       } else if (sc === 'forest') {
@@ -318,7 +326,7 @@ registerGame({
         c.strokeStyle = '#6d4c2f'; c.lineWidth = S * .025; c.beginPath(); c.moveTo(W * .48, H * .4); c.lineTo(W * .78, H * .38); c.stroke();
         SD.owl(c, W * .66, H * .3, S * .18, t);
         if (Math.sin(t * 1.5) > -.2) SD.bubble(c, W * .66, H * .12, 'ליד הגשר!', S * .045);
-        SD.fireflies(c, W, H, t);
+        SD.fireflies(c, W, H, t); SD.butterfly(c, W * viz.birdX + Math.sin(t * .7) * W * .05, H * viz.birdY + Math.cos(t) * 8, S * .04, t, viz.bc[2]);
         noni(W * .25, G + H * .2, S * .18); SD.duck(c, W * .37, G + H * .2, S * .13, t, { dir: 1 });
       } else if (['bridge', 'reunite', 'end'].includes(sc)) {
         day(); SD.river(c, W, G + H * .06, H * .1, t); ground(G + H * .16);
@@ -341,7 +349,7 @@ registerGame({
         if (sc === 'bthink') { noni(W * .34, G + H * .22, S * .2); SD.qmarks(c, W * .32, G, S, t); SD.cake(c, W * .14, G + H * .2, S * .1, t); SD.easel(c, W * .52, G + H * .22, S * .16); }
         if (sc === 'bparty' || sc === 'bend') {
           SD.bear(c, W * .58, G + H * .24, S * .24, t, { happy: true }); noni(sc === 'bend' ? W * .46 : W * .3, G + H * .24, S * .2, { happy: true });
-          for (let i = 0; i < 5; i++) SD.balloon(c, W * (.15 + i * .18), H * (.22 + (i % 2) * .06), S * .065, ['#ff70a6', '#ffd60a', '#4cc9f0', '#9b5de5', '#2ec27e'][i], t + i);
+          for (let i = 0; i < 5; i++) SD.balloon(c, W * (.15 + i * .18), H * (.22 + (i % 2) * .06), S * .065, viz.ballCols[i], t + i);
           if (sc === 'bparty') SD.bubble(c, W * .3, G - H * .05, 'הפתעה!', S * .06);
           if (sc === 'bend') { SD.hearts(c, W, H, t, W * .52, G + H * .05); SD.confetti(c, W, H, t); }
         }
@@ -379,7 +387,7 @@ registerGame({
 
     // ===== בחירת סיפור =====
     function chooser() {
-      story = null;
+      story = null; rerollViz();
       root.innerHTML = `<div class="picker lt-words"><h3>📖 בחרי סיפור</h3><div class="lt-wgrid st-pick"></div></div>`;
       const grid = $('.st-pick', root);
       const FIRST = { duck: 'park', bday: 'bhome', star: 'snight', moon: 'moon1', kitten: 'kit1' };
@@ -396,7 +404,7 @@ registerGame({
 
     // ===== קריאת סיפור =====
     function play(st) {
-      story = st;
+      story = st; rerollViz();
       root.innerHTML = `<div class="st2"><canvas></canvas><div class="st2-box"><div class="st2-text"></div>
         <div class="st-ctrl"><button class="st-again" aria-label="שוב">🔊</button><div class="st-choices"></div><button class="st-next" aria-label="הלאה">▶️</button></div></div></div>`;
       wrap = $('.st2', root); cv = $('canvas', root); c = cv.getContext('2d');

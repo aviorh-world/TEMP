@@ -194,6 +194,11 @@ registerGame({
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       ctx.fillStyle = 'rgba(255,255,255,.45)';
       for (let i = 0; i < 9; i++) { const fx = ((i * 137) % 100) / 100 * W, fy = ((i * 61 + 23) % 100) / 100 * H; ctx.beginPath(); ctx.arc(fx, fy, U * .12, 0, 7); ctx.fill(); }
+      rocks.forEach(rk => {
+        ctx.fillStyle = '#b5a899'; ctx.beginPath(); ctx.arc(rk.x, rk.y, rk.r, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(rk.x - rk.r * .25, rk.y - rk.r * .3, rk.r * .4, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); ctx.ellipse(rk.x, rk.y + rk.r * .9, rk.r * .8, rk.r * .15, 0, 0, 7); ctx.fill();
+      });
       if (fruit) drawApple(fruit);
       const pts = body();
       // גוף: מהזנב לראש, חוליות עגולות בירוק מנטה עם נקודות בהירות
