@@ -143,6 +143,8 @@ function startRecording(callbacks, canListen = () => true, options = {}) {
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop);
+      const maxWall = Math.max(maxTotalMs, maxSpeechMs) + 5000;
+      wallTimer = setTimeout(() => { if (!stopped) endRecording(); }, maxWall);
     }).catch(error => { if (!stopped) notifyUnavailable(error); });
   } catch (error) { notifyUnavailable(error); }
   return stop;
@@ -159,11 +161,12 @@ function startMic(callbacks, canListen = () => true, options = {}) {
   }
 
   const noSoundTimeoutMs = Number.isFinite(options.noSoundTimeoutMs) ? Math.max(100, options.noSoundTimeoutMs) : NO_SOUND_TIMEOUT_MS;
-  let stopped = false, stream = null, raf = 0, permissionTimer = 0, contextTimer = 0, ctx = null;
+  let stopped = false, stream = null, raf = 0, permissionTimer = 0, contextTimer = 0, wallTimer = 0, ctx = null;
   let listening = false, loud = 0, last = 0, activeMs = 0, resumeRequested = false;
   const clearTimers = () => {
     clearTimeout(permissionTimer);
     clearTimeout(contextTimer);
+    clearTimeout(wallTimer);
   };
   const stop = () => {
     if (stopped) return;
