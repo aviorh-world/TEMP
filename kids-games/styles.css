@@ -238,7 +238,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .rs-bubble .burger{font-size:clamp(5px,1.05vh,10px)}
 .rs-bubble .side{font-size:clamp(5px,1.05vh,10px)}
 .rs-bubble .happy{font-size:clamp(40px,8vh,70px)}
-.rs-counter{position:relative;flex:0 0 auto;height:min(30vh,250px);display:flex;align-items:center;justify-content:center;
+.rs-counter{position:relative;flex:0 0 auto;height:min(24vh,190px);display:flex;align-items:center;justify-content:center;
   background:linear-gradient(#c97b3c 0 14px,#a8622b 14px 20px,#d48a4a 20px);box-shadow:inset 0 -6px 0 rgba(0,0,0,.1)}
 .rs-plate{position:relative;display:flex;align-items:flex-end;gap:2.4em;font-size:clamp(9px,1.9vh,16px);padding:0 2em 1.2em;transition:transform .7s cubic-bezier(.5,-.4,.5,1),opacity .7s}
 .rs-plate::before{content:'';position:absolute;left:0;right:0;bottom:0;height:3.4em;border-radius:50%;background:radial-gradient(ellipse,#fff 0 55%,#e9edf5 56% 70%,#fff 71%);box-shadow:0 .5em 0 rgba(0,0,0,.12)}
@@ -265,7 +265,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .drinkwrap{position:relative;padding-top:2.4em}
 .drinkwrap::before{content:'';position:absolute;top:0;left:55%;width:.5em;height:4em;background:repeating-linear-gradient(#ff5d8f 0 .6em,#fff .6em 1.2em);transform:rotate(14deg);border-radius:.25em}
 .drinkwrap::after{content:'';position:absolute;top:2.1em;left:-.3em;right:-.3em;height:.9em;border-radius:.4em;background:#fff;box-shadow:0 .1em 0 rgba(0,0,0,.1)}
-.rs-trays{flex:0 0 auto;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.6vmin,14px);padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom));background:#ffe0b8}
+.rs-trays{flex:0 1 auto;min-height:clamp(74px,12vh,104px);overflow-y:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.6vmin,14px);padding:12px max(12px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom));background:#ffe0b8}
 .tray{width:clamp(66px,11vmin,96px);height:clamp(66px,11vmin,96px);border-radius:22px;background:#fff;box-shadow:0 6px 0 #e6a86a;display:grid;place-items:center;overflow:hidden}
 .tray:active{transform:translateY(4px);box-shadow:0 2px 0 #e6a86a}
 .tray .burger,.tray .side{font-size:clamp(5px,.9vmin,8px)}
@@ -716,7 +716,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .dc-top i.on{opacity:1;filter:none;animation:bump .4s}
 .dc-room{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-end}
 .dc-bubble{background:#fff;border-radius:24px;padding:10px 20px;font-size:clamp(20px,4vmin,30px);box-shadow:var(--shadow);margin-bottom:6px;max-width:90%;text-align:center}
-.dc-pat{position:relative;height:min(46vh,62vw);aspect-ratio:300/330;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
+.dc-pat{position:relative;height:min(38vh,55vw);aspect-ratio:300/330;transition:transform .6s cubic-bezier(.3,1.5,.5,1)}
 .dc-pat.enter{animation:dcin .7s cubic-bezier(.3,1.4,.5,1)}
 @keyframes dcin{from{transform:translateX(-80vw) rotate(-10deg)}}
 .dc-pat.happy{animation:djump .7s cubic-bezier(.3,0,.5,1) 3}
@@ -735,7 +735,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .dc-fx .dc-scarf{position:absolute;left:50%;top:58%;transform:translate(-50%,-50%);font-size:clamp(54px,12vmin,96px)}
 .dc-fx .dc-sticker{position:absolute;right:-6%;top:30%;font-size:clamp(44px,9vmin,72px);animation:popIn .5s cubic-bezier(.3,1.7,.5,1) both}
 .dc-bed{width:min(80vw,520px);height:18px;border-radius:9px;background:#fff;box-shadow:0 6px 0 #b8dff0;margin-bottom:10px}
-.dc-tools{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.8vmin,14px);padding:10px max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom));background:rgba(255,255,255,.7);border-radius:28px 28px 0 0}
+.dc-tools{flex:0 1 auto;min-height:clamp(74px,12vh,104px);overflow-y:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,1.8vmin,14px);padding:10px max(10px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom));background:rgba(255,255,255,.7);border-radius:28px 28px 0 0}
 .dc-tool.next{animation:keynext .8s ease-in-out infinite;--c:#4cc9f0}
 
 /* ================= מחבואים ================= */
@@ -868,7 +868,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .sp-in span{cursor:pointer;animation:popIn .3s cubic-bezier(.3,1.7,.5,1)}
 .sp-reg{font-size:clamp(70px,14vmin,120px);transition:transform .2s}
 .sp-reg.beep{transform:scale(1.2) rotate(-6deg)}
-.sp-shelf{display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,2vmin,16px);padding:12px max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom));background:#c98b55;box-shadow:inset 0 8px 0 rgba(0,0,0,.08)}
+.sp-shelf{flex:0 1 auto;min-height:clamp(74px,12vh,104px);overflow-y:auto;display:flex;flex-wrap:wrap;justify-content:center;gap:clamp(8px,2vmin,16px);padding:12px max(12px,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom));background:#c98b55;box-shadow:inset 0 8px 0 rgba(0,0,0,.08)}
 
 /* ================= איך הוא מרגיש + מעשים טובים ================= */
 .fl,.mt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px 12px max(14px,env(safe-area-inset-bottom));background:linear-gradient(#fff4f0,#f3ecff);overflow:auto}
