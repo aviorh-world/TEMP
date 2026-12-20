@@ -28,3 +28,8 @@ test('lines spoken to Nooni stay feminine for boys too', () => {
   const line = 'הירח חייך ואמר: תודה שהחזרת לנו את הכוכב!';
   assert.equal(HeNiqqud.say(line, true), HeNiqqud.say(line, false));
 });
+
+test('past-tense מצא stays matza while imperative מצא את is pointed', () => {
+  assert.equal(HeNiqqud.say('הדובי מצא צנצנת דבש מלאה', true), null);
+  assert.equal(HeNiqqud.say('מצא את ההבדלים בין שתי התמונות!', true), 'מְצָא את ההבדלים בין שתי התמונות!');
+});
