@@ -64,7 +64,7 @@ registerGame({
         if (fb && fb.classList.contains('hide')) { Sound.boing(); Voice.say(cls === 'pizza' ? 'קודם נשים משהו על הפיצה' : 'קודם כדור גלידה!'); return; }
         feed(stage.innerHTML, cls === 'pizza' ? 'pizza' : 'ice');
       };
-      $('.tr', root).appendChild(done);
+      $('.tr-tray', root).appendChild(done);
       return { stage, r1: $('.r1', root), r2: $('.r2', root) };
     }
     function btn(row, html, c, fn, cls = '') {
