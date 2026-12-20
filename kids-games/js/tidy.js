@@ -52,7 +52,7 @@ registerGame({
         draggable(it, {
           onTap: () => Voice.say(name),
           onDrop: (x, y) => {
-            const bin = $$('.td-bin', root).find(b => hit(b, x, y, 24));
+            const bin = $$('.td-bin', root).filter(b => hit(b, x, y, 24)).sort((a, b) => { const ca = center(a), cb = center(b); return Math.hypot(ca.x - x, ca.y - y) - Math.hypot(cb.x - x, cb.y - y); })[0];
             if (!bin) return false;
             if (bin.dataset.k !== k) {
               misses++; Sound.wrong(); bin.classList.remove('shake'); void bin.offsetWidth; bin.classList.add('shake');
@@ -78,7 +78,7 @@ registerGame({
         });
       });
       $$('.sh-dots i', root).forEach((d, i) => d.classList.toggle('on', i < round));
-      Voice.say(round === 0 ? ['בואי נסדר את החדר!', ...BINS.map(b => b[3])] : 'בואי נסדר את החדר!');
+      Voice.say(round === 0 ? ['בואי נסדר את החדר!', ...curBins.map(k => BINS.find(b => b[0] === k)[3])] : 'בואי נסדר את החדר!');
     }
     function done() {
       floor.classList.add('clean'); Sound.tada();

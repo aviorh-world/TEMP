@@ -55,16 +55,16 @@ registerGame({
       wantEl.classList.remove('on'); void wantEl.offsetWidth; wantEl.classList.add('on');
       Voice.say(`אני רוצה ${wanted[2]}!`);
     }
-    s.later(pickWant, 1200);
+    pickWant();
 
     const head = () => $('.head', dog);
     const setFull = n => { full = n; meter.forEach((m, i) => m.classList.toggle('on', i < n)); };
 
     function give(f, fromEl) {
-      if (busy || mode !== 'eat') return false;
+      if (busy || mode !== 'eat' || !wanted) return false;
       busy = true;
       const [emo, likes, name] = f;
-      const isWanted = wanted && emo === wanted[0];
+      const isWanted = emo === wanted[0];
       const a = center(fromEl), m = center(head());
       const fly = el('span', 'ballfly', emo); fly.style.transition = 'all .6s cubic-bezier(.3,.2,.6,1)'; fly.style.left = (a.x - 30) + 'px'; fly.style.top = (a.y - 30) + 'px'; fly.style.position = 'fixed';
       document.body.appendChild(fly);

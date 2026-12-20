@@ -240,11 +240,12 @@ registerGame({
       const ok = !goal || Object.entries(goal).every(([k, v]) => st[k] === v);
       if (!ok) {
         tries++;
-        if (tries < 2) { Sound.wrong(); Voice.say('כמעט! נסי שוב'); tab = 'dress'; paintTabs(); paintOpts(); return; }
+        if (tries < 3) { Sound.wrong(); Voice.say('כמעט! נסי שוב'); tab = 'dress'; paintTabs(); paintOpts(); return; }
         Object.assign(st, goal); paintStage(true);
       }
       doneBusy = true;
-      celebrate({ emoji: '👸', title: 'וואו! איזו נסיכה יפה!', stars: 3, again: () => App.restart() });
+      const autoSolved = !ok;
+      celebrate({ emoji: '👸', title: 'וואו! איזו נסיכה יפה!', stars: autoSolved ? 1 : 3, again: () => App.restart() });
     };
     paintTabs(); paintOpts(); paintStage();
     if (goal) s.later(() => Voice.say('תלבישי את הנסיכה כמו בתמונה'), 2200);

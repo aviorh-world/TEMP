@@ -128,7 +128,7 @@ registerGame({
       $$('.mt-ani', root).forEach(a => {
         a.onclick = () => {
           if (a.classList.contains('counted')) return;
-          if (q.sub && a.closest('.mt-cross')) return;
+          if (a.closest('.mt-cross')) return;
           counted++;
           a.classList.add('counted');
           Sound.pop();

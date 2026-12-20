@@ -105,7 +105,7 @@ registerGame({
           Sound.tone(330, .3, { type: 'sine', vol: .09, to: 294 });
           const extra = seq.length - bonusStart;
           pads.forEach((q, k) => s.later(() => { q.classList.add('sing'); sing(k, 300); }, 300 + k * 180));
-          s.later(() => { FX.confetti(bc.x, bc.y, 40); Sound.tada(); }, 1200);
+          s.later(() => { FX.confetti(bc.x, bc.y, 40); Sound.tada(); FX.burst(bc.x, bc.y, ['⭐', '✨'], 10, 32); }, 1200);
           s.later(() => celebrate({ emoji: '🐦', title: extra ? `איזה זיכרון! בונוס: +${extra}` : 'איזה זיכרון!', stars: 3, again: () => App.restart() }), 2300);
           return;
         }
