@@ -63,7 +63,7 @@ registerGame({
     }
 
     const lv = s.level || 0;
-    const plan = [[2, .48], [3, .3], [3, 0], [4, 0]][lv] || [2, .48];
+    const plan = [[2, .15], [3, .08], [3, 0], [4, 0]][lv] || [2, .15];
     let N = plan[0], ghostOp = plan[1];
     const showRef = lv >= 2;
     function chooseSize() {

@@ -233,14 +233,16 @@ registerGame({
       st.crown = randi(1, PR.CROWNS - 1); st.acc = pick(accs);
       paintStage(true); paintOpts();
     };
-    let tries = 0;
+    let tries = 0, doneBusy = false;
     $('.done', root).onclick = () => {
+      if (doneBusy) return;
       const ok = !goal || Object.entries(goal).every(([k, v]) => st[k] === v);
       if (!ok) {
         tries++;
         if (tries < 2) { Sound.wrong(); Voice.say('כמעט! נסי שוב'); tab = 'dress'; paintTabs(); paintOpts(); return; }
         Object.assign(st, goal); paintStage(true);
       }
+      doneBusy = true;
       celebrate({ emoji: '👸', title: 'וואו! איזו נסיכה יפה!', stars: 3, again: () => App.restart() });
     };
     paintTabs(); paintOpts(); paintStage();

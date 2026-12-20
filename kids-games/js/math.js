@@ -128,6 +128,7 @@ registerGame({
       $$('.mt-ani', root).forEach(a => {
         a.onclick = () => {
           if (a.classList.contains('counted')) return;
+          if (q.sub && a.closest('.mt-cross')) return;
           counted++;
           a.classList.add('counted');
           Sound.pop();
@@ -169,7 +170,7 @@ registerGame({
             }
             const pics = $('.mt-help-pics', root);
             if (pics) pics.hidden = false;
-            const anis = $$('.mt-ani', root).filter(a => a.offsetParent !== null || !a.closest('[hidden]'));
+            const anis = $$('.mt-ani', root).filter(a => (a.offsetParent !== null || !a.closest('[hidden]')) && (!q.sub || !a.closest('.mt-cross')));
             if (!anis.length) {
               const opWord = q.sub ? 'פחות' : 'ועוד';
               Voice.say(['כמעט! נסי שוב', String(q.a), opWord, String(q.b), 'מה התשובה?']);

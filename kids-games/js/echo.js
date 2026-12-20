@@ -153,7 +153,7 @@ registerGame({
       if (ac && buffer && window.EchoFX) {
         if (ac.state === 'suspended') ac.resume().catch(() => {});
         // נותנים למסך להתעדכן לפני החישוב (כעשירית שנייה בטלפון)
-        playTimer = setTimeout(() => {
+        playTimer = s.later(() => {
           if (mine !== job || !s.alive) return;
           try {
             const b = voiceBuffer(ac, c);
@@ -161,7 +161,7 @@ registerGame({
             src.connect(ac.destination);
             src.onended = () => finishPlay(mine);
             playing = src; src.start();
-            playTimer = setTimeout(() => finishPlay(mine), b.duration * 1000 + 1500);
+            playTimer = s.later(() => finishPlay(mine), b.duration * 1000 + 1500);
           } catch (e) { stopPlayback(); fallbackPlay(c, mine); }
         }, 40);
         return;
@@ -206,7 +206,7 @@ registerGame({
       if (window.Life) Life.setPose('listen');
       deafUntil = 0;
       listen(mine);
-      s.later(() => { if (mine === job && box.dataset.state === 'connecting') showProblem('המיקרופון לא הגיב. אפשר לנסות שוב או להמשיך בלי מיקרופון.'); }, window.MicCapture && window.MicCapture.granted && window.MicCapture.granted() ? 7000 : 32000);
+      s.later(() => { if (mine === job && box.dataset.state === 'connecting') showProblem('המיקרופון לא הגיב. אפשר לנסות שוב או להמשיך בלי מיקרופון.'); }, window.MicCapture && window.MicCapture.granted && window.MicCapture.granted() ? 7000 : 45000);
     }
     function intro() {
       const mine = ++job;

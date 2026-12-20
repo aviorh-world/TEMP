@@ -81,7 +81,7 @@ registerGame({
     const raceLv = s.level || 0;
     const TRACK = () => H * [48, 70, 88, 104][raceLv];
 
-    let myColor = CAR_COLORS[0], running = false, started = false;
+    let myColor = CAR_COLORS[Store.get('carColorIdx', 0)] || CAR_COLORS[0], running = false, started = false;
     let dist = 0, speed = 0, lane = 1, px = 0, stopped = false, turbo = false, boostT = 0;
     let lights = [], rivals = [], gems = [], parts = [], finished = 0, place = 6, lastPassMsg = 0;
     let gemCount = 0, streak = 0, lastHonk = 0, t = 0, done = false, saidHalf = false, saidNear = false, nextGem = 0;
@@ -100,7 +100,7 @@ registerGame({
         const b = el('button', 'opt'); b.style.setProperty('--c', c); b.style.setProperty('--i', i);
         const m = document.createElement('canvas'); m.width = 220; m.height = 220; const mc = m.getContext('2d');
         mc.translate(110, 110); mc.rotate(-Math.PI / 2); drawCar(mc, 0, 0, 100, 170, c);
-        b.appendChild(m); b.onclick = () => { Sound.vroom(); myColor = c; p.remove(); begin(); };
+        b.appendChild(m); b.onclick = () => { Sound.vroom(); myColor = c; Store.set('carColorIdx', i); p.remove(); begin(); };
         $('.opts', p).appendChild(b);
       });
       wrap.appendChild(p);

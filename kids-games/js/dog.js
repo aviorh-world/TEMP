@@ -108,7 +108,7 @@ registerGame({
 
     // ליטוף
     dog.addEventListener('pointerdown', () => {
-      if (busy || mode === 'fetch') return;
+      if (busy || mode === 'fetch' || mode === 'full') return;
       Sound.init(); Sound.bark(); dog.classList.add('happy', 'wag');
       const c = center(head()); FX.burst(c.x, c.y - 30, ['💖', '💕'], 6, 30);
       s.later(() => dog.classList.remove('happy', 'wag'), 800);

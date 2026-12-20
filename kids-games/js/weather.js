@@ -61,7 +61,9 @@ registerGame({
       s.later(() => { if (need[0] === id) hint(true); }, 2400);
     }
     soon();
+    let wBusy = false;
     $$('button', box).forEach(b => b.onclick = () => {
+      if (wBusy) return;
       Sound.init();
       const id = b.dataset.id;
       if (need.indexOf(id) === -1) {
@@ -75,7 +77,7 @@ registerGame({
         hint();
         return;
       }
-      misses = 0;
+      misses = 0; wBusy = true;
       $$('button', box).forEach(x => x.classList.remove('wx-next'));
       need.splice(need.indexOf(id), 1);
       Life.wear(actor, WEATHER.wear[id]);
@@ -87,7 +89,7 @@ registerGame({
       if (!need.length) {
         s.later(() => celebrate({ emoji: day.emoji, title: 'מוכנים לצאת!', stars: 3, again: () => App.restart() }), 900);
       } else {
-        s.later(() => Life.setPose('idle', actor), 700);
+        s.later(() => { wBusy = false; Life.setPose('idle', actor); }, 700);
         soon();
       }
     });

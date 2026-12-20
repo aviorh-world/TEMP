@@ -47,7 +47,8 @@ registerGame({
       layout(); onWin('resize', layout);
 
       deck.forEach((d, i) => {
-        const c = el('button', 'card3d', `<div class="in"><div class="b"></div><div class="f">${d.f}</div></div>`);
+        const c = el('button', 'card3d', `<div class="in"><div class="b"></div><div class="f" aria-hidden="true">${d.f}</div></div>`);
+        c.setAttribute('aria-label', I18n.t('קלף'));
         c.style.setProperty('--i', i); c.style.setProperty('--bc', BC[i % BC.length]); c.style.setProperty('--fc', d.fc); c.style.setProperty('--pc', d.pc);
         c.onclick = () => flip(c, d);
         grid.appendChild(c);
