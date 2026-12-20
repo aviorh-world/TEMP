@@ -154,6 +154,7 @@ svg{display:block}
 @media (max-width:560px){.gbar .gtitle{font-size:clamp(15px,4.2vw,20px)}}
 .gbar .icon-btn,.gbar .pill{height:50px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
 .gbar .icon-btn{width:50px}
+@media (max-height:700px){.gbar{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}.gbar .icon-btn,.gbar .pill{height:42px}.gbar .icon-btn{width:42px}}
 #groot{position:relative;flex:1;overflow:hidden;touch-action:none}
 
 /* ================= FX ================= */
@@ -375,8 +376,8 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .pr-actions button:active{transform:translateY(4px)}
 @media (orientation:portrait){
   .pr{flex-direction:column}
-  .pr-stage{flex:1 1 55%}
-  .pr-panel{flex:1 1 45%;min-height:0}
+  .pr-stage{flex:1 1 40%;min-height:0}
+  .pr-panel{flex:1 1 60%;min-height:0}
   .pr-opts{grid-template-columns:repeat(auto-fill,minmax(70px,1fr))}
   .pr-opts .o{height:72px}
 }
