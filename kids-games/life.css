@@ -3,10 +3,13 @@
 .life-strip{position:relative;flex:0 0 auto;height:clamp(112px,20vh,168px);overflow:hidden;display:flex;align-items:flex-end;justify-content:center}
 .life-strip.slim{height:clamp(78px,13vh,108px)}
 .life-strip.tall{height:clamp(150px,30vh,240px)}
+#game[data-mode="play"] .life-strip{height:56px}
+#game[data-mode="play"] .life-strip.tall{height:clamp(88px,16vh,140px)}
 .life-strip::after{content:'';position:absolute;left:-8%;right:-8%;bottom:-10px;height:30%;background:var(--ground,#b7e38a);border-radius:50% 50% 0 0;z-index:0}
 .life-strip.fx-sun::before{content:'';position:absolute;width:46px;height:46px;border-radius:50%;top:8px;inset-inline-end:12px;background:radial-gradient(circle at 35% 35%,#fff,#ffd23f 55%);box-shadow:0 0 0 8px rgba(255,210,63,.28);animation:spin 16s linear infinite;z-index:0}
 .life-props{position:absolute;inset:0;pointer-events:none;z-index:1}
 .life-props span{position:absolute;font-size:clamp(22px,5vh,40px);line-height:1;animation:propFloat 3.2s ease-in-out infinite}
+#game[data-mode="play"] .life-props span{font-size:clamp(16px,3.5vh,24px)}
 .life-props span:nth-child(1){top:12%;inset-inline-start:7%}
 .life-props span:nth-child(2){top:16%;inset-inline-end:14%;animation-delay:.4s}
 .life-props span:nth-child(3){top:40%;inset-inline-start:18%;animation-delay:.8s;font-size:.85em}
@@ -196,6 +199,8 @@
   .life-strip{height:84px}
   .life-strip.tall{height:100px}
   .life-strip.slim{height:64px}
+  #game[data-mode="play"] .life-strip{height:52px}
+  #game[data-mode="play"] .life-strip.tall{height:72px}
 }
 @media (orientation:landscape) and (max-height:520px){
   .ce-kid{height:28vh;width:22vw}
