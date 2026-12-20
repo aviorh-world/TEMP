@@ -164,6 +164,7 @@ registerGame({
     const st = Object.assign({}, def, Store.get('princess', {}));
     const lv = s.level || 0;
     const goal = [null, { dress: 1, hair: 1 }, { dress: 2, hair: 2, crown: 2 }][lv];
+    const goalSt = goal ? Object.assign({}, def, goal) : null;
     root.innerHTML = `<div class="pr"><div class="pr-stage"></div><div class="pr-panel">
       <div class="pr-tabs"></div><div class="pr-opts"></div>
       <div class="pr-actions"><button class="rand">🎲</button><button class="magic">✨ קסם</button><button class="done" aria-label="סיימתי">✅</button></div></div></div>`;
@@ -175,7 +176,7 @@ registerGame({
       stage.className = 'pr-stage ' + bg.c;
       stage.innerHTML = bg.d.concat(bg.d).map((e, i) => `<span class="pr-deco" style="left:${(i * 37 + 7) % 92}%;top:${(i * 23 + 5) % 70}%;--s:${22 + (i * 13) % 26}px;--d:${-i * .7}s">${e}</span>`).join('') + PR.svg(st)
         // בשלבי "כמו התמונה" רואים בפינה את הנסיכה שצריך להלביש
-        + (goal ? `<div class="pr-goal pulse" aria-hidden="true"><span class="pr-goal-title">התלבשי כמו!</span>${PR.svg(Object.assign({}, st, goal), '0 0 300 520', 'pr-goal-svg')}</div>` : '');
+        + (goalSt ? `<div class="pr-goal pulse" aria-hidden="true"><span class="pr-goal-title">התלבשי כמו!</span>${PR.svg(goalSt, '0 0 300 520', 'pr-goal-svg')}</div>` : '');
       Store.set('princess', st);
       if (fx) { const c = center(stage); FX.burst(c.x, c.y, ['✨', '💖', '⭐'], 10, 32); Sound.sparkle(); }
     }
@@ -233,15 +234,18 @@ registerGame({
       st.crown = randi(1, PR.CROWNS - 1); st.acc = pick(accs);
       paintStage(true); paintOpts();
     };
-    let tries = 0;
+    let tries = 0, doneBusy = false;
     $('.done', root).onclick = () => {
+      if (doneBusy) return;
       const ok = !goal || Object.entries(goal).every(([k, v]) => st[k] === v);
       if (!ok) {
         tries++;
-        if (tries < 2) { Sound.wrong(); Voice.say('כמעט! נסי שוב'); tab = 'dress'; paintTabs(); paintOpts(); return; }
+        if (tries < 3) { Sound.wrong(); Voice.say('כמעט! נסי שוב'); tab = 'dress'; paintTabs(); paintOpts(); return; }
         Object.assign(st, goal); paintStage(true);
       }
-      celebrate({ emoji: '👸', title: 'וואו! איזו נסיכה יפה!', stars: 3, again: () => App.restart() });
+      doneBusy = true;
+      const autoSolved = !ok;
+      celebrate({ emoji: '👸', title: 'וואו! איזו נסיכה יפה!', stars: autoSolved ? 1 : 3, again: () => App.restart() });
     };
     paintTabs(); paintOpts(); paintStage();
     if (goal) s.later(() => Voice.say('תלבישי את הנסיכה כמו בתמונה'), 2200);

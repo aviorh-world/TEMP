@@ -23,9 +23,9 @@ const App = {
     const cat = CATS.find(c => c.id === this.cat) || CATS[0];
     // משחק עם hidden נפתח מתוך משחק אחר (ציור מתוך דפי צביעה, בוקר טוב ומה לובשים מתוך היום שלי)
     const list = GAMES.filter(g => !g.hidden && (!cat.ids || cat.ids.includes(g.id)));
-    const prog = Store.get('progress', {});
+    const lvData = Store.get('levels', {});
     list.forEach((g, i) => {
-      const got = prog[g.id] || 0;
+      const ld = lvData[g.id]; const got = ld ? (ld.stars || []).reduce((s, v) => s + (v || 0), 0) : 0;
       const badge = got ? `<span class="tstars" aria-label="${got}">⭐${got > 99 ? '99+' : got}</span>` : '';
       const locked = !Access.canPlay(g.id);
       const lock = locked ? '<span class="tlock" aria-hidden="true">🔒</span>' : '';
@@ -136,12 +136,16 @@ const App = {
     if (btn) { btn.textContent = this.paused ? '▶️' : '⏸️'; btn.classList.toggle('on', this.paused); }
     if (this.paused) {
       Voice.stop();
+      try { if (Sound.ctx && Sound.ctx.state === 'running') Sound.ctx.suspend(); } catch (_) {}
+      if (FX.layer) FX.layer.style.pointerEvents = 'none';
       const o = el('div', 'pause-overlay', `<button class="pause-go" aria-label="${I18n.t('המשך')}">▶️</button><p>${I18n.t('הפסקה')}</p>`);
       document.body.appendChild(o);
       this.pauseEl = o;
       $('.pause-go', o).onclick = () => { Sound.init(); Sound.tap(); this.togglePause(); };
     } else if (this.pauseEl) {
       this.pauseEl.remove(); this.pauseEl = null;
+      try { if (Sound.ctx && Sound.ctx.state === 'suspended') Sound.ctx.resume(); } catch (_) {}
+      if (FX.layer) FX.layer.style.pointerEvents = '';
       const q = this.scope.hold.splice(0);
       q.forEach(fn => { if (this.scope && this.scope.alive) fn(); });
     }
@@ -249,8 +253,13 @@ const SPLASH_GIRL = `<svg class="sg" viewBox="0 0 320 400" aria-hidden="true">
   Gender.watch();
 })();
 
+function dismissGate() {
+  $$('.gate').forEach(g => g.remove());
+}
+
 /* ===== שער הורים: תרגיל כפל שילדה בת 4 לא תפתור ===== */
 function parentGate(onPass, onCancel = () => {}) {
+  dismissGate();
   let a, b, typed = '';
   const o = el('div', 'gate');
   o.innerHTML = `<div class="gate-box"><button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>
@@ -326,6 +335,7 @@ function startPlay() {
 
 /* בחירה ראשונה: ילדה או ילד, בלי קריאה. */
 function openWho(onDone) {
+  dismissGate();
   const o = el('div', 'gate');
   o.innerHTML = `<div class="gate-box who-box">
     <div class="who-opts">
@@ -344,6 +354,7 @@ function openWho(onDone) {
 
 /* ===== הגדרות ===== */
 function openSettings() {
+  dismissGate();
   const o = el('div', 'gate');
   const who = `<div class="who-opts who-mini"><button type="button" data-g="girl" aria-label="${I18n.t('בת')}"><span>👧</span></button><button type="button" data-g="boy" aria-label="${I18n.t('בן')}"><span>👦</span></button></div>`;
   o.innerHTML = `<div class="gate-box set-box"><button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>
@@ -360,7 +371,7 @@ function openSettings() {
   paint();
   $$('.who-opts button', o).forEach(b => b.onclick = () => {
     Sound.pop(); const boy = b.dataset.g === 'boy';
-    if (boy !== Gender.boy || !Gender.chosen) { Gender.set(boy); location.reload(); return; }
+    if (boy !== Gender.boy || !Gender.chosen) { o.remove(); parentGate(() => { Gender.set(boy); location.reload(); }); return; }
     paint();
   });
   $$('.lang-opts button', o).forEach(b => b.onclick = () => {
@@ -377,6 +388,7 @@ function openSettings() {
 
 /* הילד רואה רק מנעול. המחיר והחנות נפתחים אחרי שער ההורים. */
 function askGrownup(g) {
+  dismissGate();
   const o = el('div', 'gate');
   o.innerHTML = `<div class="gate-box set-box"><button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>
     <div class="lock-emoji">${g ? g.emoji : '🔒'}</div>
@@ -391,6 +403,7 @@ function askGrownup(g) {
 }
 
 function openParentArea() {
+  dismissGate();
   const o = el('div', 'gate');
   const native = Billing.isNative(), preview = Billing.previewLocks();
   const openNow = Billing.allowsPremium();
@@ -465,6 +478,7 @@ function openParentArea() {
 }
 
 function openLanguage(first) {
+  dismissGate();
   const o = el('div', 'gate');
   o.innerHTML = `<div class="gate-box set-box">${first ? '' : `<button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>`}
     <h3>${I18n.t('בחרי שפה')}</h3>

@@ -85,6 +85,7 @@ const Billing = {
   _reviewTaps: 0,
   _reviewTimer: 0,
   tapVersion() {
+    if (this.isNative()) return false;
     clearTimeout(this._reviewTimer);
     this._reviewTaps++;
     if (this._reviewTaps >= 7) {

@@ -189,7 +189,7 @@ const Voice = {
         await plugin.speak({ text, lang: voice.lang, voiceURI: voice.voiceURI, rate, pitch: 1.05, category: 'ambient' });
         finish();
       }
-      setTimeout(finish, 4800);
+      setTimeout(finish, 8000);
       return;
     }
     if (!('speechSynthesis' in window)) return finish();
@@ -199,7 +199,7 @@ const Voice = {
       const u = new SpeechSynthesisUtterance(String(text));
       u.lang = voice.lang; u.voice = voice; u.rate = rate; u.pitch = 1.05; u.onend = u.onerror = finish;
       speechSynthesis.resume(); speechSynthesis.speak(u);
-      setTimeout(finish, 4800);
+      setTimeout(finish, 8000);
     } catch (e) { finish(); }
   },
   /* מילה או משפט בשפה אחרת. קודם קטע ElevenLabs (voices-el.js), ואז קול המכשיר.
@@ -322,18 +322,27 @@ const FX = {
 /* ===== כוכבים (נשמרים במכשיר) ===== */
 const Stars = {
   n: Store.get('stars', 0),
+  recount() {
+    const all = Store.get('levels', {});
+    let total = 0;
+    for (const id in all) { const st = all[id].stars || []; for (const v of st) total += (v || 0); }
+    this.n = total;
+    Store.set('stars', this.n);
+  },
   render() { $$('#mstars b,#gstars b').forEach(b => b.textContent = this.n); },
   add(x, y, k = 1) {
+    if (k <= 0) return;
     const target = $('#game').classList.contains('on') ? $('#gstars') : $('#mstars');
+    const curId = (typeof App !== 'undefined' && App.cur) ? App.cur.id : null;
     for (let i = 0; i < k; i++) {
       setTimeout(() => {
         const s = el('span', 'flystar', '⭐'); s.style.left = x + 'px'; s.style.top = y + 'px'; FX.layer.appendChild(s);
         requestAnimationFrame(() => requestAnimationFrame(() => { const c = center(target); s.style.left = c.x + 'px'; s.style.top = c.y + 'px'; s.style.fontSize = '24px'; }));
         setTimeout(() => {
-          s.remove(); this.n++; Store.set('stars', this.n); this.render();
-          if (typeof App !== 'undefined' && App.cur && App.cur.id) {
+          s.remove(); this.recount(); this.render();
+          if (curId) {
             const p = Store.get('progress', {});
-            p[App.cur.id] = (p[App.cur.id] || 0) + 1;
+            p[curId] = (p[curId] || 0) + 1;
             Store.set('progress', p);
           }
           target.classList.remove('bump'); void target.offsetWidth; target.classList.add('bump'); Sound.coin();
@@ -363,13 +372,17 @@ function draggable(node, { onDrop, onTap, onStart } = {}) {
   const end = e => {
     if (e.pointerId !== id) return;
     id = null; node.classList.remove('dragging');
-    // חפץ שחזר למקומו מקבל בחזרה את האנימציות של המשחק (ניצנוץ "הכלי הבא", רעידה)
     if (!moved && onTap) { node.style.transform = ''; node.style.animation = ''; onTap(node); return; }
     const ok = onDrop ? onDrop(e.clientX, e.clientY, node) : false;
     if (!ok) { node.style.transition = 'transform .4s cubic-bezier(.3,1.6,.5,1)'; node.style.transform = ''; node.style.animation = ''; }
   };
+  const cancel = e => {
+    if (e.pointerId !== id) return;
+    id = null; node.classList.remove('dragging');
+    node.style.transition = 'transform .4s cubic-bezier(.3,1.6,.5,1)'; node.style.transform = ''; node.style.animation = '';
+  };
   node.addEventListener('pointerup', end);
-  node.addEventListener('pointercancel', end);
+  node.addEventListener('pointercancel', cancel);
 }
 
 /* ===== "מרחב" של משחק: טיימרים שנעצרים ביציאה ===== */
@@ -405,43 +418,45 @@ function makeScope() {
 
 /* ===== מסך "כל הכבוד" ===== */
 function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3, again, autoAdvance = true, color = '#ffd23f' } = {}) {
-  // נגיעה כפולה מהירה (או סיום אוטומטי יחד עם ✅) לא פותחת חגיגה שנייה ולא נותנת כוכבים פעמיים
   if (App.overlay && App.overlay.isConnected && App.overlay.classList.contains('celebrate')) return;
   const o = el('div', 'celebrate');
   o.style.setProperty('--c', color);
   const shown = typeof I18n !== 'undefined' ? I18n.t(title) : title;
   const g = App.cur, lv = App.level;
   let next = null;
+  let prevBest = 0;
   if (g && lv != null && g.levels && typeof Levels !== 'undefined') {
+    prevBest = Levels.read(g.id).stars[lv] || 0;
     Levels.complete(g.id, lv, stars);
     if (autoAdvance && lv + 1 < g.levels.length && Levels.unlocked(g, lv + 1) && !Levels.paid(g, lv + 1)) next = lv + 1;
   }
-  // החגיגה הגדולה רק בשלב האחרון באמת, לא כשהשלב הבא נעול לרכישה
+  const delta = Math.max(0, Math.min(3, stars) - prevBest);
   const last = !!(g && g.levels && (lv == null || lv + 1 >= g.levels.length));
   if (last) o.classList.add('finale');
   const backLabel = typeof I18n !== 'undefined' ? I18n.t('לשלבים') : 'לשלבים';
+  const againLabel = typeof I18n !== 'undefined' ? I18n.t('שוב') : 'שוב';
+  const nextLabel = typeof I18n !== 'undefined' ? I18n.t('הבא') : 'הבא';
   const heroKid = (typeof Life !== 'undefined') ? `<div class="ce-kid">${Life.kid({ pose: 'cheer', wear: 'wear-shirt wear-shorts' })}</div>` : '';
+  let btns = `<button class="tostages" aria-label="${backLabel}">🗺️</button>`;
+  if (again) btns += `<button class="ce-again" aria-label="${againLabel}">🔁</button>`;
+  if (next != null) btns += `<button class="ce-next" aria-label="${nextLabel}">▶️</button>`;
   o.innerHTML = `<div class="ce-hero">${heroKid}<div class="ce">${emoji}</div></div><h2>${shown}</h2>
     <div class="cstars">${Array.from({ length: Math.min(3, stars) }, (_, i) => `<span style="--i:${i}">⭐</span>`).join('')}</div>
-    <button class="tostages" aria-label="${backLabel}">🗺️</button>`;
+    <div class="ce-btns">${btns}</div>`;
   document.body.appendChild(o);
   Sound.tada(); Voice.say(say || title);
   FX.confetti(innerWidth / 2, innerHeight * .35, last ? 120 : 70);
   setTimeout(() => FX.confetti(innerWidth * .2, innerHeight * .3, 40), 400);
-  setTimeout(() => { const c = center($('.cstars', o)); if (c) Stars.add(c.x, c.y, Math.min(3, stars)); }, 700);
-  const go = () => {
-    if (!o.isConnected) return;
-    clearTimeout(o._timer);
-    o.remove();
-    if (App.overlay === o) App.overlay = null;
-    if (next != null) App.play(g, next);
-    else if (g && g.levels) App.open(g);
-    else App.menu();
-  };
-  o._timer = setTimeout(go, 2600);
-  $('.tostages', o).onclick = () => { Sound.tap(); clearTimeout(o._timer); o.remove(); if (App.overlay === o) App.overlay = null; if (g) App.open(g); else App.menu(); };
+  if (delta > 0) setTimeout(() => { const c = center($('.cstars', o)); if (c) Stars.add(c.x, c.y, delta); }, 700);
+  const dismiss = () => { if (!o.isConnected) return; o.remove(); if (App.overlay === o) App.overlay = null; };
+  const goNext = () => { dismiss(); if (next != null) App.play(g, next); else if (g && g.levels) App.open(g); else App.menu(); };
+  $('.tostages', o).onclick = () => { Sound.tap(); dismiss(); if (g) App.open(g); else App.menu(); };
+  const againBtn = $('.ce-again', o);
+  if (againBtn) againBtn.onclick = () => { Sound.tap(); dismiss(); again(); };
+  const nextBtn = $('.ce-next', o);
+  if (nextBtn) nextBtn.onclick = () => { Sound.tap(); goNext(); };
+  if (!again && !nextBtn) o._timer = setTimeout(goNext, 2600);
   App.overlay = o;
-  if (again) o._again = again;
 }
 
 /* ===== רישום משחקים ===== */

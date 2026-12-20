@@ -23,7 +23,7 @@ registerGame({
     const { NUM, OF } = DIFF;
     const lv = s.level || 0;
     const nRounds = [2, 2, 3, 3][lv];
-    const allPages = shuffle([...COLORING.PAGES]);
+    const allPages = shuffle(COLORING.PAGES.filter(p => !p.pack || packOpen(p.pack)));
     const PAGES = allPages.slice(0, nRounds), COUNTS = PAGES.map(() => [3, 4, 4, 5][lv]);
     const shift = lv >= 2 ? 1 : 4;
     const hintAfter = [10000, 14000, 18000, 22000][lv];
@@ -42,7 +42,7 @@ registerGame({
     }
     layout(); s.on(window, 'resize', layout);
 
-    let diffs = [], left = 0, idleT = 0, lastWrong = 0, busy = false;
+    let diffs = [], left = 0, idleT = 0, lastWrong = 0, busy = false; wrongs = 0;
     function svgOf(pg, fills, hidden) {
       let i = 0;
       const body = pg.svg.replace(/class="r"/g, () => { const k = i++; return `class="r" data-i="${k}" fill="${fills[k]}"${hidden.has(k) ? ' style="visibility:hidden"' : ''}`; });
@@ -59,7 +59,7 @@ registerGame({
       // מיקום כל אזור במסך (כולל הזזות transform), מתורגם לקואורדינטות 0-400 של הציור
       const sr = $('svg', pa).getBoundingClientRect(), sc = 400 / sr.width;
       // המסך עוד לא נפרש (רוחב 0, למשל מיד אחרי סיבוב או כשהמשחק נפתח ברקע) – מחכים רגע ומנסים שוב
-      if (sr.width < 10) { if ((start.sizeTries = (start.sizeTries || 0) + 1) < 50) s.later(start, 120); return; }
+      if (sr.width < 10) { if ((start.sizeTries = (start.sizeTries || 0) + 1) < 50) s.later(start, 120); else { start.sizeTries = 0; busy = false; return; } return; }
       start.sizeTries = 0;
       const regs = $$('.r', pa).map((r, k) => { const q = r.getBoundingClientRect(); const b = { x: (q.left - sr.left) * sc, y: (q.top - sr.top) * sc, width: q.width * sc, height: q.height * sc }; return { k, b, area: b.width * b.height }; });
       let cand = shuffle(regs.filter(r => r.area > 500 && r.area < 40000));

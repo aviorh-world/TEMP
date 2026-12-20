@@ -67,6 +67,7 @@ registerGame({
         (head && Math.hypot(p.x - head.x, p.y - head.y) < U * 3) ||
         rocks.some(r => Math.hypot(p.x - r.x, p.y - r.y) < r.r + U)
       ));
+      if (tries >= 60) { for (let gx = m; gx < W - m; gx += U) for (let gy = m; gy < H - m; gy += U) { if ((!head || Math.hypot(gx - head.x, gy - head.y) >= U * 3) && !rocks.some(r => Math.hypot(gx - r.x, gy - r.y) < r.r + U)) { p = { x: gx, y: gy }; break; } } }
       const last = eaten === GOAL - 1;
       fruit = { ...p, k: last ? SNAKE.GOLD : SNAKE.FRUIT[eaten % SNAKE.FRUIT.length], emo: FRUIT_EMO[eaten % FRUIT_EMO.length], born: t };
     }

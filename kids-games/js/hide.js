@@ -75,7 +75,6 @@ registerGame({
         }, 2600);
       } else if (a) {
         misses++;
-        if (misses >= 2) { const btn = $$('.hd-spot', scene).find(x => hid[+x.dataset.i] === target); if (btn) btn.classList.add('lv-hint'); }
         Voice.say([notMe(a), where(target)]);
         FX.burst(c.x, c.y, ['😄'], 3, 26);
         s.later(() => {
@@ -87,6 +86,7 @@ registerGame({
             const shuffled = shuffle([...animals]);
             idxs.forEach((j, k) => { hid[j] = shuffled[k]; const an = $$('.hd-spot', scene).find(x => +x.dataset.i === j); if (an) $('.hd-an', an).textContent = shuffled[k] ? shuffled[k][2] : ''; });
           }
+          if (misses >= 2) { $$('.lv-hint', scene).forEach(x => x.classList.remove('lv-hint')); const btn = $$('.hd-spot', scene).find(x => hid[+x.dataset.i] === target); if (btn) btn.classList.add('lv-hint'); }
         }, 2400);
       } else {
         Voice.say('אין כאן אף אחד');

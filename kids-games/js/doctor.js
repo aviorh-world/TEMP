@@ -123,8 +123,8 @@ registerGame({
     $('.dc', root).insertAdjacentHTML('afterbegin', `<div class="dc-wards">${GROUPS.map((g, i) => `<button data-i="${i}" class="${i === 0 ? 'on' : ''}">${g.e}</button>`).join('')}</div>`);
     $$('.dc-wards button', root).forEach(b => b.onclick = () => {
       // באמצע טיפול או פרידה לא מחליפים מחלקה, אחרת הטיימרים הישנים מסיימים את השלב בלי טיפול
-      if (busy || !cur) { Sound.tap(); return; }
-      Sound.pop(); const g = GROUPS[+b.dataset.i]; CASES = g.cases; ANIMALS = g.animals;
+      if (busy || !cur || step > 0) { Sound.tap(); return; }
+      Sound.pop(); const g = GROUPS[+b.dataset.i]; CASES = lv >= 2 ? g.cases : g.cases.filter(c => !c.hard); ANIMALS = g.animals;
       $$('.dc-wards button', root).forEach(x => x.classList.toggle('on', x === b));
       n = 0; hearts.forEach(h => h.classList.remove('on')); nextPatient();
     });

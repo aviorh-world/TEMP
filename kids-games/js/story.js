@@ -423,7 +423,7 @@ registerGame({
         if (Array.isArray(next)) {
           nextB.style.visibility = 'hidden';
           choices.innerHTML = next.map(([e, l, to]) => `<button class="st-ch" data-to="${to}"><span>${e}</span>${l}</button>`).join('');
-          $$('.st-ch', choices).forEach(b => b.onclick = () => { Sound.pop(); show(+b.dataset.to); });
+          let chBusy = false; $$('.st-ch', choices).forEach(b => b.onclick = () => { if (chBusy) return; chBusy = true; Sound.pop(); show(+b.dataset.to); });
         } else { choices.innerHTML = ''; nextB.style.visibility = next === 0 ? 'hidden' : ''; }
         sayPage();
         if (next === 0) {

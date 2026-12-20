@@ -62,7 +62,7 @@ registerGame({
       return `repeating-linear-gradient(180deg, ${sk.spec.c} 0 ${band}%, #fff ${band}% ${2 * band}%)`;
     }
     function paint() {
-      floor.innerHTML = '';
+      held = null; floor.innerHTML = '';
       const cols = socks.length > 8 ? 4 : 3;
       socks.forEach((sk, i) => {
         if (sk.gone) return;
@@ -90,6 +90,7 @@ registerGame({
       pair(held, i); held = null;
     }
     function pair(a, b) {
+      held = null;
       $$('.ld-sock', floor).forEach(el => el.classList.remove('lv-hint', 'on'));
       if (socks[a].spec.key !== socks[b].spec.key) {
         misses++;

@@ -81,7 +81,7 @@ registerGame({
         draggable(p, {
           onTap: () => { Voice.say(SHAPES[k].n); p.classList.remove('bounce'); void p.offsetWidth; p.classList.add('bounce'); },
           onDrop: (x, y) => {
-            const target = $$('.sil', board).find(e => !e.dataset.done && hit(e, x, y, 30));
+            const target = $$('.sil', board).filter(e => !e.dataset.done && hit(e, x, y, 30)).sort((a, b) => { const ca = center(a), cb = center(b); return Math.hypot(ca.x - x, ca.y - y) - Math.hypot(cb.x - x, cb.y - y); })[0];
             if (!target) return false;
             if (target.dataset.k !== k) {
               misses++; Sound.wrong(); target.classList.remove('shake'); void target.offsetWidth; target.classList.add('shake');

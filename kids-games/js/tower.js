@@ -58,7 +58,7 @@ registerGame({
     const meter = $('.tw-meter i', root), trophEl = $('.tw-trophies', root), starsEl = $('.tw-stars b', root);
     let W, H, DPR;
     const N = [24, 32, 40, 48][s.level || 0], TROPHY_EVERY = 8;
-    let plats = [], items = [], hero, cam = 0, dirHold = 0, t = 0, won = false, balloonT = 0, trophies = 0, starsN = 0, said = {}, parts = [];
+    let plats = [], items = [], hero, cam = 0, dirHold = 0, t = 0, won = false, balloonT = 0, trophies = 0, starsN = 0, said = {}, parts = [], collectedPlatI = new Set();
 
     function resize() {
       DPR = Math.min(2, window.devicePixelRatio || 1); W = wrap.clientWidth; H = wrap.clientHeight;
@@ -80,7 +80,7 @@ registerGame({
       }
       plats.push({ i: N + 1, x: 0, w: W, y: (N + 1) * GAP(), top: true });
       hero = { x: W / 2, y: 0, vx: 0, vy: V0(), squash: 1, dir: 1, last: plats[0] };
-      cam = 0; won = false; trophies = 0; starsN = 0; said = {}; starsEl.textContent = 0;
+      cam = 0; won = false; trophies = 0; starsN = 0; said = {}; collectedPlatI = new Set(); starsEl.textContent = 0;
       trophEl.innerHTML = Array.from({ length: N / TROPHY_EVERY }, () => '<i>🏆</i>').join('');
     }
     function rebuildOnResize() {
@@ -89,9 +89,10 @@ registerGame({
       if (won || !hero) { if (!hero) build(); return; }
       if (Math.abs(W - prevW) < 48 && Math.abs(H - prevH) < 90) return;
       const floorI = hero.last ? hero.last.i : 0;
-      const keepT = trophies, keepS = starsN, keepSaid = said;
+      const keepT = trophies, keepS = starsN, keepSaid = said, keepCollected = collectedPlatI;
       build();
-      trophies = keepT; starsN = keepS; said = keepSaid;
+      trophies = keepT; starsN = keepS; said = keepSaid; collectedPlatI = keepCollected;
+      items = items.filter(it => !collectedPlatI.has(it.p.i));
       starsEl.textContent = starsN;
       $$('i', trophEl).forEach((el, idx) => el.classList.toggle('on', idx < trophies));
       const p = plats.find(pl => pl.i === floorI) || plats[0];
@@ -151,6 +152,7 @@ registerGame({
       items = items.filter(it => {
         const ix = it.p.x + it.dx, iy = it.p.y + SZ() * .9;
         if (Math.hypot(ix - hero.x, iy - (hero.y + SZ() * .5)) > SZ() * .9) return true;
+        collectedPlatI.add(it.p.i);
         const [sx, sy2] = scr(ix, iy);
         if (it.kind === 'trophy') {
           trophies++; $$('i', trophEl)[trophies - 1]?.classList.add('on');

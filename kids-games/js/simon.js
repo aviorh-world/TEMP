@@ -100,11 +100,12 @@ registerGame({
         // ניסיון חוזר רך: הציפור מטה את הראש, הנכונה זוהרת, והרצף מתנגן שוב
         if (bonus) {
           busy = true;
+          const bc = center(p);
           p.classList.remove('huh'); void p.offsetWidth; p.classList.add('huh');
           Sound.tone(330, .3, { type: 'sine', vol: .09, to: 294 });
           const extra = seq.length - bonusStart;
           pads.forEach((q, k) => s.later(() => { q.classList.add('sing'); sing(k, 300); }, 300 + k * 180));
-          s.later(() => { FX.confetti(c.x, c.y, 40); Sound.tada(); }, 1200);
+          s.later(() => { FX.confetti(bc.x, bc.y, 40); Sound.tada(); FX.burst(bc.x, bc.y, ['⭐', '✨'], 10, 32); }, 1200);
           s.later(() => celebrate({ emoji: '🐦', title: extra ? `איזה זיכרון! בונוס: +${extra}` : 'איזה זיכרון!', stars: 3, again: () => App.restart() }), 2300);
           return;
         }

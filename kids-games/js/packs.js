@@ -15,7 +15,8 @@ const PACKS = {
 };
 function packOpen(id) {
   const p = PACKS[id];
-  if (!p || !p.premium) return true;
+  if (!p) return false;
+  if (!p.premium) return true;
   if (typeof Billing === 'undefined') return true;
   return Billing.allowsPremium();
 }

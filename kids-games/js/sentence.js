@@ -144,8 +144,8 @@ registerGame({
         s.later(openMic, 7000);
       };
       start.onclick = beginListen;
-      pic.onclick = () => { if (current !== job) return; Sound.init(); deafUntil = performance.now() + 1200; sayLine(text, .85); };
-      wordEl.onclick = () => { if (current !== job) return; Sound.init(); deafUntil = performance.now() + 1200; sayLine(text, .85); };
+      pic.onclick = () => { if (current !== job || root.dataset.micState === 'listening' || root.dataset.micState === 'connecting') return; Sound.init(); deafUntil = performance.now() + 1200; sayLine(text, .85); };
+      wordEl.onclick = () => { if (current !== job || root.dataset.micState === 'listening' || root.dataset.micState === 'connecting') return; Sound.init(); deafUntil = performance.now() + 1200; sayLine(text, .85); };
       wordEl.setAttribute('role', 'button'); wordEl.setAttribute('tabindex', '0'); wordEl.setAttribute('aria-label', tr('געי במילה כדי לשמוע אותה שוב.'));
       wordEl.onkeydown = event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); wordEl.click(); } };
     }

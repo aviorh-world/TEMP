@@ -53,17 +53,18 @@ registerGame({
     }
 
     function shell(cls) {
-      root.innerHTML = `<div class="tr ${cls}"><div class="tr-stage"></div><div class="tr-tray"><div class="tr-row r1"></div><div class="tr-row r2"></div></div></div>`;
+      root.innerHTML = `<div class="tr ${cls}" style="display:flex;flex-direction:column;max-height:100dvh;overflow:hidden"><div class="tr-stage" style="flex:1 1 0;min-height:0;overflow:hidden"></div><div class="tr-tray" style="flex:0 0 auto"><div class="tr-row r1"></div><div class="tr-row r2"></div></div></div>`;
       const stage = $('.tr-stage', root);
       const done = el('button', 'tb', '✅');
       done.setAttribute('aria-label', I18n.t('סיימתי'));
-      done.style.cssText = 'min-width:72px;min-height:56px;border-radius:18px;background:#fff;font-size:28px;margin:8px auto';
+      done.style.cssText = 'min-width:72px;min-height:56px;border-radius:18px;background:#fff;font-size:28px;margin:8px auto;flex:0 0 auto';
       done.onclick = () => {
+        if (root.dataset.baking) { Sound.tap(); return; }
         const fb = $('.tb.big', root);
         if (fb && fb.classList.contains('hide')) { Sound.boing(); Voice.say(cls === 'pizza' ? 'קודם נשים משהו על הפיצה' : 'קודם כדור גלידה!'); return; }
         feed(stage.innerHTML, cls === 'pizza' ? 'pizza' : 'ice');
       };
-      $('.tr', root).appendChild(done);
+      $('.tr-tray', root).appendChild(done);
       return { stage, r1: $('.r1', root), r2: $('.r2', root) };
     }
     function btn(row, html, c, fn, cls = '') {
@@ -137,11 +138,12 @@ registerGame({
       btn(r1, '🧀', '#ffc300', b => { st.cheese = true; st.cheeseNew = true; render(); Sound.pop(); Voice.say('גבינה!'); bump(b); });
       btn(r1, '🔥', '#ff8c1a', () => {
         if (st.baked || st.baking) { Sound.tap(); return; }
-        st.baking = true;
+        st.baking = true; root.dataset.baking = '1';
         const o = el('div', 'oven', '<span>🔥</span>'); stage.appendChild(o); Sound.whoosh(); Voice.say('אופים בתנור!');
-        s.later(() => { o.remove(); st.baked = true; st.baking = false; render(); Sound.ding(7); Sound.ding(12); Voice.say('דינג! הפיצה מוכנה!'); const c = center(stage); FX.burst(c.x, c.y, ['✨', '⭐'], 10, 34); }, 2200);
+        s.later(() => { o.remove(); st.baked = true; st.baking = false; delete root.dataset.baking; render(); Sound.ding(7); Sound.ding(12); Voice.say('דינג! הפיצה מוכנה!'); const c = center(stage); FX.burst(c.x, c.y, ['✨', '⭐'], 10, 34); }, 2200);
       });
       Object.entries(TOP).forEach(([k, [name, g]]) => btn(r2, `<svg viewBox="-20 -20 40 40" width="70%">${g}</svg>`, '#ffb347', b => {
+        if (st.baking || st.baked) { Sound.tap(); return; }
         if (st.tops.length > 60) { Sound.boing(); return; }
         newFrom = st.tops.length;
         for (let i = 0; i < 5; i++) {
@@ -152,7 +154,7 @@ registerGame({
         }
         render(); Sound.pop(); Voice.say(name); bump(b);
       }));
-      const feedBtn = btn(r1, '😋 להאכיל', '#1f8a4f', () => feed(stage.innerHTML, 'pizza'), 'big hide');
+      const feedBtn = btn(r1, '😋 להאכיל', '#1f8a4f', () => { if (st.baking) { Sound.tap(); return; } feed(stage.innerHTML, 'pizza'); }, 'big hide');
       render();
       Voice.say('רוטב, גבינה ותוספות, ואז לתנור!');
     }
@@ -162,6 +164,7 @@ registerGame({
       if ($('.feed', root)) return;
       Sound.chime();
       const f = el('div', 'feed');
+      f.style.cssText = 'max-height:100dvh;overflow:auto';
       f.innerHTML = `<div class="picker" style="background:transparent"><h3>מי יאכל? 🍽️</h3><div class="opts">
         ${[['bear', '🐻'], ['cat', '🐱'], ['bunny', '🐰'], ['panda', '🐼']].map(([k, e], i) => `<button class="opt" data-k="${k}" style="--c:#ffb347;--i:${i}"><span class="oe">${e}</span></button>`).join('')}</div></div>`;
       $('.tr', root).appendChild(f);

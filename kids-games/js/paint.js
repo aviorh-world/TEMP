@@ -62,7 +62,7 @@ registerGame({
     $$('.stk', root)[0].classList.add('on');
     setTool('pen');
 
-    const snap = () => { try { hist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 15) hist.shift(); } catch (e) {} };
+    const snap = () => { try { hist.push(ctx.getImageData(0, 0, cv.width, cv.height)); if (hist.length > 5) hist.shift(); } catch (e) {} };
     $('.undo', root).onclick = () => {
       Sound.tap(); const im = hist.pop(); if (!im) return;
       try {
@@ -73,7 +73,7 @@ registerGame({
     $('.trash', root).onclick = () => { Sound.whoosh(); snap(); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H); Voice.say('דף חדש'); };
     $('.done', root).onclick = () => {
       finishTries++;
-      const needC = lv === 1 ? 5 : 0, needS = lv === 2 ? 4 : 0;
+      const needC = lv === 1 ? 3 : 0, needS = lv === 2 ? 4 : 0;
       if (used.size < needC || stuck.n < needS) {
         if (finishTries < 2) {
           // בשלב המדבקות מנצנץ כפתור המדבקות, ובשלב הצבעים הצבעים

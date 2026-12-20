@@ -118,11 +118,11 @@ registerGame({
     }
     function sayHe(text, done) {
       const gen = speakGen;
-      Voice.say(text, () => { if (gen === speakGen && s.alive && done) done(); });
+      Voice.say(text, () => { if (gen === speakGen && s.alive && done) { if (s.paused) s.hold.push(done); else done(); } });
     }
     function sayForeign(text, rate, done) {
       const gen = speakGen;
-      Voice.foreign(text, SPEAK.code(), rate, () => { if (gen === speakGen && s.alive && done) done(); });
+      Voice.foreign(text, SPEAK.code(), rate, () => { if (gen === speakGen && s.alive && done) { if (s.paused) s.hold.push(done); else done(); } });
     }
     // הקריינות לפעמים לא מודיעה שסיימה (קול מכשיר שנתקע): ממשיכים אחרי זמן סביר בכל מקרה
     function sayThen(text, ms, done) {
@@ -193,8 +193,10 @@ registerGame({
       stopWord = SpeakFlow.runWord({
         teach(again, done) {
           hush();
-          if (again) sayForeign(text, .72, done);
-          else sayHe('תקשיבי למילה.', () => sayForeign(text, .72, done));
+          let gone = false;
+          const go = () => { if (gone) return; gone = true; done(); };
+          if (again) { sayForeign(text, .72, go); s.later(go, 5000); }
+          else sayHe('תקשיבי למילה.', () => { sayForeign(text, .72, go); s.later(go, 5000); });
         },
         prompt(done) {
           hush();

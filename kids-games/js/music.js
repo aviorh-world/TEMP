@@ -92,7 +92,7 @@ registerGame({
         const good = $$('.key', stage)[song.notes[pos]];
         if (good) good.classList.add('lv-hint');
         Voice.say('כמעט! הקליד שמנצנץ');
-        if (wrongs >= 3) { wrongs = 0; songTap(song.notes[pos], good, ev); }
+        if (wrongs >= 3) { wrongs = 0; const good2 = $$('.key', stage)[song.notes[pos]]; if (good2) { good2.classList.add('flash'); s.later(() => good2.classList.remove('flash'), 400); } Sound.tone(220 + song.notes[pos] * 60, .4, { type: 'triangle', vol: .15 }); }
         return;
       }
       wrongs = 0; pos++; mark();

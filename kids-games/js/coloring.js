@@ -143,7 +143,8 @@ registerGame({
         <div class="cp-bar"><div class="cp-pal">${PALETTE.map(([n, c], i) => `<button class="sw" data-i="${i}" style="--c:${c}" aria-label="${n}"></button>`).join('')}</div>
         <div class="cp-tools"><button class="tool erase" aria-label="מחק">🧽</button><button class="tool magic" aria-label="קסם">🪄</button><button class="tool fresh" aria-label="דף חדש">📄</button><button class="tool save" aria-label="שמור">💾</button><button class="tool done" aria-label="סיימתי">✅</button></div></div></div>`;
       const svg = $('svg.cp', root), regs = $$('.r', svg);
-      let color = PALETTE[0][1], erasing = false, won = regs.every(r => r.getAttribute('fill') !== '#ffffff');
+      let color = PALETTE[0][1], erasing = false, won = regs.every(r => r.getAttribute('fill') !== '#ffffff'), animTimers = [], magicBusy = false;
+      const clearAnim = () => { animTimers.forEach(t => clearTimeout(t)); animTimers = []; };
       const sws = $$('.sw', root);
       const pickSw = i => { sws.forEach((b, j) => b.classList.toggle('on', j === i)); $('.erase', root).classList.remove('on'); erasing = false; color = PALETTE[i][1]; };
       pickSw(0);
@@ -165,6 +166,7 @@ registerGame({
         }, 400);
       }
       svg.addEventListener('pointerdown', e => {
+        if (magicBusy) return;
         const r = e.target.closest('.r'); if (!r) return;
         Sound.init();
         const c = erasing ? '#ffffff' : color;
@@ -175,9 +177,9 @@ registerGame({
         checkDone();
       });
       $('.magic', root).onclick = () => {
-        Sound.sparkle(); Voice.say('קסם!');
-        regs.filter(r => r.getAttribute('fill') === '#ffffff').forEach((r, i) => s.later(() => paint(r, pick(PALETTE.slice(0, 11))[1]), i * 70));
-        s.later(() => { store(); checkDone(); }, regs.length * 70 + 100);
+        clearAnim(); magicBusy = true; Sound.sparkle(); Voice.say('קסם!');
+        regs.filter(r => r.getAttribute('fill') === '#ffffff').forEach((r, i) => animTimers.push(s.later(() => paint(r, pick(PALETTE.slice(0, 11))[1]), i * 70)));
+        animTimers.push(s.later(() => { magicBusy = false; store(); checkDone(); }, regs.length * 70 + 100));
       };
       $('.done', root).onclick = () => {
         // דף ריק עוד לא "סיימתי": מזכירים מה עושים במקום לתת כוכבים
@@ -187,9 +189,9 @@ registerGame({
       // דף חדש: מוחקים את הצבעים ומתחילים שוב (ציור שכבר נצבע כולו מקבל ניצנוץ על הכפתור)
       const fresh = $('.fresh', root);
       fresh.onclick = () => {
-        Sound.whoosh(); fresh.classList.remove('lv-hint');
-        regs.forEach((r, i) => s.later(() => r.setAttribute('fill', '#ffffff'), i * 30));
-        s.later(() => { store(); won = false; Voice.say('בחרי צבע ונגעי בציור'); }, regs.length * 30 + 60);
+        clearAnim(); Sound.whoosh(); fresh.classList.remove('lv-hint');
+        regs.forEach((r, i) => animTimers.push(s.later(() => r.setAttribute('fill', '#ffffff'), i * 30)));
+        animTimers.push(s.later(() => { store(); won = false; Voice.say('בחרי צבע ונגעי בציור'); }, regs.length * 30 + 60));
       };
       if (won) fresh.classList.add('lv-hint');
       $('.save', root).onclick = () => { Sound.coin(); saveSVG(svg, pg.name); Voice.say('איזה יופי!'); };
