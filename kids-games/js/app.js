@@ -120,13 +120,13 @@ const App = {
     } else this.play(g, 0);
   },
   /* מתחילים שלב שכבר נבחר. stop() מאפס את המשחק, לכן שומרים את הבחירה כאן. */
-  play(g, i) {
+  play(g, i, free) {
     if (g.levels && g.levels.length && Levels.paid(g, i)) {
       if (this.cur !== g || this.level != null) this.open(g);
       askGrownup(g);
       return;
     }
-    if (g.levels && g.levels.length && !Levels.unlocked(g, i)) {
+    if (!free && g.levels && g.levels.length && !Levels.unlocked(g, i)) {
       Sound.boing(); Voice.say('קודם השלב הקודם');
       if (this.cur !== g || this.level != null) this.open(g);
       return;
@@ -272,6 +272,9 @@ function splashKid(boy) {
   Gender.watch();
   Motion.init();
   setTimeout(() => Art.warm(), 1500);
+  // קישור ישיר למשחק, לבדיקות: #play-shop או #play-shop-2. משחק או שלב שלא נרכשו נשארים נעולים
+  const go = /^#play-([a-z]+)(?:-(\d))?$/.exec(location.hash), g = go && GAMES.find(x => x.id === go[1]);
+  if (g && Gender.chosen) { if (go[2] && Access.canPlay(g.id) && !Levels.paid(g, +go[2] - 1)) App.play(g, +go[2] - 1, true); else App.open(g); }
 })();
 
 function dismissGate() {
