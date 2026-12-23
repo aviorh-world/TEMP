@@ -212,9 +212,10 @@
 
 /* ---------- הדמות שמשתתפת במשחק עומדת בתוך הסצנה ---------- */
 .life-strip{background:none;overflow:visible}
-.fl{justify-content:center;gap:16px;padding-top:0}
+@media (orientation:portrait),(min-height:481px){.fl{justify-content:center;gap:16px;padding-top:0}}
 .fl .sh-dots,.mt .sh-dots{order:-1}
-.fl-scene{font-size:clamp(76px,19vmin,140px);background:none;padding:0;filter:drop-shadow(0 12px 10px rgba(90,40,90,.2))}
+@media (orientation:portrait),(min-height:481px){
+.fl-scene{font-size:clamp(76px,19vmin,140px);padding:0;filter:drop-shadow(0 12px 10px rgba(90,40,90,.2))}
 .fl-text{border-radius:26px;background:var(--panel);box-shadow:var(--lift);padding:14px 22px}
 .fl-o{padding:14px 14px 12px;border-radius:28px}
 .fl-o span{font-size:clamp(58px,14vmin,96px)}
@@ -228,6 +229,7 @@
 .spk-choices button{border-radius:34px;font-size:clamp(64px,18vmin,112px)}
 .spk-word{color:#4b3566}
 .spk-actions button,.ech-mic{box-shadow:0 2px 0 rgba(255,255,255,.9) inset,0 -5px 0 rgba(70,120,180,.16) inset,0 8px 16px rgba(58,38,96,.16)!important}
+}
 .sh-dots i,.spk-dots i,.sm-dots i,.mu-notes i{background:rgba(255,255,255,.85);box-shadow:0 2px 4px rgba(58,38,96,.2)}
 .sh-dots i.on,.spk-dots i.on,.sm-dots i.on,.mu-notes i.on{background:radial-gradient(circle at 36% 30%,#fff3b8,#ffc63d 70%);transform:scale(1.2);transition:transform .4s var(--spring)}
 
@@ -292,3 +294,8 @@
 .pr-shadow{z-index:0}
 .td-floor{margin-top:33vh}
 @media (prefers-reduced-motion:reduce){.ld-svg{animation:none!important}.ld-fly{animation-duration:.01s!important}}
+@media (orientation:landscape) and (max-height:560px){.mrn-tray button,.wx-tray button{width:76px;height:62px;font-size:42px;border-radius:20px}#game :is(.mrn-bar,.wx-bar){border-radius:28px 0 0 28px}.life-strip{height:84px}}
+.sl-bowl{font-size:clamp(110px,30vmin,190px);filter:drop-shadow(0 14px 10px rgba(90,40,10,.28))}
+.sl-in{bottom:52%;width:78%;font-size:.26em}
+.sl-need{font-size:clamp(28px,6.6vmin,40px)}
+.fl-scene{background:none}

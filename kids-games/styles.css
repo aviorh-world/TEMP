@@ -1057,7 +1057,7 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 
 /* laundry + stalls + clinic wards */
 
-@media (orientation:landscape) and (max-height:480px){.sp-stalls,.dc-wards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px;max-width:100%}
+.sp-stalls,.dc-wards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px;max-width:100%}
 .sp-stalls button,.dc-wards button{width:64px;height:64px;border-radius:20px;background:#fff;font-size:32px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
 .sp-stalls button.on,.dc-wards button.on{box-shadow:0 0 0 4px #ffb703,0 4px 0 rgba(0,0,0,.1)}
 .dc-emoji{font-size:min(30vh,56vw);line-height:1;filter:drop-shadow(0 8px 0 rgba(0,0,0,.08))}
@@ -1166,8 +1166,6 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .spk-slots i.on{background:#fff;box-shadow:0 6px 0 rgba(59,47,74,.12)}
 
 /* 🌅 בוקר טוב */
-@media (max-width:480px){
-/* 🌦️ מה לובשים */
 
 /* Keep the next action visible on short landscape screens. */
 @media (orientation:landscape) and (max-height:480px){
