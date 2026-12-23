@@ -267,8 +267,8 @@ registerGame({
         // רקע בשכבות
         for (let i = 0; i < 6; i++) { const x = ((i * 260 - cam * T * .2) % (W + 300) + W + 300) % (W + 300) - 200, y = H * (.1 + (i % 3) * .1), z = 120 + (i % 3) * 50; Art.put(ctx, Scenes.SP.cloud(), x, y, z, z / 2); }
         // גבעות ויער מאחור, זזים לאט יותר מהדמות
-        const hs = Scenes.SP.hills(LV.hill, Art.mix(LV.hill, '#1f6a4a', .3)), hh = Math.max(H * .5, 300), hw = hh * 2.128, hy = OY + ROWS * T * .97 - hh, off = (cam * T * .35) % hw;
-        for (let x = -off; x < W; x += hw - 1) Art.put(ctx, hs, x, hy, hw, hh);
+        const hs = Scenes.SP.hills(LV.hill, Art.mix(LV.hill, '#1f6a4a', .3)), hh = Math.max(H * .5, 300), hw = Math.floor(hh * 2.128), hy = OY + ROWS * T * .97 - hh, off = Math.round(cam * T * .35) % (hw - 3);
+        for (let x = -off; x < W; x += hw - 3) Art.put(ctx, hs, x, hy, hw, hh);
         ctx.fillStyle = Art.mix(LV.hill, '#1f6a4a', .3); ctx.fillRect(0, hy + hh - 2, W, H);   // הגבעה ממשיכה עד תחתית המסך, גם מאחורי הבורות
         ctx.save(); ctx.translate(0, OY);
         // אריחים

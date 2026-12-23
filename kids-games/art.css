@@ -244,7 +244,8 @@
 .ld{position:absolute;inset:0;display:flex;flex-direction:column}
 .ld-floor{position:relative;flex:1;margin-top:8px}
 .ld-rope{position:absolute;left:-4%;right:-4%;height:5px;margin-top:4px;border-radius:3px;background:linear-gradient(#fff,#d9cdb6);box-shadow:0 5px 5px rgba(50,60,110,.14)}
-.ld-sock{position:absolute;--sw:clamp(84px,24vw,140px);width:var(--sw);height:calc(var(--sw)*1.15);margin-left:calc(var(--sw)/-2);background:none;box-shadow:none;padding:0}
+.ld-floor{--sw:clamp(84px,24vw,140px)}
+.ld-sock{position:absolute;width:var(--sw);height:calc(var(--sw)*1.15);margin-left:calc(var(--sw)/-2);background:none;box-shadow:none;padding:0}
 .ld-sock:not(.dragging) .ld-svg{animation:ldSway 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.55s)}
 .ld-svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:45% 4%;filter:drop-shadow(0 9px 7px rgba(40,50,100,.2));pointer-events:none}
 @keyframes ldSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
@@ -254,7 +255,7 @@
 .ld-basket i{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font:700 24px/1 inherit;font-size:24px;font-style:normal;direction:ltr;background:var(--panel);box-shadow:var(--lift);border-radius:16px;padding:7px 14px;color:#5a4070}
 .ld-basket.bump{animation:spBoing .5s}
 .ld-fly{position:fixed;z-index:50;width:110px;height:126px;margin:-63px 0 0 -55px;pointer-events:none;animation:slFly .64s cubic-bezier(.4,0,.6,1) both}
-@media (orientation:landscape) and (max-height:480px){.ld-sock{--sw:clamp(60px,20vh,96px)}.ld-basket{position:absolute;bottom:0;inset-inline-end:8px;font-size:80px}}
+@media (orientation:landscape) and (max-height:480px){.ld-basket{position:absolute;bottom:0;inset-inline-end:8px;font-size:80px}}
 
 /* ---------- מחבואים ---------- */
 .hd-spot{width:clamp(64px,min(25vmin,26vh),170px)}
@@ -340,3 +341,13 @@
   .pr-tabs{flex-wrap:nowrap}.pr-tabs button{flex:1 1 0;min-width:0}
 }
 .pr-actions .done{display:grid;place-items:center}
+
+/* מסך שוכב ולא גבוה (טלפון על הצד, חלון נמוך): הכול נכנס בלי גלילה */
+@media (orientation:landscape) and (max-height:700px){
+  .td-floor{margin-top:4vh}.td-item{font-size:clamp(44px,12vh,76px)}
+  .fl{gap:1.6vh}.fl .fl-scene{height:auto;min-height:0;font-size:clamp(40px,13vh,96px);width:auto;padding:1vh 26px 2vh;border-width:6px;flex:0 0 auto}
+  .fl-text{padding:1.2vh 20px;font-size:clamp(16px,3.6vh,26px)}.fl-q{font-size:clamp(15px,3.2vh,22px)}
+  .fl-o{padding:1.2vh 14px}.fl-o span{font-size:clamp(38px,11vh,76px)}
+}
+@media (min-width:761px){.tr:not(.pizza) .tr-row .tb.tub{width:clamp(96px,17vmin,124px)}}
+@media (orientation:landscape){.scene[data-n=field] .sc-live{display:none}}

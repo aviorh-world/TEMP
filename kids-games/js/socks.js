@@ -68,8 +68,11 @@ registerGame({
     }
     function paint() {
       held = null; floor.innerHTML = '';
-      const cols = socks.length > 8 ? 4 : 3;
-      for (let r = 0; r < Math.ceil(socks.length / cols); r++) { const rope = el('i', 'ld-rope'); rope.style.top = ROW(r) + '%'; floor.appendChild(rope); }
+      // מסך רחב: יותר גרביים בכל חבל. הגודל נגזר מהמרווח בין החבלים, כדי ששורה לא תכסה שורה
+      const W = floor.clientWidth, H = floor.clientHeight, wide = W > H * 1.5;
+      const cols = wide ? (socks.length > 8 ? 6 : socks.length > 6 ? 4 : 6) : socks.length > 8 ? 4 : 3, rows = Math.ceil(socks.length / cols);
+      if (W && H) floor.style.setProperty('--sw', Math.max(54, Math.min(W * .74 / cols, (rows > 1 ? (ROW(1) - ROW(0)) / 100 * H : H * .8) / 1.22, 140)).toFixed(0) + 'px');
+      for (let r = 0; r < rows; r++) { const rope = el('i', 'ld-rope'); rope.style.top = ROW(r) + '%'; floor.appendChild(rope); }
       socks.forEach((sk, i) => {
         if (sk.gone) return;
         const b = el('button', 'ld-sock', face(sk)); b.style.setProperty('--i', i);
@@ -127,6 +130,9 @@ registerGame({
       return true;
     }
     paint();
+    // סיבוב המסך: מסדרים מחדש רק כשהמידות באמת השתנו
+    let size = floor.clientWidth + 'x' + floor.clientHeight;
+    s.on(window, 'resize', () => { const n = floor.clientWidth + 'x' + floor.clientHeight; if (n !== size) { size = n; paint(); } });
     Voice.say(['בואי נמצא זוג גרביים!', 'גררי גרב אל הזוג שלה']);
   }
 });
