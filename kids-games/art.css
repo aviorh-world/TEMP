@@ -107,7 +107,7 @@
 .shock{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0) 48%,rgba(255,255,255,.95) 56%,rgba(255,226,130,.7) 63%,transparent 70%);animation:shock .6s ease-out forwards}
 @keyframes shock{from{transform:scale(.2);opacity:1}to{transform:scale(2.1);opacity:0}}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:199}
-.celebrate{background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.97) 0 14%,rgba(255,240,250,.94) 46%,color-mix(in srgb,var(--c) 34%,rgba(255,220,240,.96)));overflow:hidden}
+.celebrate{background:radial-gradient(circle at 50% 38%,#fff 0 14%,#fff1fa 46%,color-mix(in srgb,var(--c) 34%,#ffdcf0));overflow:hidden}
 .celebrate::before{content:'';position:absolute;left:50%;top:38%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 40%,transparent) 0 11deg,transparent 11deg 22deg);-webkit-mask:radial-gradient(circle,#000 6%,transparent 46%);mask:radial-gradient(circle,#000 6%,transparent 46%);opacity:.6;animation:rays 26s linear infinite}
 @keyframes rays{to{transform:rotate(360deg)}}
 .celebrate>*{position:relative}
@@ -316,3 +316,18 @@
 #game .mt-opt.mt-wrong{box-shadow:0 0 0 4px #ff8a8a}
 #game .mu-tabs button.on{background:linear-gradient(#fff,#ffe0f1);box-shadow:0 0 0 4px #f15bb5,0 8px 16px rgba(180,30,120,.28)}
 .lt-bubble{flex:0 1 auto}
+
+/* מסך הסיום: כוכבים שנוחתים אחד אחרי השני, וכפתור המשך ברור */
+.celebrate .cstars{font-size:clamp(50px,13vmin,92px);letter-spacing:0;display:flex;align-items:flex-end;gap:.06em}
+.celebrate .cstars span{margin:0;animation:starLand .62s cubic-bezier(.25,1.5,.45,1) both;animation-delay:calc(.45s + var(--i)*.22s)}
+.celebrate .cstars span:nth-child(1){--r:-14deg}.celebrate .cstars span:nth-child(3){--r:14deg}
+.celebrate .cstars span:nth-child(2){font-size:1.3em;margin-bottom:.12em}
+@keyframes starLand{0%{opacity:0;transform:translateY(-70px) scale(2.1) rotate(-60deg)}55%{opacity:1}100%{opacity:1;transform:rotate(var(--r,0deg))}}
+.celebrate .ce-btns{align-items:center;gap:16px;margin-top:2vh}
+.celebrate .ce-next{width:132px;height:78px;border-radius:30px;background:linear-gradient(#7be3a4,#2fb36a);box-shadow:0 2px 0 rgba(255,255,255,.55) inset,0 -6px 0 rgba(0,70,30,.22) inset,0 12px 22px rgba(20,120,70,.36);display:grid;place-items:center}
+.celebrate .ce-next svg{width:44px;height:44px;filter:drop-shadow(0 2px 2px rgba(0,70,30,.3))}
+@media (orientation:landscape) and (max-height:480px){.celebrate .cstars{font-size:44px}.celebrate .ce-next{height:60px}}
+@media (prefers-reduced-motion:reduce){.celebrate .cstars span{animation:none}}
+.parent-box .lang-opts button{min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#f6f2fd;box-shadow:0 -3px 0 #e2d8f3 inset;line-height:1.2}
+.parent-box .lang-opts button span{line-height:1.1}
+.parent-box .lang-opts button.on{background:#fff;box-shadow:0 0 0 4px #7b61ff}
