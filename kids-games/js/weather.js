@@ -49,6 +49,9 @@ registerGame({
     const game = $('#game'); game.dataset.wx = day.id; s.cleanups.push(() => delete game.dataset.wx);
     const box = $('.wx-tray', root), actor = $('.wx-actor', root);
     box.innerHTML = trayItems.map(c => `<button type="button" data-id="${c.id}" aria-label="${I18n.t(c.n)}">${c.e}</button>`).join('');
+    // המגש שומר על הגובה גם כשבגדים יורדים ממנו, כדי שהדמות לא תקפוץ
+    const hold = () => { box.style.minHeight = ''; if (innerHeight > innerWidth) box.style.minHeight = box.offsetHeight + 'px'; };
+    hold(); s.on(window, 'resize', hold);
     function hint(force) {
       if (!need.length || (!force && misses < 2)) return;
       const b = $(`button[data-id="${need[0]}"]`, box);
