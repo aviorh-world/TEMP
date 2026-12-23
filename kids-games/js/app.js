@@ -352,7 +352,7 @@ function splashScene() {
       if (stars > 0) { totalStars += stars; gamesPlayed++; }
     });
     if (totalStars > 0) {
-      statsEl.innerHTML = `<div class="sp-stat">⭐ <b>${totalStars}</b> ${I18n.t('כוכבים')}</div><div class="sp-stat">🎮 <b>${gamesPlayed}</b> ${I18n.t('משחקים')}</div>`;
+      statsEl.innerHTML = `<div class="sp-stat">⭐ <b>${totalStars}</b> ${I18n.t('כוכבים')}</div><div class="sp-stat">🎮 ${gamesPlayed === 1 ? I18n.t('משחק אחד') : `<b>${gamesPlayed}</b> ${I18n.t('משחקים')}`}</div>`;
     }
   }
   if (sp._wired) return; sp._wired = true;   // נקראת שוב אחרי שינוי שם, בלי לחבר מאזינים פעמיים

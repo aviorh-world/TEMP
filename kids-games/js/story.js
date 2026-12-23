@@ -256,12 +256,12 @@ registerGame({
             if (sc !== 'moonb') items.forEach((e, i) => SD.emo(c, e, W * .64 + i * S * .2, y0 - S * .1 + Math.sin(t * 2.2 + i) * 6, S * .2));
           }
         } else {
-          const home = sc === 'kith' || sc === 'kite';
+          const home = sc === 'kith' || sc === 'kite', dry = home || sc === 'kitu';
           if (home) { SD.sky(c, W, H, '#8fd3ff', '#e6f7ff'); SD.sun(c, W * .84, H * .16, S * .07, t); } else SD.sky(c, W, H, '#8fa3bd', '#d5dfea');
           SD.clouds(c, W, H, t); SD.hills(c, W, H, G, home ? '#9be15d' : '#7fb069', home ? '#7dd87a' : '#6a9f58');
           SD.house(c, W * .76, G + H * .16, S * (home ? .5 : .36)); SD.tree(c, W * .14, G + H * .1, S * .42, t, 1); SD.flowers(c, W, H, H * .95, t);
           drawNoni(c, W * .32, y0, S * .22, { t, happy });
-          SD.emo(c, '🐱', W * .6, y0 - S * .1 + Math.sin(t * (home ? 4 : 1.6)) * S * .012, S * .22);
+          SD.emo(c, dry ? '🐱' : '😿', W * .6, y0 - S * .1 + Math.sin(t * (home ? 4 : 1.6)) * S * .012, S * .22);
           if (sc === 'kitu') SD.umbrella(c, W * .6, y0 - S * .34, S * .2, t);
           if (!home) SD.rain(c, W, H, t);
           if (sc === 'kitq') SD.qmarks(c, W * .32, y0 - S * .32, S, t);

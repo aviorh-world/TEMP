@@ -473,7 +473,7 @@ function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3,
   const heroKid = (typeof Life !== 'undefined') ? `<div class="ce-kid">${Life.kid({ pose: 'cheer', wear: '' })}</div>` : '';
   let btns = staged ? `<button class="tostages" aria-label="${backLabel}">🗺️</button>` : '<button class="tostages" aria-label="חזרה">🏠</button>';
   if (again) btns += `<button class="ce-again" aria-label="${againLabel}">🔁</button>`;
-  if (next != null) btns += `<button class="ce-next" aria-label="${nextLabel}">▶️</button>`;
+  if (next != null) btns += `<button class="ce-next" aria-label="${nextLabel}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15,9 L39,24 L15,39Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg></button>`;
   o.innerHTML = `<div class="ce-hero">${heroKid}<div class="ce">${emoji}</div></div><h2>${shown}</h2>
     <div class="cstars">${Array.from({ length: Math.min(3, stars) }, (_, i) => `<span style="--i:${i}">⭐</span>`).join('')}</div>
     <div class="ce-btns">${btns}</div>`;
