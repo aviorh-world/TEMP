@@ -59,8 +59,8 @@
 .sh-cloud,.lv-path .lv-cloud,.lv-path .lv-hills,.td-floor::before{display:none}
 
 /* ---------- לוחות תחתונים: כל המגשים נראים אותו דבר ---------- */
-#game :is(.rs-trays,.dc-tools,.sp-shelf,.tr-tray,.dg-food,.td-bins){background:linear-gradient(rgba(255,255,255,.86),rgba(255,255,255,.68));border-radius:32px 32px 0 0;box-shadow:0 2px 0 rgba(255,255,255,.95) inset,0 -10px 30px rgba(58,38,96,.13)}
-#game :is(.tray,.tb:not(.big),.food,.sp-item,.dc-tool,.sp-stalls button,.dc-wards button,.picker .opt,.fl-o,.mt-opt,.md-card){
+#game :is(.rs-trays,.dc-tools,.sp-shelf,.tr-tray,.dg-food,.td-bins,.mrn-bar,.wx-bar,.cp-bar){background:linear-gradient(rgba(255,255,255,.93),rgba(255,255,255,.84));border-radius:32px 32px 0 0;box-shadow:0 2px 0 rgba(255,255,255,.95) inset,0 -10px 30px rgba(58,38,96,.13)}
+#game :is(.mrn-tray button,.wx-tray button,.lt-ex button,.lt-ctrl button,.spk-choices button,.spk-pic,.hd-ask,.lt-let,.mu-tabs button,.st-ctrl>button,.st-ch,.tray,.tb:not(.big),.food,.sp-item,.dc-tool,.sp-stalls button,.dc-wards button,.picker .opt,.fl-o,.mt-opt,.md-card){
   background:radial-gradient(120% 90% at 50% 0,#fff 0 45%,color-mix(in srgb,var(--c,#b79af0) 13%,#fff));border:0;
   box-shadow:0 2px 0 #fff inset,0 -5px 0 color-mix(in srgb,var(--c,#b79af0) 26%,#fff) inset,0 7px 14px rgba(58,38,96,.17),0 2px 3px rgba(58,38,96,.1)}
 #game :is(.sp-stalls,.dc-wards) button.on{box-shadow:0 0 0 4px #ffb938,0 8px 16px rgba(180,110,0,.28);transform:translateY(-2px)}
@@ -193,3 +193,102 @@
 .sp-bk{font-size:min(17vh,34vw)}.sp-basket{margin-top:-4.5vh}.sp-reg{font-size:min(11vh,22vw);margin-top:-3vh}
 .sp-in{bottom:46%;font-size:clamp(30px,7.5vmin,46px)}
 .sp-bk,.sp-reg{filter:drop-shadow(0 8px 6px rgba(80,30,0,.28))}
+
+/* ---------- עולם מראש המסך: מכוניות, מגדל, הרפתקה, סיפורים ---------- */
+#game.bleed #groot{position:absolute;inset:0}
+#game.bleed>.scene{display:none}
+.bleed :is(.cr-hud,.tw-hud,.ad-hud){top:calc(var(--hb,66px) + 6px)}
+.bleed .ad-prog{top:calc(var(--hb,66px) + 58px)}
+@media (max-width:600px){.bleed .ad-prog{top:calc(var(--hb,66px) + 62px)}}
+.bleed .tw-meter{top:calc(var(--hb,66px) + 54px)}
+.bleed .picker{padding-top:calc(var(--hb,66px) + 8px)}
+.picker{scrollbar-width:none;overflow-x:hidden}.picker::-webkit-scrollbar{display:none}
+.cr-hud :is(.cr-gems,.cr-place,.cr-track),.tw-trophies,.tw-stars,.ad-hud span{background:var(--panel);box-shadow:var(--lift)}
+.cr-bar{height:10px;margin-top:-5px;border-radius:6px;background:#e7def5;box-shadow:0 2px 3px rgba(60,30,110,.16) inset}
+.ad-prog{background:rgba(255,255,255,.75);height:14px;border-radius:8px}
+.ad-prog i{background:linear-gradient(90deg,#ffe07a,#ff9a5a);box-shadow:0 2px 0 rgba(255,255,255,.6) inset}
+#game .cr .carpick{background:rgba(66,44,110,.42)}
+.carpick h3{color:#fff;text-shadow:0 3px 0 rgba(40,20,80,.35),0 6px 18px rgba(40,20,80,.4)}
+
+/* ---------- הדמות שמשתתפת במשחק עומדת בתוך הסצנה ---------- */
+.life-strip{background:none;overflow:visible}
+.fl{justify-content:center;gap:16px;padding-top:0}
+.fl .sh-dots,.mt .sh-dots{order:-1}
+.fl-scene{font-size:clamp(76px,19vmin,140px);background:none;padding:0;filter:drop-shadow(0 12px 10px rgba(90,40,90,.2))}
+.fl-text{border-radius:26px;background:var(--panel);box-shadow:var(--lift);padding:14px 22px}
+.fl-o{padding:14px 14px 12px;border-radius:28px}
+.fl-o span{font-size:clamp(58px,14vmin,96px)}
+.mt-ani{font-size:clamp(46px,12.5vmin,84px)}
+.mt-groups{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:14px}
+.mt-grp{background:rgba(255,255,255,.62);border-radius:28px;padding:10px 14px;max-width:44vw}
+.mt-num{background:var(--panel);box-shadow:var(--lift);border-radius:22px;padding:6px 16px}
+.mt-opt{border:0;padding:8px 18px;border-radius:26px}
+.mt-opt-pics{font-size:clamp(18px,4.6vmin,30px)}
+.spk-pic{border-radius:44px}
+.spk-choices button{border-radius:34px;font-size:clamp(64px,18vmin,112px)}
+.spk-word{color:#4b3566}
+.spk-actions button,.ech-mic{box-shadow:0 2px 0 rgba(255,255,255,.9) inset,0 -5px 0 rgba(70,120,180,.16) inset,0 8px 16px rgba(58,38,96,.16)!important}
+.sh-dots i,.spk-dots i,.sm-dots i,.mu-notes i{background:rgba(255,255,255,.85);box-shadow:0 2px 4px rgba(58,38,96,.2)}
+.sh-dots i.on,.spk-dots i.on,.sm-dots i.on,.mu-notes i.on{background:radial-gradient(circle at 36% 30%,#fff3b8,#ffc63d 70%);transform:scale(1.2);transition:transform .4s var(--spring)}
+
+/* ---------- ציפורים ---------- */
+.sm-branch{display:none}
+.sm-pad{transition:transform .35s var(--spring),opacity .3s}
+.sm.watch .sm-pad{opacity:.74}
+.sm.watch .sm-pad.sing,.sm-pad.sing{opacity:1;transform:scale(1.13)}
+.sm-pad .sm-bird{filter:drop-shadow(0 9px 7px rgba(30,70,40,.22))}
+
+/* ---------- גרביים על חבל ---------- */
+.ld{position:absolute;inset:0;display:flex;flex-direction:column}
+.ld-floor{position:relative;flex:1;margin-top:8px}
+.ld-rope{position:absolute;left:-4%;right:-4%;height:5px;margin-top:4px;border-radius:3px;background:linear-gradient(#fff,#d9cdb6);box-shadow:0 5px 5px rgba(50,60,110,.14)}
+.ld-sock{position:absolute;--sw:clamp(84px,24vw,140px);width:var(--sw);height:calc(var(--sw)*1.15);margin-left:calc(var(--sw)/-2);background:none;box-shadow:none;padding:0}
+.ld-sock:not(.dragging) .ld-svg{animation:ldSway 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.55s)}
+.ld-svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:45% 4%;filter:drop-shadow(0 9px 7px rgba(40,50,100,.2));pointer-events:none}
+@keyframes ldSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.ld-sock.on{outline:none}
+.ld-sock.on .ld-svg{animation:none;transform:scale(1.14) rotate(-3deg);filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 9px #fff) drop-shadow(0 12px 9px rgba(40,50,100,.3))}
+.ld-basket{position:relative;align-self:center;margin-bottom:max(8px,env(safe-area-inset-bottom));font-size:clamp(96px,27vmin,170px);line-height:1;filter:drop-shadow(0 12px 9px rgba(60,40,30,.25))}
+.ld-basket i{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font:700 24px/1 inherit;font-size:24px;font-style:normal;direction:ltr;background:var(--panel);box-shadow:var(--lift);border-radius:16px;padding:7px 14px;color:#5a4070}
+.ld-basket.bump{animation:spBoing .5s}
+.ld-fly{position:fixed;z-index:50;width:110px;height:126px;margin:-63px 0 0 -55px;pointer-events:none;animation:slFly .64s cubic-bezier(.4,0,.6,1) both}
+@media (orientation:landscape) and (max-height:480px){.ld-sock{--sw:clamp(60px,20vh,96px)}.ld-basket{position:absolute;bottom:0;inset-inline-end:8px;font-size:80px}}
+
+/* ---------- מחבואים ---------- */
+.hd-spot{width:clamp(64px,min(25vmin,26vh),170px)}
+.hd-cover{font-size:clamp(56px,min(22vmin,23vh),154px);filter:drop-shadow(0 8px 6px rgba(20,70,30,.2))}
+.hd-an{font-size:clamp(34px,min(14vmin,15vh),96px)}
+.hd-spot::after{background:radial-gradient(rgba(20,80,30,.32),transparent 70%);left:4%;right:4%;bottom:0;height:16%}
+
+/* ---------- מוזיקה ---------- */
+.mu-piano{padding:12px 12px 16px;border-radius:26px;background:linear-gradient(#6b46b8,#4a2d92);box-shadow:0 3px 0 rgba(255,255,255,.35) inset,0 16px 28px rgba(20,8,60,.4);box-sizing:border-box;gap:5px}
+.mu-piano .key{border-radius:6px 6px 18px 18px;background:linear-gradient(90deg,rgba(90,60,140,.16),transparent 16% 80%,rgba(90,60,140,.2)),linear-gradient(#fff 0 50%,color-mix(in srgb,var(--c) 55%,#fff) 50.5%,var(--c) 68%);box-shadow:0 -7px 0 color-mix(in srgb,var(--c) 72%,#30104a) inset,0 5px 9px rgba(20,8,60,.35)}
+.mu-piano .key .ke{font-size:clamp(34px,8.6vmin,64px);filter:drop-shadow(0 4px 4px rgba(40,10,70,.3))}
+.mu-drums .pad{background:radial-gradient(circle at 36% 26%,rgba(255,255,255,.85) 0 7%,transparent 24%),radial-gradient(circle,color-mix(in srgb,var(--c) 62%,#fff) 0 48%,var(--c) 62%,color-mix(in srgb,var(--c) 70%,#30104a) 78% 84%,#fff 85% 89%,color-mix(in srgb,var(--c) 60%,#30104a) 90%);box-shadow:0 12px 20px rgba(20,8,60,.4)}
+
+/* ---------- לוחות ציור, נקודות, הבדלים, פאזל ---------- */
+.df-svg .r,.df-svg .ln,.df-svg .ln path{stroke:#4a3a63;stroke-width:4}
+.df-p{border:6px solid #fff;border-radius:30px;box-shadow:0 14px 26px rgba(90,30,80,.2)}
+.df-panels{gap:18px}
+.dt-svg{background:radial-gradient(120% 90% at 50% 0,#fff,#eefbff);box-shadow:0 2px 0 #fff inset,0 16px 30px rgba(20,90,90,.18)}
+.dt-dot .d{filter:drop-shadow(0 3px 3px rgba(60,30,120,.3))}
+.pz-board{border-radius:26px;border:7px solid #fff;box-sizing:content-box;box-shadow:0 14px 28px rgba(20,80,60,.22)}
+.pz-piece{border-radius:16px;box-shadow:0 0 0 4px #fff,0 10px 16px rgba(40,40,90,.26)}.pz-piece canvas{border-radius:16px}
+.cp-stage svg,.pt-stage{box-shadow:0 0 0 7px #fff,0 16px 30px rgba(120,60,20,.18)}
+.tool,.stk{box-shadow:0 2px 0 #fff inset,0 -4px 0 rgba(120,90,170,.16) inset,0 5px 10px rgba(58,38,96,.16)}
+.tool.on,.stk.on{background:#ffe7f1;box-shadow:0 0 0 4px #ff70a6,0 6px 12px rgba(230,60,130,.25)}
+.lt-wc,.cp-grid .lt-wc,.cp-grid .cp-free{border-radius:30px;background:radial-gradient(120% 90% at 50% 0,#fff 0 50%,color-mix(in srgb,var(--gc) 14%,#fff));box-shadow:0 2px 0 #fff inset,0 -6px 0 color-mix(in srgb,var(--gc) 26%,#fff) inset,0 10px 18px rgba(58,38,96,.17)}
+.lt-ex button{padding:9px 6px 7px;border-radius:26px}.lt-ex span{font-size:2.1em}
+.lt-board canvas.lt-bg{box-shadow:0 2px 0 #fff inset,0 16px 30px rgba(60,40,140,.18)}
+.card3d .b::after{content:'';width:46%;aspect-ratio:1;background:url(art/em/2b50.webp) center/contain no-repeat;opacity:1;filter:drop-shadow(0 5px 5px rgba(60,20,90,.3))}
+
+/* ---------- סיפורים ---------- */
+.st-card{padding:12px}
+.st2-box{background:var(--panel);box-shadow:0 2px 0 #fff inset,0 12px 26px rgba(58,38,96,.26);border-radius:32px}
+
+/* ---------- בוקר ומזג אוויר ---------- */
+.mrn-tray button,.wx-tray button{width:clamp(84px,21vmin,124px);height:clamp(80px,19vmin,112px);border-radius:28px;font-size:clamp(46px,12.5vmin,72px)}
+.mrn-dots i.on{background:#ffc63d}
+.pr-shadow{z-index:0}
+.td-floor{margin-top:33vh}
+@media (prefers-reduced-motion:reduce){.ld-svg{animation:none!important}.ld-fly{animation-duration:.01s!important}}

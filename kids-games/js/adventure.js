@@ -269,6 +269,7 @@ registerGame({
         // גבעות ויער מאחור, זזים לאט יותר מהדמות
         const hs = Scenes.SP.hills(LV.hill, Art.mix(LV.hill, '#1f6a4a', .3)), hh = Math.max(H * .5, 300), hw = hh * 2.128, hy = OY + ROWS * T * .97 - hh, off = (cam * T * .35) % hw;
         for (let x = -off; x < W; x += hw - 1) Art.put(ctx, hs, x, hy, hw, hh);
+        ctx.fillStyle = Art.mix(LV.hill, '#1f6a4a', .3); ctx.fillRect(0, hy + hh - 2, W, H);   // הגבעה ממשיכה עד תחתית המסך, גם מאחורי הבורות
         ctx.save(); ctx.translate(0, OY);
         // אריחים
         const c0 = Math.max(0, Math.floor(cam) - 1), c1 = Math.min(M.L, Math.ceil(cam + W / T) + 1);
@@ -277,7 +278,7 @@ registerGame({
           const x = (c - cam) * T, y = r * T;
           if (v === 1) {
             if (!Art.put(ctx, Scenes.SP.ground(), x, y, T + 1, T + 1)) { ctx.fillStyle = '#c98552'; ctx.fillRect(x, y, T + 1, T + 1); }
-            if (r === ROWS - 1) { ctx.fillStyle = '#b87443'; ctx.fillRect(x, y + T, T + 1, H); }   // השורה התחתונה ממשיכה עד תחתית המסך
+            if (r === ROWS - 1) for (let yy = y + T; yy < H - OY; yy += T) if (!Art.put(ctx, Scenes.SP.ground(), x, yy, T + 1, T + 1)) { ctx.fillStyle = '#b87443'; ctx.fillRect(x, yy, T + 1, T + 1); }   // השורה התחתונה ממשיכה עד תחתית המסך
             if (r === 0 || !M.g[r - 1][c]) Art.put(ctx, Scenes.SP.turf(), x, y - T * .06, T + 1, T * .48);
           } else {
             Art.put(ctx, v === 2 ? Scenes.SP.block('p', '#ffc2e0', '#f0679f') : v === 3 ? Scenes.SP.block('y', '#ffe88a', '#f5ab2e') : Scenes.SP.block('g', '#efe8f8', '#b7a8cc'), x, y, T, T);

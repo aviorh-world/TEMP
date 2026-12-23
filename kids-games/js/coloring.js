@@ -108,7 +108,14 @@ const COLORING = (() => {
       <rect class="r" x="84" y="250" width="12" height="70"/><rect class="r" x="194" y="236" width="12" height="80"/><rect class="r" x="304" y="258" width="12" height="60"/>
       ${heart(40, 120, .8)}${heart(360, 140, .7)}` }
   ];
-  return { PAGES };
+  // צבעים טבעיים לכל ציור (לפי סדר האזורים), למשחקים שמציגים את הציור כבר צבוע
+  const INK = { r: '#ff4d4d', o: '#ff9f1c', y: '#ffd60a', l: '#9be15d', g: '#2ec27e', t: '#7fd8ff', b: '#3a86ff', p: '#9b5de5', k: '#ff70a6', n: '#a0612f', e: '#ffd6b8' };
+  const NATURAL = { butterfly: 'ookkppyyttoonerr', house: 'ytlnertnttngkyp', fish: 'tttegl' + 'rrroyye', flower: 'ygll' + 'kkkkkk' + 'yonr', icecream: 'oktyrbpgrkpk', car: 'yterttynnee',
+    cat: 'ooeeooo' + 'kkllkb', rainbow: 'yroygbpttkrkl', snowman: 'tttttbroyge', spring: 'ytl' + 'kkkkkky' + 'rrrrrry' + 'ppppppy' + 'gggkr' };
+  const SKY = { fish: '#d3f1ff', cat: '#fff0f6', icecream: '#fff0f6', butterfly: '#eafbe4', snowman: '#dcebff' };
+  const natural = id => [...(NATURAL[id] || '')].map(c => INK[c]);
+  const sky = id => SKY[id] || '#e8f6ff';
+  return { PAGES, natural, sky };
 })();
 
 registerGame({
@@ -120,7 +127,7 @@ registerGame({
     const saved = Store.get('coloring', {});
     const svgOf = (pg, fills, cls = '') => {
       let i = 0;
-      const body = pg.svg.replace(/class="r"/g, () => { const f = fills[i++] || '#ffffff'; return `class="r" data-i="${i - 1}" fill="${f}"`; });
+      const body = pg.svg.replace(/class="r"/g, () => { const f = fills[i++] || '#ffffff'; return `class="r" data-i="${i - 1}" fill="${f}"${f === '#ffffff' ? '' : ` style="fill:${Art.tone(f)}"`}`; });
       return `<svg class="cp ${cls}" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
     };
 
@@ -153,7 +160,7 @@ registerGame({
 
       const store = () => { saved[pg.id] = regs.map(r => r.getAttribute('fill')); Store.set('coloring', saved); };
       function paint(r, c) {
-        r.setAttribute('fill', c); r.classList.remove('popf'); void r.getBBox(); r.classList.add('popf');
+        r.setAttribute('fill', c); r.style.fill = c === '#ffffff' ? '' : Art.tone(c); r.classList.remove('popf'); void r.getBBox(); r.classList.add('popf');
       }
       function checkDone() {
         const full = regs.every(r => r.getAttribute('fill') !== '#ffffff');
@@ -190,7 +197,7 @@ registerGame({
       const fresh = $('.fresh', root);
       fresh.onclick = () => {
         clearAnim(); Sound.whoosh(); fresh.classList.remove('lv-hint');
-        regs.forEach((r, i) => animTimers.push(s.later(() => r.setAttribute('fill', '#ffffff'), i * 30)));
+        regs.forEach((r, i) => animTimers.push(s.later(() => { r.setAttribute('fill', '#ffffff'); r.style.fill = ''; }, i * 30)));
         animTimers.push(s.later(() => { store(); won = false; Voice.say('בחרי צבע ונגעי בציור'); }, regs.length * 30 + 60));
       };
       if (won) fresh.classList.add('lv-hint');

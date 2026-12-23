@@ -435,7 +435,9 @@ function makeScope() {
     const loop = now => {
       if (!s.alive) return;
       if (s.paused) { last = now; s.raf = requestAnimationFrame(loop); return; }
-      const dt = Math.min(.05, (now - last) / 1000); last = now; fn(dt, now); s.raf = requestAnimationFrame(loop);
+      // הזמן של הפריים הראשון יכול להיות מעט לפני הרגע שבו ביקשנו אותו: זמן שלילי שבר ציורים והקפיא את המשחק
+      const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+      s.raf = requestAnimationFrame(loop); fn(dt, now);
     };
     s.raf = requestAnimationFrame(loop);
   };

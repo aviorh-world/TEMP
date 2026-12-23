@@ -52,25 +52,30 @@ registerGame({
     const goal = spec.length;
     let socks = shuffle(spec.flatMap((c, i) => [{ spec: c, id: i + 'a' }, { spec: c, id: i + 'b' }]));
     let held = null, found = 0, misses = 0;
-    root.innerHTML = `<div class="ld"><h3>🧦</h3><div class="ld-floor"></div><div class="ld-basket">🧺 <b>0</b>/${goal}</div></div>`;
+    root.innerHTML = `<div class="ld"><div class="ld-floor"></div><div class="ld-basket"><span>🧺</span><i><b>0</b>/${goal}</i></div></div>`;
     const floor = $('.ld-floor', root), count = $('.ld-basket b', root);
+    // גרב מצויר, תלוי באטב על חבל. מספר הפסים באמת נראה עליו (2 רחבים מול 4 צרים), כדי שהשלב יהיה פתיר
+    let uid = 0;
     function face(sk) {
-      // מספר הפסים באמת נראה על הגרב (2 פסים רחבים מול 4 צרים), כדי שהשלב יהיה פתיר
-      const n = sk.spec.stripes;
-      if (!n) return sk.spec.c;
-      const band = 100 / (2 * n);
-      return `repeating-linear-gradient(180deg, ${sk.spec.c} 0 ${band}%, #fff ${band}% ${2 * band}%)`;
+      const { c, stripes: n, mark } = sk.spec, id = 'sk' + (++uid), dark = Art.mix(c, '#4a1e5a', .22);
+      const shape = 'M28,14 H68 V60 Q68,70 78,77 L90,86 Q102,97 92,110 Q81,122 64,113 L37,97 Q28,91 28,79Z';
+      const bands = n ? Array.from({ length: n }, (_, k) => { const h = 92 / (2 * n); return `<rect x="10" y="${(30 + h * (2 * k + .5)).toFixed(1)}" width="100" height="${h.toFixed(1)}" fill="#fff" opacity=".92"/>`; }).join('') : '';
+      const pic = !mark ? '' : Art.url(mark) ? Art.svg(mark, 48, 56, 32) : `<text x="48" y="58" font-size="34" text-anchor="middle" dominant-baseline="central" fill="#fff">${mark}</text>`;
+      return `<svg class="ld-svg" viewBox="0 0 110 126" aria-hidden="true"><clipPath id="${id}"><path d="${shape}"/></clipPath>
+        <path d="${shape}" style="fill:${Art.tone(c)}"/><g clip-path="url(#${id})">${bands}<path d="M84,74 Q70,92 78,122 L112,122 V70Z" fill="${dark}" opacity=".55"/><path d="M26,72 Q46,74 44,104 L22,100Z" fill="${dark}" opacity=".4"/><path d="M32,14 h8 V74 h-8Z" fill="#fff" opacity=".28"/></g>
+        <rect x="23" y="8" width="50" height="20" rx="9" style="fill:${Art.tone(Art.mix(c, '#ffffff', .45))}"/>${pic}
+        ${[34, 58].map(x => `<rect x="${x - 4}" y="-6" width="8" height="26" rx="3.5" fill="#e2ab6c"/><rect x="${x - 4}" y="4" width="8" height="4" fill="#a66f3c"/>`).join('')}</svg>`;
     }
     function paint() {
       held = null; floor.innerHTML = '';
       const cols = socks.length > 8 ? 4 : 3;
+      for (let r = 0; r < Math.ceil(socks.length / cols); r++) { const rope = el('i', 'ld-rope'); rope.style.top = ROW(r) + '%'; floor.appendChild(rope); }
       socks.forEach((sk, i) => {
         if (sk.gone) return;
-        const b = el('button', 'ld-sock', `<span>${sk.spec.mark || '🧦'}</span>`);
-        b.style.background = face(sk);
+        const b = el('button', 'ld-sock', face(sk)); b.style.setProperty('--i', i);
         // מרכז כל עמודה, והגרב ממורכזת עליו (margin שלילי ב-CSS), כך שהרשת באמצע המסך
         b.style.left = ((i % cols) + 0.5) * (100 / cols) + '%';
-        b.style.top = (8 + Math.floor(i / cols) * 28) + '%';
+        b.style.top = ROW(Math.floor(i / cols)) + '%';
         b.dataset.i = i;
         floor.appendChild(b);
         draggable(b, {
@@ -83,6 +88,7 @@ registerGame({
         });
       });
     }
+    const ROW = r => 5 + r * (socks.length > 8 ? 30 : 34);
     function pickSock(i, b) {
       Sound.tap();
       if (held == null) { held = i; b.classList.add('on'); return; }
@@ -106,9 +112,18 @@ registerGame({
       socks[a].gone = socks[b].gone = true;
       found++; count.textContent = found;
       Sound.chime(); Voice.say('מצאת זוג!');
-      const c = center(floor); FX.burst(c.x, c.y, ['🧦', '✨'], 8, 30); Stars.add(c.x, c.y, 1);
+      // הזוג עף אל הסל
+      const bk = $('.ld-basket', root), to = center(bk);
+      [a, b].forEach((n, k) => {
+        const from = $(`.ld-sock[data-i="${n}"]`, floor); if (!from) return;
+        const p = center(from), fly = el('span', 'ld-fly', face(socks[n]));
+        fly.style.left = p.x + 'px'; fly.style.top = p.y + 'px'; fly.style.animationDelay = k * .09 + 's';
+        fly.style.setProperty('--dx', (to.x - p.x) + 'px'); fly.style.setProperty('--dy', (to.y - p.y) + 'px');
+        FX.layer.appendChild(fly); setTimeout(() => fly.remove(), 760);
+      });
+      s.later(() => { bk.classList.remove('bump'); void bk.offsetWidth; bk.classList.add('bump'); FX.burst(to.x, to.y - 20, ['✨', '⭐'], 8, 30); Stars.add(to.x, to.y, 1); }, 620);
       paint();
-      if (found === goal) s.later(() => celebrate({ emoji: '🧺', title: 'כל הגרביים בזוגות!', stars: 3, again: () => App.restart() }), 700);
+      if (found === goal) s.later(() => celebrate({ emoji: '🧺', title: 'כל הגרביים בזוגות!', stars: 3, again: () => App.restart() }), 1500);
       return true;
     }
     paint();

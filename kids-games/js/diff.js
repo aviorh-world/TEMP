@@ -45,15 +45,15 @@ registerGame({
     let diffs = [], left = 0, idleT = 0, lastWrong = 0, busy = false; wrongs = 0;
     function svgOf(pg, fills, hidden) {
       let i = 0;
-      const body = pg.svg.replace(/class="r"/g, () => { const k = i++; return `class="r" data-i="${k}" fill="${fills[k]}"${hidden.has(k) ? ' style="visibility:hidden"' : ''}`; });
-      return `<svg class="cp df-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="400" fill="#fffaf2"/>${body}</svg>`;
+      const body = pg.svg.replace(/class="r"/g, () => { const k = i++; return `class="r" data-i="${k}" fill="${fills[k]}" style="fill:${Art.tone(fills[k])}${hidden.has(k) ? ';visibility:hidden' : ''}"`; });
+      return `<svg class="cp df-svg" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg"><rect width="400" height="400" fill="${COLORING.sky(pg.id)}"/>${body}</svg>`;
     }
 
     function start() {
       busy = true;
       const pg = PAGES[round], n = COUNTS[round];
       const nReg = (pg.svg.match(/class="r"/g) || []).length;
-      const fills = Array.from({ length: nReg }, (_, k) => COLS[(k * 5 + round * 3) % COLS.length]);
+      const nat = COLORING.natural(pg.id), fills = Array.from({ length: nReg }, (_, k) => nat[k] || COLS[(k * 5 + round * 3) % COLS.length]);
       pa.innerHTML = svgOf(pg, fills, new Set());
       // בוחרים אזורים בגודל סביר (לא רקע ענק ולא נקודה זעירה) ומשנים אותם בתמונה השנייה
       // מיקום כל אזור במסך (כולל הזזות transform), מתורגם לקואורדינטות 0-400 של הציור
