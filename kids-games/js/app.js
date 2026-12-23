@@ -88,12 +88,22 @@ const App = {
     name.className = 'gt-name';
     name.textContent = g.emoji + ' ' + g.name;
     el.appendChild(name);
+    this.fitTitle();
     if (step && step.name && step.name !== g.name) {
       const lv = document.createElement('span');
       lv.className = 'gt-lv';
       lv.textContent = I18n.t(step.name);
       el.appendChild(lv);
     }
+  },
+  // שם ארוך (בעיקר בספרדית, ובטלפון צר) יורד לשתי שורות קטנות במקום להיחתך. נמדד אחרי שהתרגום נכנס
+  fitTitle() {
+    requestAnimationFrame(() => {
+      const name = $('#gtitle .gt-name');
+      if (!name) return;
+      name.classList.remove('long');
+      if (name.scrollWidth > name.clientWidth + 1) name.classList.add('long');
+    });
   },
   /* כפתורי הפס העליון: במסך השלבים אין מה להתחיל מחדש או לעצור, והפסקה נחוצה רק במשחקים שרצים לבד */
   PAUSABLE: new Set(['cars', 'tower', 'adventure', 'snake', 'balloons', 'fishing', 'salad']),
@@ -102,7 +112,7 @@ const App = {
     const game = $('#game');
     game.classList.toggle('bleed', ['cars', 'tower', 'adventure', 'story'].includes(id));
     const set = () => game.style.setProperty('--hb', ($('.gbar', game).offsetHeight || 66) + 'px');
-    requestAnimationFrame(set); if (!this._hb) { this._hb = true; addEventListener('resize', set); }
+    requestAnimationFrame(set); if (!this._hb) { this._hb = true; addEventListener('resize', () => { set(); this.fitTitle(); }); }
   },
   bar(playing) {
     $('#restart').hidden = !playing;
@@ -336,7 +346,7 @@ function splashScene() {
   const greetEl = $('#spGreeting');
   if (greetEl) {
     const name = ChildName.get(I18n.lang);
-    greetEl.textContent = '👋 ' + I18n.t('שלום');
+    greetEl.textContent = '👋 ' + (I18n.lang === 'es' ? '¡' : '') + I18n.t('שלום');
     if (name) {
       const b = el('b'); b.dataset.raw = '1'; b.dir = 'auto'; b.textContent = name;
       greetEl.append(' ', b);

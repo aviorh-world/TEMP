@@ -49,7 +49,7 @@ registerGame({
         <div class="cr-gems">💎 <b>0</b></div><div class="cr-light"><i></i><i></i><i></i></div></div>
       <div class="cr-msg"></div><div class="cr-count"></div>
       <button class="cr-btn cr-left" aria-label="שמאלה">⬅️</button><button class="cr-btn cr-right" aria-label="ימינה">➡️</button>
-      <div class="cr-pedals"><button class="cr-stop">✋<span>עצור</span></button><button class="cr-go">🚀<span>מהר!</span></button></div>
+      <div class="cr-pedals"><button class="cr-stop">✋<span>עצור</span></button><button class="cr-go">🚀<span>${I18n.lang === 'es' ? '¡Más rápido!' : 'מהר!'}</span></button></div>
     </div>`;
     const wrap = $('.cr', root), cv = $('canvas', root), ctx = cv.getContext('2d');
     const gemsEl = $('.cr-gems', root), lightEl = $('.cr-light', root), msgEl = $('.cr-msg', root), countEl = $('.cr-count', root);
