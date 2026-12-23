@@ -331,3 +331,12 @@
 .parent-box .lang-opts button{min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#f6f2fd;box-shadow:0 -3px 0 #e2d8f3 inset;line-height:1.2}
 .parent-box .lang-opts button span{line-height:1.1}
 .parent-box .lang-opts button.on{background:#fff;box-shadow:0 0 0 4px #7b61ff}
+.parent-box .lang-opts{display:flex}
+
+/* הנסיכה: במסך לאורך היא מקבלת יותר מקום מהלוח */
+@media (orientation:portrait){
+  .pr .pr-stage{flex:1 1 0}
+  #game .pr-panel{flex:0 0 max(44%,340px)}
+  .pr-tabs{flex-wrap:nowrap}.pr-tabs button{flex:1 1 0;min-width:0}
+}
+.pr-actions .done{display:grid;place-items:center}

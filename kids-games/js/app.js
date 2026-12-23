@@ -466,7 +466,7 @@ function buyButtons(host, onOwned) {
   function done() {
     if (finished) return; finished = true;
     document.removeEventListener('kg-billing-change', update);
-    msg.textContent = I18n.t('המשחקים פתוחים') + ' 🎉'; buy.disabled = true;
+    msg.textContent = I18n.t('המשחקים פתוחים') + ' 🎉'; buy.disabled = true; buy.style.display = 'none'; if (restore) restore.style.display = 'none';
     setTimeout(onOwned, 700);
   }
   document.addEventListener('kg-billing-change', update);

@@ -164,7 +164,7 @@ registerGame({
     const goalSt = goal ? Object.assign({}, def, goal) : null;
     root.innerHTML = `<div class="pr"><div class="pr-stage"></div><div class="pr-panel">
       <div class="pr-tabs"></div><div class="pr-opts"></div>
-      <div class="pr-actions"><button class="rand">🎲</button><button class="magic">✨ קסם</button><button class="done" aria-label="סיימתי">✅</button></div></div></div>`;
+      <div class="pr-actions"><button class="rand">🎲</button><button class="magic">✨ קסם</button><button class="done" aria-label="סיימתי"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><path d="M10,25 L20,35 L39,13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>`;
     const stage = $('.pr-stage', root), opts = $('.pr-opts', root), tabsEl = $('.pr-tabs', root);
     let tab = 'dress';
 
