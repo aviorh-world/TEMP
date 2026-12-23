@@ -318,6 +318,7 @@ function parentGate(onPass, onCancel = () => {}) {
 function splashScene() {
   const sp = $('#splash'), kid = $('#spKid');
   if (!sp || !kid) return;
+  Scenes.set(sp, 'home');
   kid.innerHTML = splashKid(Gender.boy);
   // ברכה: עם שם רק אם מבוגר הזין שם באזור ההורים. בלי שם הברכה כללית.
   const greetEl = $('#spGreeting');

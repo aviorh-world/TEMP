@@ -173,3 +173,13 @@
 .fi-pond{background:none!important;box-shadow:none!important;margin:0!important;border-radius:0!important}
 #game .fi{background:none}
 @media (prefers-reduced-motion:reduce){.fi-tail,.fi-fin{animation:none}}
+
+/* ---------- מסך הפתיחה ---------- */
+.sg ellipse:first-of-type{opacity:1}
+#go{border-radius:34px;padding:2.4vmin 7vmin;font-weight:700;background:radial-gradient(90% 90% at 50% -20%,rgba(255,255,255,.65),transparent 60%),linear-gradient(#ff8fb8,#f2487f);box-shadow:0 3px 0 rgba(255,255,255,.55) inset,0 -7px 0 rgba(140,0,60,.24) inset,0 14px 26px rgba(214,40,110,.4);text-shadow:0 2px 0 rgba(150,10,70,.4)}
+#go::before,#go::after{display:none}
+.title{font-weight:700}
+.title span{text-shadow:0 .06em 0 #fff,.05em 0 0 #fff,-.05em 0 0 #fff,0 -.05em 0 #fff,.035em .035em 0 #fff,-.035em -.035em 0 #fff,0 .16em .12em rgba(40,40,100,.25)}
+.sp-greeting,.sp-stat,.sp-music{background:var(--panel);border:0;box-shadow:var(--lift);backdrop-filter:none;-webkit-backdrop-filter:none}
+.td-floor{margin-top:26vh}
+.td-item{font-size:clamp(58px,15vmin,92px)}
