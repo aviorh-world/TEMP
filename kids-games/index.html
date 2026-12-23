@@ -54,17 +54,31 @@
     <i class="sp-mote" style="--x:44%;--d:21s;--o:-8s"></i><i class="sp-mote" style="--x:61%;--d:26s;--o:-19s"></i>
     <i class="sp-mote" style="--x:76%;--d:20s;--o:-11s"></i><i class="sp-mote" style="--x:90%;--d:24s;--o:-5s"></i>
     <svg class="sp-hills" viewBox="0 0 1000 300" preserveAspectRatio="none">
-      <path class="h1" d="M-60,170 C120,90 260,120 400,150 C560,185 700,95 860,110 C950,118 1010,140 1060,150 V300 H-60Z" fill="#e3d6fa"/>
+      <path class="h1" d="M-60,170 C120,90 260,120 400,150 C560,185 700,95 860,110 C950,118 1010,140 1060,150 V300 H-60Z" fill="#d6c8f0"/>
       <path class="h2" d="M-60,215 C140,160 300,190 470,205 C640,220 760,165 1060,190 V300 H-60Z" fill="#c9edd6"/>
       <path class="h3" d="M-60,255 C180,225 360,250 520,248 C700,246 850,228 1060,240 V300 H-60Z" fill="#addfbd"/>
     </svg>
     <div class="sp-flowers"><i style="--x:8%;--c:#ff9fc0"></i><i style="--x:19%;--c:#ffd36e"></i><i style="--x:33%;--c:#b7a6ff"></i><i style="--x:68%;--c:#ff9fc0"></i><i style="--x:81%;--c:#8fd3ff"></i><i style="--x:93%;--c:#ffd36e"></i></div>
+    <i class="sp-sparkle" style="top:15%;left:12%;--sz:6px;--clr:#ffd6e7;--d:2.5s;--dl:0s"></i>
+    <i class="sp-sparkle" style="top:28%;right:10%;--sz:5px;--clr:#d6e8ff;--d:3.2s;--dl:.8s"></i>
+    <i class="sp-sparkle" style="top:55%;left:6%;--sz:4px;--clr:#ffe4b5;--d:2.8s;--dl:.4s"></i>
+    <i class="sp-sparkle" style="top:40%;right:5%;--sz:7px;--clr:#e0d0ff;--d:3.5s;--dl:1.2s"></i>
+    <i class="sp-sparkle" style="top:68%;left:18%;--sz:5px;--clr:#ffd6e7;--d:3s;--dl:1.8s"></i>
+    <i class="sp-sparkle" style="top:22%;left:40%;--sz:4px;--clr:#c8e8ff;--d:2.6s;--dl:.6s"></i>
+    <i class="sp-bubble" style="left:8%;width:14px;height:14px;--d:12s;--dl:0s"></i>
+    <i class="sp-bubble" style="left:28%;width:9px;height:9px;--d:14s;--dl:3s"></i>
+    <i class="sp-bubble" style="left:55%;width:11px;height:11px;--d:11s;--dl:5s"></i>
+    <i class="sp-bubble" style="left:78%;width:13px;height:13px;--d:13s;--dl:1s"></i>
+    <i class="sp-bubble" style="left:42%;width:7px;height:7px;--d:15s;--dl:7s"></i>
+    <i class="sp-bubble" style="left:90%;width:10px;height:10px;--d:10s;--dl:4s"></i>
   </div>
   <button class="sp-music icon-btn" data-music aria-label="מוזיקה" aria-pressed="true">🎵</button>
+  <div class="sp-greeting" id="spGreeting"></div>
   <h1 class="title" id="title"></h1>
   <div class="sp-stage">
     <div class="sp-kid" id="spKid"></div>
   </div>
+  <div class="sp-stats" id="spStats"></div>
   <button id="go"><b>▶</b> בואי נשחק!</button>
 </div>
 
@@ -79,7 +93,8 @@
     <div class="pill" id="mstars">⭐ <b>0</b></div>
   </div>
   <div class="cats" id="cats"></div>
-  <div class="tiles" id="tiles"></div>
+  <div id="featured"></div>
+  <div id="tileArea"></div>
 </div>
 
 <!-- משחק -->

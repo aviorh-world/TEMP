@@ -19,23 +19,69 @@ const App = {
     this.stop();
     this.show('menu');
     this.paintCats();
-    const t = $('#tiles'); t.innerHTML = '';
+    // Featured game of the day
+    const feat = $('#featured');
+    if (feat) {
+      feat.innerHTML = '';
+      if (this.cat === 'all' || !CATS.find(c => c.id === this.cat)?.ids) {
+        const day = Math.floor(Date.now() / 86400000);
+        const playable = GAMES.filter(g => !g.hidden && Access.canPlay(g.id));
+        if (playable.length) {
+          const fg = playable[day % playable.length];
+          const fc = el('div', 'featured');
+          fc.innerHTML = `<div class="featured-shimmer"></div><div class="featured-inner"><span class="featured-emoji">${fg.emoji}</span><div class="featured-info"><div class="featured-badge">⭐ ${I18n.t('משחק היום')}</div><div class="featured-title">${fg.name}</div><div class="featured-sub">${fg.say || fg.name}</div></div></div><button class="featured-play">▶</button>`;
+          fc.onclick = () => { Sound.init(); Sound.pop(); this.open(fg); };
+          feat.appendChild(fc);
+          I18n.touch(fc);
+        }
+      }
+    }
+    // Tiles
+    const area = $('#tileArea') || $('#tiles');
+    area.innerHTML = '';
     const cat = CATS.find(c => c.id === this.cat) || CATS[0];
-    // משחק עם hidden נפתח מתוך משחק אחר (ציור מתוך דפי צביעה, בוקר טוב ומה לובשים מתוך היום שלי)
-    const list = GAMES.filter(g => !g.hidden && (!cat.ids || cat.ids.includes(g.id)));
     const lvData = Store.get('levels', {});
-    list.forEach((g, i) => {
+    const FREE = new Set(['balloons','shapes','memory','coloring','dog','music','hide','story']);
+    const renderTile = (g, i) => {
       const ld = lvData[g.id]; const got = ld ? (ld.stars || []).reduce((s, v) => s + (v || 0), 0) : 0;
       const badge = got ? `<span class="tstars" aria-label="${got}">⭐${got > 99 ? '99+' : got}</span>` : '';
       const locked = !Access.canPlay(g.id);
       const lock = locked ? '<span class="tlock" aria-hidden="true">🔒</span>' : '';
-      const b = el('button', 'tile' + (locked ? ' is-locked' : ''), `<span class="te">${g.emoji}</span><span class="tn">${g.name}</span>${badge}${lock}`);
+      let tags = '';
+      const totalLevels = g.levels ? g.levels.length : 1;
+      const doneCount = ld ? (ld.stars || []).filter(v => v > 0).length : 0;
+      if (doneCount >= totalLevels && totalLevels > 0 && got > 0) {
+        tags += `<span class="tile-tag tag-done">🏆 ${I18n.t('סיימת!')}</span>`;
+      }
+      if (FREE.has(g.id) && !locked) {
+        tags += `<span class="tile-tag tag-free">${I18n.t('חינם')} 🎁</span>`;
+      }
+      const b = el('button', 'tile' + (locked ? ' is-locked' : ''), `<span class="te">${g.emoji}</span><span class="tn">${g.name}</span>${badge}${lock}${tags}`);
       b.style.setProperty('--c', g.color); b.style.setProperty('--i', i);
       b.onclick = () => { Sound.init(); Sound.pop(); if (locked) askGrownup(g); else this.open(g); };
-      t.appendChild(b);
-    });
+      return b;
+    };
+    if (this.cat === 'all') {
+      let idx = 0;
+      CATS.forEach(c => {
+        if (c.id === 'all' || !c.ids) return;
+        const games = GAMES.filter(g => !g.hidden && c.ids.includes(g.id));
+        if (!games.length) return;
+        const hdr = el('div', 'cat-section', `${c.emoji} ${c.label} <span class="cat-section-line"></span>`);
+        area.appendChild(hdr);
+        const grid = el('div', 'tiles');
+        games.forEach(g => { grid.appendChild(renderTile(g, idx++)); });
+        area.appendChild(grid);
+        I18n.touch(hdr);
+      });
+    } else {
+      const grid = el('div', 'tiles');
+      const list = GAMES.filter(g => !g.hidden && (!cat.ids || cat.ids.includes(g.id)));
+      list.forEach((g, i) => { grid.appendChild(renderTile(g, i)); });
+      area.appendChild(grid);
+    }
     Stars.render();
-    I18n.touch(t);
+    I18n.touch(area);
     I18n.touch($('#cats'));
   },
   paintCats() {
@@ -298,6 +344,23 @@ function splashScene() {
   const sp = $('#splash'), kid = $('#spKid');
   if (!sp || !kid) return;
   kid.innerHTML = SPLASH_GIRL;
+  const greetEl = $('#spGreeting');
+  if (greetEl) {
+    const name = Store.get('childName', 'אורי');
+    greetEl.innerHTML = `👋 ${I18n.t('שלום')} <b>${name}</b>!`;
+  }
+  const statsEl = $('#spStats');
+  if (statsEl) {
+    const lvData = Store.get('levels', {});
+    let totalStars = 0, gamesPlayed = 0;
+    Object.values(lvData).forEach(ld => {
+      const stars = (ld.stars || []).reduce((s, v) => s + (v || 0), 0);
+      if (stars > 0) { totalStars += stars; gamesPlayed++; }
+    });
+    if (totalStars > 0 || gamesPlayed > 0) {
+      statsEl.innerHTML = `<div class="sp-stat">⭐ <b>${totalStars}</b> ${I18n.t('כוכבים')}</div><div class="sp-stat">🎮 <b>${gamesPlayed}</b> ${I18n.t('משחקים')}</div>`;
+    }
+  }
   let hopT = 0, note = 0;
   const hop = () => {
     kid.classList.remove('hop'); void kid.offsetWidth; kid.classList.add('hop');
