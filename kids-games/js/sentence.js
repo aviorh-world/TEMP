@@ -60,11 +60,11 @@ registerGame({
     root.innerHTML = `<div class="spk">
       <div class="spk-dots">${rows.map(() => '<i></i>').join('')}</div>
       <div class="spk-phase" aria-live="polite"></div>
-      <button type="button" class="spk-pic"></button>
+      <button type="button" class="spk-pic" hidden></button>
       <div class="spk-slots" hidden></div>
       <div class="spk-word" dir="ltr"></div>
       <div class="spk-choices" hidden></div>
-      <div class="spk-actions"><button type="button" class="spk-start"></button><button type="button" class="spk-retry" hidden></button><button type="button" class="spk-continue" hidden></button></div>
+      <div class="spk-actions" hidden><button type="button" class="spk-start"></button><button type="button" class="spk-retry" hidden></button><button type="button" class="spk-continue" hidden></button></div>
     </div>`;
     const phase = $('.spk-phase', root), pic = $('.spk-pic', root), slots = $('.spk-slots', root);
     const wordEl = $('.spk-word', root), choices = $('.spk-choices', root), actions = $('.spk-actions', root), start = $('.spk-start', root), retry = $('.spk-retry', root), proceed = $('.spk-continue', root);
