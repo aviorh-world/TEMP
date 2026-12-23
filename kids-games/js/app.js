@@ -66,7 +66,7 @@ const App = {
       games.forEach(g => grid.appendChild(renderTile(g, idx++)));
       area.appendChild(grid);
     });
-    Stars.render();
+    Stars.recount(); Stars.render();   // סופרים מחדש: ילד שיוצא מהר ממסך הסיום לא מפסיד כוכבים במונה
     I18n.touch(box);
     box.scrollTop = top;
   },
@@ -287,7 +287,7 @@ function splashKid(boy) {
   document.addEventListener('dblclick', e => e.preventDefault());
   document.addEventListener('gesturestart', e => e.preventDefault());
   document.addEventListener('contextmenu', e => e.preventDefault());
-  Stars.render();
+  Stars.recount(); Stars.render();   // סופרים מחדש: ילד שיוצא מהר ממסך הסיום לא מפסיד כוכבים במונה
   Gender.watch();
   Motion.init();
   setTimeout(() => Art.warm(), 1500);
@@ -306,7 +306,7 @@ function parentGate(onPass, onCancel = () => {}) {
   let a, b, typed = '';
   const o = el('div', 'gate');
   o.innerHTML = `<div class="gate-box"><button class="gate-x" aria-label="${I18n.t('סגור')}">✕</button>
-    <h3>🔒 ${I18n.t('להורים בלבד')}</h3><p>${I18n.t('כמה זה?')}</p><div class="gate-q"></div><div class="gate-a"></div>
+    <h3>🔒 ${I18n.t('להורים בלבד')}</h3><p>${I18n.t('כמה זה?')}${I18n.lang === 'es' ? '?' : ''}</p><div class="gate-q"></div><div class="gate-a"></div>
     <div class="gate-keys">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-k="${n}">${n}</button>`).join('')}<button data-k="del">⌫</button><button data-k="0">0</button><button data-k="ok" class="ok">✓</button></div></div>`;
   document.body.appendChild(o);
   const q = $('.gate-q', o), ans = $('.gate-a', o), box = $('.gate-box', o);
