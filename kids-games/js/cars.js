@@ -90,8 +90,8 @@ registerGame({
       const p = el('div', 'picker carpick', `<h3>איזו מכונית? 🏎️</h3><div class="opts"></div>`);
       CAR_COLORS.forEach((c, i) => {
         const b = el('button', 'opt'); b.style.setProperty('--c', c); b.style.setProperty('--i', i);
-        const m = document.createElement('canvas'); m.width = 220; m.height = 220; const mc = m.getContext('2d');
-        mc.translate(110, 110); mc.rotate(-Math.PI / 2); drawCar(mc, 0, 0, 100, 170, c);
+        const m = document.createElement('canvas'); m.width = 200; m.height = 124; const mc = m.getContext('2d');
+        mc.translate(100, 62); mc.rotate(-Math.PI / 2); drawCar(mc, 0, 0, 100, 170, c);
         // הציור נצרב ברקע: מציירים שוב כשהוא מוכן
         const again = n => { if (Scenes.SP.car(c).cv) { mc.clearRect(-110, -110, 220, 220); drawCar(mc, 0, 0, 100, 170, c); } else if (n) s.later(() => again(n - 1), 60); };
         again(30);

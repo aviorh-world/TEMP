@@ -119,7 +119,7 @@ const Scenes = (() => {
   const MAP = {
     restaurant: 'diner', treats: 'parlor', salad: 'kitchen', shop: 'market', doctor: 'clinic', tidy: 'playroom', laundry: 'laundry', dog: 'meadow',
     balloons: 'sky', hide: 'field', maze: 'meadow', fishing: 'sea', echo: 'jungle', snake: 'jungle', simon: 'jungle', music: 'stage', princess: 'palace',
-    math: 'meadow', cars: 'sky', tower: 'sky', adventure: 'meadow', myday: 'room', morning: 'bedroom', weather: 'meadow'
+    math: 'meadow', speak: 'meadow', sentence: 'field', cars: 'sky', tower: 'sky', adventure: 'meadow', myday: 'room', morning: 'bedroom', weather: 'meadow'
   };
   let uid = 0;
   const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
