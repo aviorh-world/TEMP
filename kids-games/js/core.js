@@ -301,11 +301,12 @@ const Gender = {
   watch() {
     new MutationObserver(ms => {
       ms.forEach(m => {
-        if (m.type === 'characterData') I18n.touch(m.target.parentNode || m.target);
-        m.addedNodes.forEach(a => I18n.touch(a.nodeType === 3 ? a.parentNode : a));
+        if (m.type === 'characterData') { I18n.touch(m.target.parentNode || m.target); Art.touch(m.target); }
+        // קודם תרגום, שמזהה משפטים שלמים, ורק אחריו החלפת האימוג'י בציורים
+        m.addedNodes.forEach(a => { I18n.touch(a.nodeType === 3 ? a.parentNode : a); Art.touch(a); });
       });
     }).observe(document.body, { childList: true, subtree: true, characterData: true });
-    I18n.touch(document.body);
+    I18n.touch(document.body); Art.touch(document.body);
   }
 };
 
@@ -314,6 +315,7 @@ const FX = {
   layer: null,
   init() { this.layer = el('div', 'fx-layer'); document.body.appendChild(this.layer); },
   confetti(x, y, n = 40) {
+    if (typeof Motion !== 'undefined' && (Motion.calm || Motion.confetti(x, y, n))) return;
     const cs = ['#ff4d8d', '#ffd23f', '#3a86ff', '#2ec27e', '#9b5de5', '#ff8c1a', '#4cc9f0'];
     for (let i = 0; i < n; i++) {
       const p = el('i', 'confetti');
@@ -323,6 +325,7 @@ const FX = {
     }
   },
   burst(x, y, items = ['✨', '⭐', '💖'], n = 9, size = 34) {
+    const w = el('i', 'wave'); w.style.left = x + 'px'; w.style.top = y + 'px'; this.layer.appendChild(w); setTimeout(() => w.remove(), 620);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + rand(-.3, .3), d = rand(70, 150);
       const p = el('span', 'particle', pick(items));
@@ -361,7 +364,11 @@ const Stars = {
     for (let i = 0; i < k; i++) {
       setTimeout(() => {
         const s = el('span', 'flystar', '⭐'); s.style.left = x + 'px'; s.style.top = y + 'px'; FX.layer.appendChild(s);
-        requestAnimationFrame(() => requestAnimationFrame(() => { const c = center(target); s.style.left = c.x + 'px'; s.style.top = c.y + 'px'; s.style.fontSize = '24px'; }));
+        const c = center(target), dx = c.x - x, dy = c.y - y, at = (px, py, z, r) => `translate(calc(-50% + ${px}px),calc(-50% + ${py}px)) scale(${z}) rotate(${r}deg)`;
+        // קפיצה למעלה, רגע של זוהר, ואז קשת אל מונה הכוכבים
+        if (typeof Motion !== 'undefined') Motion.run(s, [
+          { transform: at(0, 0, .2, -40), easing: 'cubic-bezier(.2,1.5,.4,1)' }, { transform: at(0, -46, 1.7, 0), offset: .34, easing: 'cubic-bezier(.5,0,.8,.5)' },
+          { transform: at(dx * .5 - 30, dy * .42 - 60, 1.25, 180), offset: .7, easing: 'cubic-bezier(.3,.3,.8,1)' }, { transform: at(dx, dy, .5, 360) }], { duration: 820, fill: 'forwards' });
         setTimeout(() => {
           s.remove(); this.recount(); this.render();
           if (curId) {

@@ -72,7 +72,7 @@ registerGame({
           ${[...visited].map(c => `<circle cx="${c % n + .5}" cy="${((c / n) | 0) + .5}" r=".12" fill="#ffc8dd"/>`).join('')}
           <polyline class="mz-trail" points="${trail.map(c => `${c % n + .5},${((c / n) | 0) + .5}`).join(' ')}" fill="none" stroke="url(#mzg)" stroke-width=".3" stroke-linecap="round" stroke-linejoin="round"/>
           <defs><linearGradient id="mzg" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${n}" y2="${n}"><stop offset="0" stop-color="#ff70a6"/><stop offset=".5" stop-color="#ffd166"/><stop offset="1" stop-color="#06d6a0"/></linearGradient></defs>
-          <text x="${n - .5}" y="${n - .5}" font-size=".72" text-anchor="middle" dominant-baseline="central">${goalE}</text>
+          ${Art.svg(goalE, n - .5, n - .5, .72)}
           <path d="${p}" stroke="#118ab2" stroke-width=".14" stroke-linecap="round" fill="none"/>`;
         heroEl.style.fontSize = cell * .72 + 'px';
         place();

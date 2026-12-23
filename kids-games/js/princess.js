@@ -139,7 +139,7 @@ const PR = (() => {
     else if (a === 'flake') acc = `<circle cx="226" cy="252" r="34" fill="url(#${u}gl)" opacity=".9"/>${flake(226, 252, 20, '#fff', 4)}${flake(226, 252, 10, '#bfe9ff', 3)}`;
     else if (a === 'bouquet') acc = `<g stroke="#3fae49" stroke-width="3"><path d="M200,300 L196,262 M200,300 L212,264 M200,300 L224,276"/></g>${flower(194, 258, 7, '#ff70a6')}${flower(214, 260, 7, '#fff')}${flower(226, 276, 7, '#b388ff')}`;
     else if (a === 'balloon') acc = `<path d="M200,296 Q226,240 238,190" stroke="#888" stroke-width="1.5" fill="none"/><path d="M238,192 C214,172 206,160 206,146 C206,134 215,126 224,126 C231,126 236,130 238,136 C240,130 245,126 252,126 C261,126 270,134 270,146 C270,160 262,172 238,192Z" fill="#ff4d6d"/><ellipse cx="220" cy="142" rx="5" ry="8" fill="#fff" opacity=".5"/>`;
-    else if (a) acc = `<text x="248" y="508" font-size="58" text-anchor="middle">${a}</text>`;
+    else if (a) acc = Art.svg(a, 248, 488, 58);
 
     return `<svg class="${cls}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${defs}${back}${shoes}${skirt}${bodice}${arms}${sleeves}${head}${face}${front}${crowns[st.crown] || ''}${acc}</svg>`;
   }

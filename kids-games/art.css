@@ -1,0 +1,145 @@
+/* 🎨 השפה הגרפית המשותפת. נטען אחרון, אחרי styles.css ו-life.css.
+   אור רך מלמעלה, כפתורים עם נפח, לוחות לבנים שקופים מעל רקע מצויר, ותנועה קפיצית.
+   כל התנועות הן transform/opacity בלבד, ונעצרות כשהמכשיר מבקש פחות תנועה. */
+:root{
+  --spring:cubic-bezier(.3,1.7,.45,1);
+  --panel:linear-gradient(rgba(255,255,255,.94),rgba(255,255,255,.8));
+  --lift:0 2px 0 rgba(255,255,255,.95) inset,0 -4px 0 rgba(84,58,122,.07) inset,0 6px 14px rgba(58,38,96,.16),0 2px 4px rgba(58,38,96,.1);
+  --shadow:0 2px 0 rgba(255,255,255,.95) inset,0 6px 16px rgba(58,38,96,.14),0 2px 4px rgba(58,38,96,.08);
+}
+.em{display:inline-block;flex:none;width:1.14em;height:1.14em;vertical-align:-.22em;object-fit:contain;pointer-events:none;user-select:none;-webkit-user-drag:none}
+
+/* ---------- סצנה ---------- */
+.scene{position:absolute;inset:0;z-index:0;overflow:hidden;pointer-events:none;contain:strict}
+#menu>.scene{position:fixed}
+.sc-art{position:absolute;inset:0;width:100%;height:100%}
+.sc-live{position:absolute;inset:0;overflow:hidden}
+.sc-live i{position:absolute;display:block;will-change:transform}
+.sc-cloud{left:0;animation:scCloud var(--t) linear infinite}
+.sc-cloud svg{width:100%;height:auto}
+@keyframes scCloud{from{transform:translateX(-260px)}to{transform:translateX(calc(100vw + 60px))}}
+.sc-sun{width:92px;height:92px;margin:0 0 0 -46px;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fffce6,#ffe57f 55%,#ffc941);box-shadow:0 0 0 14px rgba(255,236,150,.35),0 0 0 32px rgba(255,236,150,.2);animation:scSun 7s ease-in-out infinite}
+@keyframes scSun{50%{transform:scale(1.07)}}
+.sc-lamp{top:0;width:4px;margin-left:-2px;background:linear-gradient(#b79a8a,#8d7264);border-radius:2px;transform-origin:50% 0;animation:scSwing 6s ease-in-out infinite}
+.sc-lamp b{position:absolute;left:50%;top:100%;width:74px;height:42px;margin-left:-37px;border-radius:40px 40px 9px 9px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 62%,#fff),var(--c) 55%,color-mix(in srgb,var(--c) 82%,#5a2a2a));box-shadow:0 34px 60px 22px rgba(255,240,180,.42)}
+.sc-lamp b::after{content:'';position:absolute;left:50%;bottom:-11px;width:28px;height:20px;margin-left:-14px;border-radius:50%;background:radial-gradient(#fffdf0,#ffe89a)}
+@keyframes scSwing{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}
+.sc-bub{bottom:-40px;width:calc(26px*var(--z));height:calc(26px*var(--z));border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 14%,rgba(255,255,255,.12) 40%,rgba(255,255,255,.34));animation:scUp var(--t) linear infinite}
+@keyframes scUp{0%{transform:translate(0,0);opacity:0}12%{opacity:.9}50%{transform:translate(18px,-50vh)}100%{transform:translate(-8px,-104vh);opacity:.2}}
+.sc-rays{inset:-10% -20% 20%;background:conic-gradient(from 160deg at 50% -10%,transparent 0 4deg,rgba(255,255,255,.2) 8deg 12deg,transparent 16deg 20deg,rgba(255,255,255,.14) 24deg 27deg,transparent 31deg 34deg,rgba(255,255,255,.2) 37deg,transparent 42deg);animation:scRays 9s ease-in-out infinite alternate}
+@keyframes scRays{from{transform:translateX(-3%);opacity:.7}to{transform:translateX(3%);opacity:1}}
+.sc-fall{top:-40px;width:calc(26px*var(--z));animation:scFall calc(var(--t)*1.3) linear infinite}
+@keyframes scFall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(34px,27vh) rotate(80deg)}50%{transform:translate(-6px,54vh) rotate(150deg)}75%{transform:translate(30px,81vh) rotate(240deg)}100%{transform:translate(0,110vh) rotate(330deg)}}
+.sc-spark{bottom:8%;width:calc(11px*var(--z));height:calc(11px*var(--z));border-radius:50%;background:radial-gradient(#fff,rgba(255,255,255,.1) 70%);animation:scSpark var(--t) ease-in-out infinite}
+@keyframes scSpark{0%{transform:translateY(0) scale(.4);opacity:0}30%{opacity:1}100%{transform:translateY(-70vh) scale(1.2);opacity:0}}
+.sc-orb{border-radius:50%;background:radial-gradient(circle at 35% 30%,rgba(255,255,255,.95),color-mix(in srgb,var(--gc) 24%,rgba(255,255,255,.35)) 70%,color-mix(in srgb,var(--gc) 34%,rgba(255,255,255,.2)));opacity:.55}
+.sc-orb.a{width:46vmin;height:46vmin;left:-16vmin;top:16%;animation:scOrb 15s ease-in-out infinite}
+.sc-orb.b{width:34vmin;height:34vmin;right:-13vmin;top:42%;animation:scOrb 19s ease-in-out -6s infinite reverse}
+.sc-orb.c{width:18vmin;height:18vmin;right:12vmin;top:12%;animation:scOrb 12s ease-in-out -3s infinite}
+@keyframes scOrb{33%{transform:translate(3vmin,-4vmin) scale(1.04)}66%{transform:translate(-2vmin,4vmin) scale(.97)}}
+.sc-spot{top:-6%;width:52vmin;height:110%;background:linear-gradient(rgba(255,246,200,.55),rgba(255,246,200,0) 82%);clip-path:polygon(44% 0,56% 0,100% 100%,0 100%);transform-origin:50% 0;mix-blend-mode:screen}
+.sc-spot.a{left:4%;animation:scSpotA 8s ease-in-out infinite}.sc-spot.b{right:4%;animation:scSpotB 8s ease-in-out infinite}
+@keyframes scSpotA{0%,100%{transform:rotate(-14deg)}50%{transform:rotate(-2deg)}}
+@keyframes scSpotB{0%,100%{transform:rotate(14deg)}50%{transform:rotate(2deg)}}
+.sc-awn{left:0;right:0;top:0;height:6px}
+.sc-live.calm i{animation:none!important}
+
+/* ---------- מסגרת המשחק: אין פס צבעוני, הכפתורים צפים מעל הסצנה ---------- */
+#game{background:#fff}
+#groot{z-index:1}
+.gbar{background:none;box-shadow:none;padding-bottom:6px}
+.gbar .icon-btn,.gbar .pill,.mhead .icon-btn,.mhead .pill{background:var(--panel);border:0;box-shadow:var(--lift);backdrop-filter:none;-webkit-backdrop-filter:none}
+.gbar .icon-btn,.mhead .icon-btn{border-radius:20px}
+.gbar .pill,.mhead .pill{border-radius:20px;font-weight:700;color:#5a4070}
+.gbar .gtitle{text-shadow:none;color:#4b3566;overflow:visible}
+.gbar .gt-name{background:var(--panel);box-shadow:var(--lift);border-radius:18px;padding:7px 14px;font-weight:700;box-sizing:border-box}
+.gbar .gt-lv{margin-top:-3px;padding:2px 12px;border-radius:0 0 12px 12px;background:var(--gc);color:#fff;opacity:1;font-weight:700;box-shadow:0 3px 8px rgba(58,38,96,.18)}
+#game :is(.bl,.df,.dt,.ech,.fl,.hd,.lt,.mt,.mz,.mem,.mu,.md,.sh,.sm,.sn,.spk,.st,.td,.sp,.tr,.tr.pizza,.ld,.dg,.dc,.dc-room,.cpg,.picker,.sl,.pzl,.pt){background:none}
+#game #groot,#groot .lv-path{background:none}
+.sh-cloud,.lv-path .lv-cloud,.lv-path .lv-hills,.td-floor::before{display:none}
+
+/* ---------- לוחות תחתונים: כל המגשים נראים אותו דבר ---------- */
+#game :is(.rs-trays,.dc-tools,.sp-shelf,.tr-tray,.dg-food,.td-bins){background:linear-gradient(rgba(255,255,255,.86),rgba(255,255,255,.68));border-radius:32px 32px 0 0;box-shadow:0 2px 0 rgba(255,255,255,.95) inset,0 -10px 30px rgba(58,38,96,.13)}
+#game :is(.tray,.tb:not(.big),.food,.sp-item,.dc-tool,.sp-stalls button,.dc-wards button,.picker .opt,.fl-o,.mt-opt,.md-card){
+  background:radial-gradient(120% 90% at 50% 0,#fff 0 45%,color-mix(in srgb,var(--c,#b79af0) 13%,#fff));border:0;
+  box-shadow:0 2px 0 #fff inset,0 -5px 0 color-mix(in srgb,var(--c,#b79af0) 26%,#fff) inset,0 7px 14px rgba(58,38,96,.17),0 2px 3px rgba(58,38,96,.1)}
+#game :is(.sp-stalls,.dc-wards) button.on{box-shadow:0 0 0 4px #ffb938,0 8px 16px rgba(180,110,0,.28);transform:translateY(-2px)}
+#game .tb.tub{background:radial-gradient(circle at 42% 30%,rgba(255,255,255,.75) 0 8%,transparent 20%),radial-gradient(circle at 50% 42%,var(--c) 0 42%,color-mix(in srgb,var(--c) 70%,#7a4a5a) 45% 48%,#fff 50%)}
+.tb.big{border-radius:24px;background:linear-gradient(#7be3a4,#2fb36a)!important;box-shadow:0 2px 0 rgba(255,255,255,.55) inset,0 -5px 0 rgba(0,70,30,.2) inset,0 8px 16px rgba(20,120,70,.32)!important}
+
+/* ---------- תפריט ---------- */
+#menu{background:#bfe6ff}
+#menu>*:not(.scene){position:relative;z-index:1}
+#menu>.mhead{position:sticky;z-index:20;background:none;border:0;box-shadow:none}
+.mhead h1{color:#fff;text-shadow:0 2px 0 rgba(40,90,160,.45),0 6px 16px rgba(30,80,150,.35);font-weight:700}
+.cat{background:var(--panel)!important;border:0!important;box-shadow:var(--lift)!important}
+.cat.on{background:linear-gradient(#a37bf5,#7b52df)!important;color:#fff!important;box-shadow:0 2px 0 rgba(255,255,255,.4) inset,0 8px 18px rgba(90,50,190,.4)!important}
+.cat-section{color:#fff;text-shadow:0 2px 0 rgba(40,90,160,.4),0 3px 12px rgba(30,80,150,.35);font-size:clamp(19px,4vmin,24px)}
+.tile{border-radius:30px;background:radial-gradient(120% 80% at 50% -8%,rgba(255,255,255,.75),transparent 58%),linear-gradient(165deg,color-mix(in srgb,var(--c) 62%,#fff),var(--c) 72%);
+  box-shadow:0 2px 0 rgba(255,255,255,.7) inset,0 -7px 0 color-mix(in srgb,var(--c) 78%,#30104a) inset,0 12px 22px color-mix(in srgb,var(--c) 34%,rgba(50,30,90,.22))}
+.tile .te{filter:drop-shadow(0 7px 7px rgba(50,20,80,.26))}
+.tile .te .em{animation:tileBob 3.6s ease-in-out infinite;animation-delay:calc(var(--i)*-.37s)}
+@keyframes tileBob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-5%) rotate(3deg)}}
+.tile .tn{font-weight:700;text-shadow:0 1px 0 rgba(50,20,80,.35),0 2px 6px rgba(50,20,80,.3)}
+.tile.is-locked{background:radial-gradient(120% 80% at 50% -8%,#fff,transparent 60%),linear-gradient(165deg,color-mix(in srgb,var(--c) 22%,#fff),color-mix(in srgb,var(--c) 44%,#fff));box-shadow:0 2px 0 #fff inset,0 -7px 0 color-mix(in srgb,var(--c) 40%,#e6dff2) inset,0 10px 18px rgba(50,30,90,.15)}
+.tile.is-locked .te{opacity:.85}
+.tile.is-locked .te .em{animation:none}
+.tile:active{transform:none;box-shadow:0 2px 0 rgba(255,255,255,.7) inset,0 -3px 0 color-mix(in srgb,var(--c) 78%,#30104a) inset,0 5px 10px rgba(50,30,90,.2)}
+.featured{border-radius:30px;background:radial-gradient(90% 120% at 82% -20%,rgba(255,255,255,.5),transparent 55%),linear-gradient(115deg,#7f63f2,#c268e6 55%,#ff86b4);box-shadow:0 2px 0 rgba(255,255,255,.5) inset,0 -7px 0 rgba(70,20,130,.24) inset,0 16px 28px rgba(110,60,190,.36)}
+.featured-emoji{filter:drop-shadow(0 8px 8px rgba(40,10,90,.3))}
+.featured-play{box-shadow:0 5px 12px rgba(60,20,120,.3)}
+
+/* ---------- מסך השלבים ---------- */
+.lv-path h3{color:#4b3566;background:var(--panel);box-shadow:var(--lift);border-radius:22px;padding:8px 24px}
+.lv-hero{background:radial-gradient(circle at 40% 26%,#fff 0 40%,color-mix(in srgb,var(--gc) 18%,#fff));box-shadow:0 0 0 9px rgba(255,255,255,.45),0 16px 30px rgba(58,38,96,.2)}
+#groot .lv-node{border-radius:30px;background:radial-gradient(120% 90% at 50% 0,#fff 0 46%,color-mix(in srgb,var(--gc) 16%,#fff));box-shadow:0 2px 0 #fff inset,0 -6px 0 color-mix(in srgb,var(--gc) 28%,#fff) inset,0 9px 18px rgba(58,38,96,.18)}
+#groot .lv-node.done{box-shadow:0 0 0 4px #ffcf3f,0 -6px 0 #ffe9a6 inset,0 10px 18px rgba(180,120,0,.22)}
+#groot .lv-node.next{box-shadow:0 0 0 5px #fff,0 0 0 9px color-mix(in srgb,var(--gc) 70%,#fff),0 12px 22px rgba(58,38,96,.24)}
+#groot .lv-node.lock,#groot .lv-node.paid{background:linear-gradient(rgba(255,255,255,.88),rgba(244,239,250,.82));box-shadow:0 -6px 0 rgba(150,130,180,.16) inset,0 6px 12px rgba(58,38,96,.12)}
+
+/* ---------- מגע, מעברים והצלחה ---------- */
+.touch-ring{position:fixed;z-index:210;width:56px;height:56px;margin:-28px 0 0 -28px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,transparent 46%,rgba(255,255,255,.95) 50% 58%,transparent 64%)}
+.curtain{position:fixed;inset:0;z-index:0;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,color-mix(in srgb,var(--c) 58%,#fff),var(--c));pointer-events:none}
+.curtain span{font-size:clamp(110px,34vmin,220px);line-height:1;filter:drop-shadow(0 16px 16px rgba(40,10,80,.28))}
+.screen{z-index:1}
+.particle{animation:partPop .95s cubic-bezier(.12,.75,.35,1) forwards}
+@keyframes partPop{0%{transform:translate(-50%,-50%) scale(.2)}38%{transform:translate(calc(-50% + var(--dx)*.86),calc(-50% + var(--dy)*.95)) scale(1.12) rotate(calc(var(--r)*.4));opacity:1}100%{transform:translate(calc(-50% + var(--dx)*1.12),calc(-50% + var(--dy) + 78px)) scale(.5) rotate(var(--r));opacity:0}}
+.wave{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0) 48%,rgba(255,255,255,.95) 56%,rgba(255,226,130,.7) 63%,transparent 70%);animation:wave .6s ease-out forwards}
+@keyframes wave{from{transform:scale(.2);opacity:1}to{transform:scale(2.1);opacity:0}}
+#confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:199}
+.celebrate{background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.97) 0 14%,rgba(255,240,250,.94) 46%,color-mix(in srgb,var(--c) 34%,rgba(255,220,240,.96)));overflow:hidden}
+.celebrate::before{content:'';position:absolute;left:50%;top:38%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 40%,transparent) 0 11deg,transparent 11deg 22deg);-webkit-mask:radial-gradient(circle,#000 6%,transparent 46%);mask:radial-gradient(circle,#000 6%,transparent 46%);opacity:.6;animation:rays 26s linear infinite}
+@keyframes rays{to{transform:rotate(360deg)}}
+.celebrate>*{position:relative}
+.celebrate .ce{filter:drop-shadow(0 16px 14px rgba(70,30,110,.26))}
+.celebrate h2{color:#e8468a;text-shadow:0 2px 0 #fff,0 0 22px #fff,0 6px 14px rgba(120,30,90,.2)}
+.celebrate .cstars span{filter:drop-shadow(0 6px 6px rgba(150,90,0,.3))}
+.celebrate .cstars span:nth-child(2){transform-origin:50% 60%;font-size:1.32em}
+.celebrate :is(.tostages,.ce-again,.ce-next){border-radius:24px;width:68px;height:68px;font-size:34px;background:var(--panel);box-shadow:var(--lift)}
+.celebrate .ce-next{width:96px;animation:popIn .5s .8s var(--spring) both,nextPulse 1.7s 1.6s ease-in-out infinite}
+@keyframes nextPulse{50%{scale:1.08}}
+
+/* ---------- חלונות ---------- */
+.gate{background:rgba(74,50,120,.46)}
+.gate-box{border-radius:34px;box-shadow:0 2px 0 #fff inset,0 24px 60px rgba(40,16,90,.38)}
+
+/* ---------- משחקים בודדים: התאמה לסצנה ---------- */
+.rs-street{background:none}
+.rs-counter{background:linear-gradient(#ffd7a3 0 10px,#c97b45 10px 18px,#e2a163 18px,#c98349);box-shadow:0 -8px 20px rgba(110,50,10,.16)}
+.rs-sign,.rs-count,.sp-coins,.mt-box,.bl-goal,.sl-need{background:var(--panel)!important;border-radius:20px!important;box-shadow:var(--lift)!important}
+.rs-count{padding:6px 10px}
+.rs-animal,.sp-an{filter:drop-shadow(0 14px 10px rgba(80,40,30,.24))}
+.dc-top i,.dg-top i,.rs-count i{transition:.4s var(--spring)}
+.sp-top{padding-top:64px}
+.sp::before{content:'';position:absolute;z-index:0;left:0;right:0;top:0;height:52px;background:radial-gradient(circle at 25px 0,#ff7f9f 0 24px,transparent 25px) 0 40px/100px 26px repeat-x,radial-gradient(circle at 25px 0,#fff 0 24px,transparent 25px) 50px 40px/100px 26px repeat-x,repeating-linear-gradient(90deg,#ff7f9f 0 50px,#fff 50px 100px) 0 0/100% 40px no-repeat;filter:drop-shadow(0 6px 6px rgba(120,60,40,.18))}
+.sp>*{position:relative;z-index:1}
+.dc-bed{height:24px;border-radius:14px;background:linear-gradient(#fff,#dcecf6);box-shadow:0 10px 0 #a8d3e6,0 18px 18px rgba(30,90,120,.18)}
+.dc-bubble,.rs-bubble,.sp-bubble,.sl-bubble{box-shadow:0 2px 0 #fff inset,0 10px 22px rgba(58,38,96,.17)!important}
+.td-bin{background:var(--panel);box-shadow:var(--lift);border-radius:28px}
+.td-item{filter:drop-shadow(0 9px 7px rgba(90,45,20,.26))}
+.card3d .b{background:radial-gradient(120% 90% at 30% 0,color-mix(in srgb,var(--gc) 45%,#fff),var(--gc))}
+
+@media (prefers-reduced-motion:reduce){
+  .sc-live i,.tile .te .em,.celebrate::before,.celebrate .ce-next{animation:none!important}
+  .particle,.wave,.touch-ring{display:none}
+}
