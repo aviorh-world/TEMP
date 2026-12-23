@@ -35,12 +35,15 @@ registerGame({
     const pond = $('.fi-pond', root), ask = $('.fi-ask', root), cntEl = $('.fi-cnt', root), bucket = $('.fi-bucket', root);
     let fish = [], r = 0, want = null, got = 0, misses = 0, busy = false, total = 0, idleT = 0, nudges = 0;
 
-    const fishSVG = c => `<svg viewBox="0 0 120 70"><path d="M92,35 L118,12 L114,35 L118,58Z" fill="${c}" stroke="rgba(0,0,0,.18)" stroke-width="3" stroke-linejoin="round"/>
-      <ellipse cx="54" cy="35" rx="46" ry="28" fill="${c}" stroke="rgba(0,0,0,.18)" stroke-width="3"/>
-      <path d="M50,9 Q62,-2 72,10" fill="${c}" stroke="rgba(0,0,0,.18)" stroke-width="3"/>
-      <ellipse cx="54" cy="44" rx="30" ry="12" fill="rgba(255,255,255,.28)"/>
-      <circle cx="26" cy="28" r="8" fill="#fff"/><circle cx="24" cy="28" r="4.5" fill="#2b2133"/><circle cx="23" cy="26" r="1.6" fill="#fff"/>
-      <path d="M12,40 Q17,45 22,41" stroke="#2b2133" stroke-width="3" fill="none" stroke-linecap="round"/></svg>`;
+    const fishSVG = c => { const fin = Art.mix(c, '#ffffff', .35), dark = Art.mix(c, '#5a2060', .2); return Art.shade(`<svg viewBox="0 0 120 70">
+      <g class="fi-tail"><path d="M88,35 C98,14 114,6 117,12 Q110,24 110,35 Q110,46 117,58 C114,64 98,56 88,35Z" fill="${fin}"/><path d="M97,30 L109,18 M98,40 L109,52" stroke="${dark}" stroke-width="2.5" opacity=".4" stroke-linecap="round"/></g>
+      <path d="M40,12 Q56,-6 78,8 L74,18Z" fill="${fin}"/><path d="M52,60 Q60,72 74,66 L68,56Z" fill="${fin}"/>
+      <ellipse cx="54" cy="36" rx="46" ry="28" fill="${c}"/><path d="M22,54 Q54,70 90,50 Q74,64 54,64 Q34,64 22,54Z" fill="#fff" opacity=".35"/>
+      <g stroke="${dark}" stroke-width="3" opacity=".35" fill="none" stroke-linecap="round"><path d="M62,24 q7,7 0,15 M76,28 q6,6 0,13 M66,44 q6,5 0,11"/></g>
+      <path class="fi-fin" d="M50,40 Q64,38 66,50 Q54,54 48,46Z" fill="${fin}"/>
+      <ellipse cx="36" cy="18" rx="15" ry="5" fill="#fff" opacity=".5" transform="rotate(-18 36 18)"/>
+      <circle cx="27" cy="29" r="9.500" fill="#fff"/><circle cx="25.500" cy="29.500" r="6" fill="#2b2133"/><circle cx="23.500" cy="27" r="2.200" fill="#fff"/>
+      <path d="M12,42 Q18,48 24,43" stroke="#2b2133" stroke-width="3" fill="none" stroke-linecap="round"/><ellipse cx="33" cy="43" rx="5" ry="3" fill="#ff7a9c" opacity=".55"/></svg>`); };
 
     function sayAsk() {
       if (!want) return;

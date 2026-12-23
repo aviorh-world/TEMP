@@ -21,8 +21,8 @@ const PR = (() => {
   ];
   const HAIRS = ['braid', 'long', 'bun', 'curls', 'pigtails', 'bob'];
   const CROWNS = 7, ACCS = ['', 'wand', 'flake', 'bouquet', 'balloon', '🐰', '🦄', '🐱', '🌸', '🍓', '⭐'];
-  const BGS = [{ c: 'bg-ice', e: '🏰', d: ['☁️', '✨', '🕊️', '☁️', '⭐', '✨'] }, { c: 'bg-garden', e: '🌷', d: ['🌸', '🌷', '🦋', '🌼', '🌸', '🐦'] },
-    { c: 'bg-ball', e: '🎶', d: ['✨', '⭐', '🎶', '✨', '💫', '🕯️'] }, { c: 'bg-sea', e: '🏖️', d: ['🐚', '🌊', '⭐', '🐬', '🐚', '☀️'] }];
+  // הרקע הוא סצנה מ-js/scenes.js: ארמון, גינה, נשף וחוף ים
+  const BGS = [{ sc: 'palace', e: '🏰' }, { sc: 'meadow', e: '🌷' }, { sc: 'stage', e: '🎶' }, { sc: 'beach', e: '🏖️' }];
 
   const motif = {
     stars: '<path d="M18,8 L20.4,15 L28,15 L22,19.6 L24.2,27 L18,22.6 L11.8,27 L14,19.6 L8,15 L15.6,15Z" fill="#fff" opacity=".75"/>',
@@ -169,9 +169,8 @@ registerGame({
     let tab = 'dress';
 
     function paintStage(fx) {
-      const bg = PR.BGS[st.bg];
-      stage.className = 'pr-stage ' + bg.c;
-      stage.innerHTML = bg.d.concat(bg.d).map((e, i) => `<span class="pr-deco" style="left:${(i * 37 + 7) % 92}%;top:${(i * 23 + 5) % 70}%;--s:${22 + (i * 13) % 26}px;--d:${-i * .7}s">${e}</span>`).join('') + PR.svg(st)
+      Scenes.set($('#game'), (PR.BGS[st.bg] || PR.BGS[0]).sc);
+      stage.innerHTML = '<div class="pr-shadow"></div>' + PR.svg(st)
         // בשלבי "כמו התמונה" רואים בפינה את הנסיכה שצריך להלביש
         + (goalSt ? `<div class="pr-goal pulse" aria-hidden="true"><span class="pr-goal-title">כמו התמונה</span>${PR.svg(goalSt, '0 0 300 520', 'pr-goal-svg')}</div>` : '');
       Store.set('princess2', st);
@@ -211,7 +210,7 @@ registerGame({
         opts.appendChild(el('div', 'lbl', '👀'));
         PR.EYES.forEach((c, i) => opt(`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fff"/><circle cx="20" cy="21" r="12" fill="${c}"/><circle cx="20" cy="22" r="6" fill="#1f1830"/><circle cx="24" cy="16" r="4" fill="#fff"/></svg>`, st.eyes === i, () => st.eyes = i, i + 4, 'dot'));
       }
-      if (tab === 'bg') PR.BGS.forEach((b, i) => { const o = opt(b.e, st.bg === i, () => st.bg = i, i); o.classList.add(b.c); });
+      if (tab === 'bg') PR.BGS.forEach((b, i) => { opt(b.e, st.bg === i, () => st.bg = i, i); });
     }
 
     $('.magic', root).onclick = () => {

@@ -325,7 +325,7 @@ const FX = {
     }
   },
   burst(x, y, items = ['✨', '⭐', '💖'], n = 9, size = 34) {
-    const w = el('i', 'wave'); w.style.left = x + 'px'; w.style.top = y + 'px'; this.layer.appendChild(w); setTimeout(() => w.remove(), 620);
+    const w = el('i', 'shock'); w.style.left = x + 'px'; w.style.top = y + 'px'; this.layer.appendChild(w); setTimeout(() => w.remove(), 620);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + rand(-.3, .3), d = rand(70, 150);
       const p = el('span', 'particle', pick(items));
