@@ -38,7 +38,7 @@ registerGame({
 
     // מגשי מרכיבים
     const ITEMS = [
-      ['patty', burger(['patty'])], ['lettuce', burger(['lettuce'])], ['tomato', burger(['tomato'])],
+      ['patty', burger(['patty'])], ['lettuce', '<span class="tr-ic">🥬</span>'], ['tomato', '<span class="tr-ic">🍅</span>'],
       ['fries', '<span class="fries">🍟</span>'], ['drink_o', drink('drink_o')], ['drink_p', drink('drink_p')], ['drink_b', drink('drink_b')]
     ];
     ITEMS.forEach(([k, html]) => {

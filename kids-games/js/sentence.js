@@ -159,12 +159,12 @@ registerGame({
       wordEl.textContent = text; phase.textContent = tr('איפה זה?');
       if (window.Life) Life.setPose('point');
       choices.hidden = false;
-      choices.innerHTML = opts.map(e => `<button type="button">${e}</button>`).join('');
+      choices.innerHTML = opts.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('');
       sayLine(text, .9);
       $$('button', choices).forEach(b => b.onclick = () => {
         if (mine !== job) return;
         Sound.init();
-        if (b.textContent !== row.e) {
+        if (b.dataset.e !== row.e) {
           Sound.boing(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
           sayLine(text, .85); return;
         }
@@ -183,16 +183,16 @@ registerGame({
       const paintSlots = () => { slots.innerHTML = row.parts.map((p, n) => `<i class="${n < at ? 'on' : ''}">${n < at ? p : ''}</i>`).join(''); };
       const tray = () => {
         const left = row.parts.slice(at).concat([row.extra]);
-        choices.innerHTML = shuffle(left).map(e => `<button type="button">${e}</button>`).join('');
+        choices.innerHTML = shuffle(left).map(e => `<button type="button" data-e="${e}">${e}</button>`).join('');
         $$('button', choices).forEach(b => b.onclick = () => tap(b));
       };
       const tap = b => {
         if (mine !== job) return;
         Sound.init();
-        if (b.textContent !== row.parts[at]) {
+        if (b.dataset.e !== row.parts[at]) {
           misses++; Sound.boing(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
           sayLine(text, .85);
-          if (misses >= 2) { const hint = $$('button', choices).find(x => x.textContent === row.parts[at]); if (hint) hint.classList.add('lv-hint'); }
+          if (misses >= 2) { const hint = $$('button', choices).find(x => x.dataset.e === row.parts[at]); if (hint) hint.classList.add('lv-hint'); }
           return;
         }
         at++; Sound.ding(at); paintSlots();

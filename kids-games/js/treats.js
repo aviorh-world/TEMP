@@ -55,16 +55,6 @@ registerGame({
     function shell(cls) {
       root.innerHTML = `<div class="tr ${cls}" style="display:flex;flex-direction:column;max-height:100dvh;overflow:hidden"><div class="tr-stage" style="flex:1 1 0;min-height:0;overflow:hidden"></div><div class="tr-tray" style="flex:0 0 auto"><div class="tr-row r1"></div><div class="tr-row r2"></div></div></div>`;
       const stage = $('.tr-stage', root);
-      const done = el('button', 'tb', '✅');
-      done.setAttribute('aria-label', I18n.t('סיימתי'));
-      done.style.cssText = 'min-width:72px;min-height:56px;border-radius:18px;background:#fff;font-size:28px;margin:8px auto;flex:0 0 auto';
-      done.onclick = () => {
-        if (root.dataset.baking) { Sound.tap(); return; }
-        const fb = $('.tb.big', root);
-        if (fb && fb.classList.contains('hide')) { Sound.boing(); Voice.say(cls === 'pizza' ? 'קודם נשים משהו על הפיצה' : 'קודם כדור גלידה!'); return; }
-        feed(stage.innerHTML, cls === 'pizza' ? 'pizza' : 'ice');
-      };
-      $('.tr-tray', root).appendChild(done);
       return { stage, r1: $('.r1', root), r2: $('.r2', root) };
     }
     function btn(row, html, c, fn, cls = '') {
@@ -81,7 +71,7 @@ registerGame({
       const SPR = ['#ff4d8d', '#ffd23f', '#4cc9f0', '#2ec27e', '#9b5de5', '#fff'];
       function render(drop = -1) {
         const n = st.scoops.length;
-        stage.innerHTML = `<div class="ic"><div class="ic-stack">${st.scoops.map((c, i) => {
+        stage.innerHTML = `<div class="ic on-${st.cont}" style="--k:${n <= 2 ? 1.5 : n === 3 ? 1.25 : 1}"><div class="ic-stack">${st.scoops.map((c, i) => {
           let inner = '';
           if (st.spr) for (let k = 0; k < 9; k++) inner += `<i class="spr" style="left:${12 + hash(i * 17 + k) * 70}%;top:${8 + hash(i * 29 + k * 3) * 55}%;background:${SPR[k % SPR.length]};transform:rotate(${hash(i + k * 7) * 180}deg)"></i>`;
           if (i === n - 1 && st.syrup) inner = '<div class="syrup"></div>' + inner;
@@ -100,7 +90,7 @@ registerGame({
       btn(r2, '🌈', '#9b5de5', b => { if (needScoop()) return; st.spr = true; render(); Sound.sparkle(); bump(b); });
       btn(r2, '🍯', '#8a5233', b => { if (needScoop()) return; st.syrup = true; render(); Sound.munch(); bump(b); });
       btn(r2, '🍒', '#ff4d4d', b => { if (needScoop()) return; st.cherry = true; render(); Sound.ding(5); bump(b); });
-      ['🍪', '🍓', '⭐', '🍬', '🫐'].forEach(e => btn(r2, e, '#ffc300', b => { if (needScoop()) return; if (st.extras.length < 5) st.extras.push(e); render(); Sound.pop(); bump(b); }));
+      ['🍪', '⭐', '🍭'].forEach(e => btn(r2, e, '#ffc300', b => { if (needScoop()) return; if (st.extras.length < 5) st.extras.push(e); render(); Sound.pop(); bump(b); }));
       const feedBtn = btn(r2, '😋 להאכיל', '#1f8a4f', () => feed(stage.innerHTML, 'ice'), 'big hide');
       render();
       Voice.say('בחרי טעם גלידה');

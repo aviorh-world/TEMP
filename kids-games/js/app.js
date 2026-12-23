@@ -19,8 +19,11 @@ const App = {
   menu(still) {
     const box = $('#menu'), again = still || this._menuSeen === this.cat;   // חזרה מאותה קטגוריה: בלי אנימציית כניסה, ובאותו מקום בגלילה
     const top = again ? (this._menuTop || 0) : 0;
+    const from = $('#game').classList.contains('on');
     this.stop();
+    Scenes.set(box, 'sky');
     this.show('menu');
+    if (from) Motion.back(box);
     this.paintCats();
     box.classList.toggle('still', !!again);
     this._menuSeen = this.cat;
@@ -105,8 +108,11 @@ const App = {
     this.level = null;
     $('#game').style.setProperty('--gc', g.color);
     this.title(g);
+    const from = $('#menu').classList.contains('on');
+    Scenes.set($('#game'), Scenes.name(g.id));
     this.show('game'); Stars.render();
     const root = $('#groot'); root.innerHTML = '';
+    if (from) Motion.open($('#game'), g.color, g.emoji); else Motion.swap(root);
     if (g.levels && g.levels.length) {
       this.bar(false);
       Levels.mount(root, g);
@@ -131,8 +137,11 @@ const App = {
     $('#game').style.setProperty('--gc', g.color);
     const step = g.levels && g.levels[i];
     this.title(g, step);
+    const from = $('#menu').classList.contains('on');
+    Scenes.set($('#game'), Scenes.name(g.id));
     this.show('game'); this.bar(true); Stars.render();
     const root = $('#groot'); root.innerHTML = '';
+    if (from) Motion.open($('#game'), g.color, g.emoji); else Motion.swap(root);
     this.scope = makeScope();
     this.scope.level = i;
     Voice.say(g.say || g.name);
@@ -261,6 +270,8 @@ function splashKid(boy) {
   document.addEventListener('contextmenu', e => e.preventDefault());
   Stars.render();
   Gender.watch();
+  Motion.init();
+  setTimeout(() => Art.warm(), 1500);
 })();
 
 function dismissGate() {
