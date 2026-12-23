@@ -111,8 +111,7 @@ registerGame({
       trail.forEach(q => q.life -= dt); trail = trail.filter(q => q.life > 0);
     }
     function draw() {
-      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#fff8e1'); g.addColorStop(1, '#ffe0b2'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(255,255,255,.5)'; for (let i = 0; i < 6; i++) ctx.fillRect(0, H * i / 6, W, H / 12);   // מפת שולחן
+      ctx.clearRect(0, 0, W, H);
       ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#000';
       items.forEach(it => { ctx.save(); ctx.translate(it.x, it.y); ctx.rotate(it.a); ctx.font = `${SZ()}px serif`; ctx.fillText(it.e, 0, 0); ctx.restore(); });
       halves.forEach(h => {
@@ -120,7 +119,7 @@ registerGame({
         ctx.globalAlpha = Math.min(1, h.life * 1.5); ctx.font = `${SZ()}px serif`; ctx.fillText(h.e, 0, 0); ctx.restore();
       });
       ctx.globalAlpha = 1;
-      drops.forEach(p => { ctx.globalAlpha = p.life / .6; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
+      drops.forEach(p => { ctx.globalAlpha = p.life / .6; ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 7, 0, 7); ctx.fill(); }); ctx.globalAlpha = 1;
       if (trail.length > 1) { ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineCap = ctx.lineJoin = 'round'; ctx.lineWidth = 8; ctx.shadowColor = '#ffd166'; ctx.shadowBlur = 12;
         ctx.beginPath(); trail.forEach((q, i) => i ? ctx.lineTo(...q.p) : ctx.moveTo(...q.p)); ctx.stroke(); ctx.shadowBlur = 0; }
       ctx.textBaseline = 'alphabetic';

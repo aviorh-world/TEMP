@@ -113,8 +113,29 @@ const Scenes = (() => {
   };
   let uid = 0;
   const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
+  /* ---------- אותם ציורים, למשחקים שמצוירים בקנבס ---------- */
+  const SP = {
+    cloud: () => Art.sprite('cloud', 220, 110, () => cloudSVG.replace(/^<svg[^>]*>|<\/svg>$/g, '')),
+    pinkCloud: () => Art.sprite('pinkCloud', 220, 110, () => cloudSVG.replace(/^<svg[^>]*>|<\/svg>$/g, '').replace('#dcebfb', '#ffb5dc').replace('stop-color="#fff"', 'stop-color="#ffeaf6"')),
+    hills: (a, b) => Art.sprite('hills' + a + b, 1000, 470, () => `${DEFS}<defs>${lin('hx', a, b)}</defs><g transform="translate(0 50)"><path d="M0,120 Q125,20 250,110 T500,90 T750,120 T1000,120 V420 H0Z" fill="url(#sc-hx)" opacity=".75"/>${pine(170, 112, .8)}${pine(214, 104, .6)}${tree(610, 112, .76)}${tree(884, 186, .62, 'leaf2')}
+      <path d="M0,230 Q160,150 330,215 T660,205 T1000,230 V420 H0Z" fill="url(#sc-hx)"/>${tree(80, 236, .95, 'leaf2')}${bush(300, 226, .9)}${tree(430, 226, 1.05)}${bush(720, 222, .8, 'leaf2')}${pine(820, 226, .8)}</g>`),
+    ground: () => Art.sprite('ground', 96, 96, () => `<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d99a63"/><stop offset="1" stop-color="#b87443"/></linearGradient></defs><rect width="96" height="96" fill="url(#a)"/><g fill="#f0bd8c" opacity=".7"><ellipse cx="26" cy="44" rx="11" ry="7"/><ellipse cx="72" cy="64" rx="13" ry="8"/></g><g fill="#8d5631" opacity=".4"><ellipse cx="62" cy="30" rx="7" ry="5"/><ellipse cx="24" cy="78" rx="8" ry="5"/></g>`),
+    turf: () => Art.sprite('turf', 96, 46, () => `<defs><linearGradient id="a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8f07f"/><stop offset="1" stop-color="#58b84f"/></linearGradient></defs><path d="M0,34 Q8,48 16,34 Q24,50 32,34 Q40,46 48,34 Q56,50 64,34 Q72,48 80,34 Q88,46 96,34 V52 H0Z" fill="#7a4526" opacity=".28"/><path d="M0,4 Q0,0 4,0 H92 Q96,0 96,4 V28 Q88,42 80,28 Q72,43 64,28 Q56,45 48,28 Q40,41 32,28 Q24,45 16,28 Q8,42 0,28Z" fill="url(#a)"/><rect width="96" height="6" fill="#e3ffbd" opacity=".75"/>`),
+    block: (key, a, b) => Art.sprite('block' + key, 96, 96, () => `<defs><linearGradient id="a" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect x="3" y="6" width="90" height="89" rx="20" fill="#4a1e5a" opacity=".22"/><rect x="3" y="3" width="90" height="88" rx="20" fill="url(#a)"/><rect x="11" y="9" width="74" height="16" rx="8" fill="#fff" opacity=".5"/><rect x="12" y="74" width="72" height="8" rx="4" fill="#4a1e5a" opacity=".12"/>`),
+    topTree: k => Art.sprite('topTree' + k, 90, 90, () => `<defs>${rad('g', '#d3f59a', '#6cc568', '#2f8a4d')}</defs><ellipse cx="52" cy="54" rx="34" ry="32" fill="#1d4b35" opacity=".28"/>${[[45, 24], [26, 34], [22, 54], [38, 68], [60, 66], [70, 46], [62, 28], [45, 45]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="20" fill="url(#sc-g)"/>`).join('')}<circle cx="38" cy="34" r="12" fill="#fff" opacity=".18"/>${k ? [[34, 40], [58, 34], [52, 60], [30, 60], [66, 54]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="5.500" fill="#ff5c5c"/><circle cx="${x - 1.5}" cy="${y - 2}" r="1.800" fill="#fff" opacity=".8"/>`).join('') : ''}`),
+    car: col => Art.sprite('car' + col, 130, 220, () => { const li = Art.mix(col, '#ffffff', .5), dk = Art.mix(col, '#2a1040', .34);
+      return `<defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${dk}"/><stop offset=".2" stop-color="${col}"/><stop offset=".42" stop-color="${li}"/><stop offset=".7" stop-color="${col}"/><stop offset="1" stop-color="${dk}"/></linearGradient><linearGradient id="w" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#eafaff"/><stop offset=".5" stop-color="#9adcfb"/><stop offset="1" stop-color="#5aaede"/></linearGradient></defs>
+      <rect x="20" y="22" width="100" height="192" rx="40" fill="#1a1030" opacity=".28"/>
+      ${[[6, 44], [108, 44], [6, 142], [108, 142]].map(([x, y]) => `<rect x="${x}" y="${y}" width="16" height="38" rx="7" fill="#2b2b38"/><rect x="${x + 4}" y="${y + 5}" width="4" height="28" rx="2" fill="#6b6b80"/>`).join('')}
+      <path d="M15,58 Q15,10 65,8 Q115,10 115,58 V170 Q115,210 65,212 Q15,210 15,170Z" fill="url(#a)"/><path d="M30,34 Q40,18 65,17 Q90,18 100,34 L94,62 Q65,54 36,62Z" fill="#fff" opacity=".22"/>
+      <path d="M30,78 Q65,62 100,78 L94,112 Q65,104 36,112Z" fill="url(#w)"/><path d="M38,80 L54,74 L46,108 L40,109Z" fill="#fff" opacity=".6"/>
+      <rect x="33" y="114" width="64" height="46" rx="16" fill="${li}"/><rect x="33" y="114" width="64" height="46" rx="16" fill="url(#a)" opacity=".55"/><rect x="41" y="119" width="48" height="8" rx="4" fill="#fff" opacity=".5"/>
+      <path d="M36,164 Q65,172 94,164 L98,182 Q65,192 32,182Z" fill="url(#w)"/>
+      <ellipse cx="34" cy="24" rx="11" ry="8" fill="#fffbd0"/><ellipse cx="96" cy="24" rx="11" ry="8" fill="#fffbd0"/><ellipse cx="34" cy="24" rx="5" ry="4" fill="#ffe27a"/><ellipse cx="96" cy="24" rx="5" ry="4" fill="#ffe27a"/>
+      <rect x="24" y="200" width="22" height="8" rx="4" fill="#ff4d5e"/><rect x="84" y="200" width="22" height="8" rx="4" fill="#ff4d5e"/><rect x="12" y="78" width="7" height="14" rx="3.500" fill="${dk}"/><rect x="111" y="78" width="7" height="14" rx="3.500" fill="${dk}"/>`; })
+  };
   return {
-    LIB, MAP,
+    LIB, MAP, SP,
     name(id) { return MAP[id] || 'dream'; },
     set(host, name) {
       if (!host) return;

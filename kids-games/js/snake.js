@@ -168,51 +168,38 @@ registerGame({
       return pts;
     }
 
-    function drawApple(f) {
-      const pulse = calm ? 1 : 1 + Math.sin((t - f.born) * 2.4) * .04;
-      const r = U * .48 * pulse, x = f.x, y = f.y;
-      ctx.fillStyle = 'rgba(90,110,80,.14)'; ctx.beginPath(); ctx.ellipse(x, y + r * 1.05, r * .8, r * .22, 0, 0, 7); ctx.fill();
-      ctx.fillStyle = f.k.c; ctx.beginPath();
-      ctx.moveTo(x, y - r * .7);
-      ctx.bezierCurveTo(x + r * .9, y - r * 1.15, x + r * 1.25, y + r * .1, x + r * .55, y + r * .9);
-      ctx.bezierCurveTo(x + r * .25, y + r * 1.1, x - r * .25, y + r * 1.1, x - r * .55, y + r * .9);
-      ctx.bezierCurveTo(x - r * 1.25, y + r * .1, x - r * .9, y - r * 1.15, x, y - r * .7);
-      ctx.fill();
-      ctx.fillStyle = f.k.h; ctx.globalAlpha = .7; ctx.beginPath(); ctx.ellipse(x - r * .45, y - r * .2, r * .16, r * .3, -.4, 0, 7); ctx.fill(); ctx.globalAlpha = 1;
-      ctx.strokeStyle = '#9c6b4a'; ctx.lineWidth = Math.max(2, r * .12); ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(x, y - r * .65); ctx.quadraticCurveTo(x + r * .05, y - r * .95, x + r * .15, y - r * 1.1); ctx.stroke();
-      ctx.fillStyle = '#8fd38a'; ctx.beginPath(); ctx.ellipse(x + r * .42, y - r * .98, r * .3, r * .14, -.5, 0, 7); ctx.fill();
-      // פרצוף קטן וחייכן
-      ctx.fillStyle = '#5a3a44';
-      ctx.beginPath(); ctx.arc(x - r * .28, y + r * .1, r * .08, 0, 7); ctx.arc(x + r * .28, y + r * .1, r * .08, 0, 7); ctx.fill();
-      ctx.strokeStyle = '#5a3a44'; ctx.lineWidth = Math.max(1.5, r * .07);
-      ctx.beginPath(); ctx.arc(x, y + r * .25, r * .16, .2, Math.PI - .2); ctx.stroke();
+    function drawFruit(f) {
+      const pulse = calm ? 1 : 1 + Math.sin((t - f.born) * 2.4) * .06, born = Math.min(1, (t - f.born) * 3), z = U * 1.15 * pulse * born;
+      ctx.fillStyle = 'rgba(30,70,20,.2)'; ctx.beginPath(); ctx.ellipse(f.x, f.y + U * .5, U * .4 * born, U * .12, 0, 0, 7); ctx.fill();
+      ctx.fillStyle = '#000'; ctx.font = `${Math.max(1, z)}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(f.emo, f.x, f.y - (calm ? 0 : Math.abs(Math.sin((t - f.born) * 2.4)) * U * .08));
     }
 
     function draw() {
       // דשא רך עם פרחים קטנים
-      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#eafbe4'); g.addColorStop(1, '#d4f2cb');
+      const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#b6ea8c'); g.addColorStop(1, '#7fcf6d');
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = 'rgba(255,255,255,.45)';
-      for (let i = 0; i < 9; i++) { const fx = ((i * 137) % 100) / 100 * W, fy = ((i * 61 + 23) % 100) / 100 * H; ctx.beginPath(); ctx.arc(fx, fy, U * .12, 0, 7); ctx.fill(); }
+      ctx.fillStyle = 'rgba(255,255,220,.17)'; const q = U * 1.5;
+      for (let y = 0, r = 0; y < H; y += q, r++) for (let x = (r % 2) * q; x < W; x += q * 2) { rrect(ctx, x + 3, y + 3, q - 6, q - 6, q * .22); ctx.fill(); }
+      ctx.fillStyle = '#000'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.globalAlpha = .85;
+      for (let i = 0; i < 7; i++) { ctx.font = `${U * .6}px serif`; ctx.fillText(['🌼', '🌸', '🌿'][i % 3], ((i * 137 + 20) % 100) / 100 * W, ((i * 61 + 23) % 100) / 100 * H); }
+      ctx.globalAlpha = 1;
       rocks.forEach(rk => {
-        ctx.fillStyle = '#b5a899'; ctx.beginPath(); ctx.arc(rk.x, rk.y, rk.r, 0, 7); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.arc(rk.x - rk.r * .25, rk.y - rk.r * .3, rk.r * .4, 0, 7); ctx.fill();
-        ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); ctx.ellipse(rk.x, rk.y + rk.r * .9, rk.r * .8, rk.r * .15, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = 'rgba(30,60,20,.22)'; ctx.beginPath(); ctx.ellipse(rk.x, rk.y + rk.r * .72, rk.r * 1.05, rk.r * .34, 0, 0, 7); ctx.fill();
+        ctx.fillStyle = '#000'; ctx.font = `${rk.r * 2.1}px serif`; ctx.fillText('🪨', rk.x, rk.y);
       });
-      if (fruit) drawApple(fruit);
+      if (fruit) drawFruit(fruit);
       const pts = body();
-      // גוף: מהזנב לראש, חוליות עגולות בירוק מנטה עם נקודות בהירות
+      // צל רך, ואז הגוף מהזנב לראש: חוליות עגולות עם נפח, ירוק וצהוב לסירוגין
+      ctx.fillStyle = 'rgba(30,70,20,.16)'; pts.forEach((p, i) => { const r = U * (.42 - i / Math.max(1, pts.length - 1) * .16); ctx.beginPath(); ctx.arc(p.x + U * .06, p.y + U * .16, r, 0, 7); ctx.fill(); });
       for (let i = pts.length - 1; i >= 1; i--) {
         const k = i / Math.max(1, pts.length - 1), r = U * (.42 - k * .16);
         const p = pts[i];
-        ctx.fillStyle = i % 2 ? '#8fdcae' : '#9fe5b9'; ctx.beginPath(); ctx.arc(p.x, p.y, r, 0, 7); ctx.fill();
-        if (i % 3 === 0) { ctx.fillStyle = '#d8f7e2'; ctx.beginPath(); ctx.arc(p.x, p.y, r * .35, 0, 7); ctx.fill(); }
+        Art.ball(ctx, p.x, p.y, r, i % 4 < 2 ? '#3fc48a' : '#ffd34d');
       }
       // ראש
       const hx = head.x, hy = head.y, R = U * .52 * (bump > 0 ? 1 + Math.sin(bump * 14) * .05 : 1);
       const cx = Math.cos(ang), sy = Math.sin(ang), nx = -sy, ny = cx;
-      ctx.fillStyle = '#86d6a4'; ctx.beginPath(); ctx.arc(hx, hy, R, 0, 7); ctx.fill();
+      Art.ball(ctx, hx, hy, R, '#3fc48a');
       ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.arc(hx - R * .3, hy - R * .35, R * .3, 0, 7); ctx.fill();
       // לשון שיוצאת לאט מדי פעם
       if (!calm && (chew > 0 || Math.sin(t * 1.6) > .85)) {
