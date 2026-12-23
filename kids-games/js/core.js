@@ -325,7 +325,7 @@ const FX = {
     }
   },
   burst(x, y, items = ['✨', '⭐', '💖'], n = 9, size = 34) {
-    const w = el('i', 'wave'); w.style.left = x + 'px'; w.style.top = y + 'px'; this.layer.appendChild(w); setTimeout(() => w.remove(), 620);
+    const w = el('i', 'shock'); w.style.left = x + 'px'; w.style.top = y + 'px'; this.layer.appendChild(w); setTimeout(() => w.remove(), 620);
     for (let i = 0; i < n; i++) {
       const a = (i / n) * Math.PI * 2 + rand(-.3, .3), d = rand(70, 150);
       const p = el('span', 'particle', pick(items));
@@ -435,7 +435,9 @@ function makeScope() {
     const loop = now => {
       if (!s.alive) return;
       if (s.paused) { last = now; s.raf = requestAnimationFrame(loop); return; }
-      const dt = Math.min(.05, (now - last) / 1000); last = now; fn(dt, now); s.raf = requestAnimationFrame(loop);
+      // הזמן של הפריים הראשון יכול להיות מעט לפני הרגע שבו ביקשנו אותו: זמן שלילי שבר ציורים והקפיא את המשחק
+      const dt = Math.max(0, Math.min(.05, (now - last) / 1000)); last = now;
+      s.raf = requestAnimationFrame(loop); fn(dt, now);
     };
     s.raf = requestAnimationFrame(loop);
   };
@@ -471,7 +473,7 @@ function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3,
   const heroKid = (typeof Life !== 'undefined') ? `<div class="ce-kid">${Life.kid({ pose: 'cheer', wear: '' })}</div>` : '';
   let btns = staged ? `<button class="tostages" aria-label="${backLabel}">🗺️</button>` : '<button class="tostages" aria-label="חזרה">🏠</button>';
   if (again) btns += `<button class="ce-again" aria-label="${againLabel}">🔁</button>`;
-  if (next != null) btns += `<button class="ce-next" aria-label="${nextLabel}">▶️</button>`;
+  if (next != null) btns += `<button class="ce-next" aria-label="${nextLabel}"><svg viewBox="0 0 48 48" aria-hidden="true"><path d="M15,9 L39,24 L15,39Z" fill="#fff" stroke="#fff" stroke-width="7" stroke-linejoin="round"/></svg></button>`;
   o.innerHTML = `<div class="ce-hero">${heroKid}<div class="ce">${emoji}</div></div><h2>${shown}</h2>
     <div class="cstars">${Array.from({ length: Math.min(3, stars) }, (_, i) => `<span style="--i:${i}">⭐</span>`).join('')}</div>
     <div class="ce-btns">${btns}</div>`;

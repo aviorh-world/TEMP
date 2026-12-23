@@ -97,6 +97,13 @@ const App = {
   },
   /* כפתורי הפס העליון: במסך השלבים אין מה להתחיל מחדש או לעצור, והפסקה נחוצה רק במשחקים שרצים לבד */
   PAUSABLE: new Set(['cars', 'tower', 'adventure', 'snake', 'balloons', 'fishing', 'salad']),
+  // משחקים שמציירים עולם שלם: הציור מתחיל מראש המסך, והכפתורים צפים מעליו (--hb = גובה שורת הכפתורים)
+  bleed(id) {
+    const game = $('#game');
+    game.classList.toggle('bleed', ['cars', 'tower', 'adventure', 'story'].includes(id));
+    const set = () => game.style.setProperty('--hb', ($('.gbar', game).offsetHeight || 66) + 'px');
+    requestAnimationFrame(set); if (!this._hb) { this._hb = true; addEventListener('resize', set); }
+  },
   bar(playing) {
     $('#restart').hidden = !playing;
     $('#pause').hidden = !(playing && this.cur && this.PAUSABLE.has(this.cur.id));
@@ -110,6 +117,7 @@ const App = {
     this.title(g);
     const from = $('#menu').classList.contains('on');
     Scenes.set($('#game'), Scenes.name(g.id));
+    this.bleed('');
     this.show('game'); Stars.render();
     const root = $('#groot'); root.innerHTML = '';
     if (from) Motion.open($('#game'), g.color, g.emoji); else Motion.swap(root);
@@ -120,13 +128,13 @@ const App = {
     } else this.play(g, 0);
   },
   /* מתחילים שלב שכבר נבחר. stop() מאפס את המשחק, לכן שומרים את הבחירה כאן. */
-  play(g, i) {
+  play(g, i, free) {
     if (g.levels && g.levels.length && Levels.paid(g, i)) {
       if (this.cur !== g || this.level != null) this.open(g);
       askGrownup(g);
       return;
     }
-    if (g.levels && g.levels.length && !Levels.unlocked(g, i)) {
+    if (!free && g.levels && g.levels.length && !Levels.unlocked(g, i)) {
       Sound.boing(); Voice.say('קודם השלב הקודם');
       if (this.cur !== g || this.level != null) this.open(g);
       return;
@@ -139,6 +147,7 @@ const App = {
     this.title(g, step);
     const from = $('#menu').classList.contains('on');
     Scenes.set($('#game'), Scenes.name(g.id));
+    this.bleed(g.id);
     this.show('game'); this.bar(true); Stars.render();
     const root = $('#groot'); root.innerHTML = '';
     if (from) Motion.open($('#game'), g.color, g.emoji); else Motion.swap(root);
@@ -200,8 +209,8 @@ const App = {
 /* הדמות במסך הפתיחה: אותם חלקי ציור כמו הדמות שבמשחקים (KID_PARTS ב-life.js), עם בלונים ביד */
 function splashKid(boy) {
   const P = KID_PARTS, sleeve = boy ? '#63c39a' : '#bba6f7';
-  return `<svg class="sg" viewBox="0 0 320 400" aria-hidden="true">
-  <ellipse cx="140" cy="384" rx="74" ry="11" fill="rgba(90,70,110,.14)"/>
+  return Art.shade(`<svg class="sg" viewBox="0 0 320 400" aria-hidden="true">
+  <ellipse cx="140" cy="371" rx="66" ry="9" fill="rgba(40,70,40,.22)"/>
   <g class="sp-balloons">
     <path d="M231,176 Q226,140 236,106 M231,176 Q262,150 288,128 M231,176 Q206,120 196,74" stroke="#b6a6c8" stroke-width="2" fill="none"/>
     <g class="sb sb3" data-n="4"><ellipse cx="196" cy="40" rx="26" ry="33" fill="#fff1a6"/><path d="M192,72 h8 l-4,6z" fill="#f2df7e"/><ellipse cx="186" cy="28" rx="6" ry="11" fill="#fff" opacity=".6" transform="rotate(25 186 28)"/></g>
@@ -229,7 +238,7 @@ function splashKid(boy) {
       <g class="sg-eyes">${P.eyes}</g>${P.cheeks}${P.smile}
     </g>
   </g>
-</svg>`;
+</svg>`);
 }
 
 (function boot() {
@@ -272,6 +281,9 @@ function splashKid(boy) {
   Gender.watch();
   Motion.init();
   setTimeout(() => Art.warm(), 1500);
+  // קישור ישיר למשחק, לבדיקות: #play-shop או #play-shop-2. משחק או שלב שלא נרכשו נשארים נעולים
+  const go = /^#play-([a-z]+)(?:-(\d))?$/.exec(location.hash), g = go && GAMES.find(x => x.id === go[1]);
+  if (g && Gender.chosen) { if (go[2] && Access.canPlay(g.id) && !Levels.paid(g, +go[2] - 1)) App.play(g, +go[2] - 1, true); else App.open(g); }
 })();
 
 function dismissGate() {
@@ -318,6 +330,7 @@ function parentGate(onPass, onCancel = () => {}) {
 function splashScene() {
   const sp = $('#splash'), kid = $('#spKid');
   if (!sp || !kid) return;
+  Scenes.set(sp, 'home');
   kid.innerHTML = splashKid(Gender.boy);
   // ברכה: עם שם רק אם מבוגר הזין שם באזור ההורים. בלי שם הברכה כללית.
   const greetEl = $('#spGreeting');
@@ -339,7 +352,7 @@ function splashScene() {
       if (stars > 0) { totalStars += stars; gamesPlayed++; }
     });
     if (totalStars > 0) {
-      statsEl.innerHTML = `<div class="sp-stat">⭐ <b>${totalStars}</b> ${I18n.t('כוכבים')}</div><div class="sp-stat">🎮 <b>${gamesPlayed}</b> ${I18n.t('משחקים')}</div>`;
+      statsEl.innerHTML = `<div class="sp-stat">⭐ <b>${totalStars}</b> ${I18n.t('כוכבים')}</div><div class="sp-stat">🎮 ${gamesPlayed === 1 ? I18n.t('משחק אחד') : `<b>${gamesPlayed}</b> ${I18n.t('משחקים')}`}</div>`;
     }
   }
   if (sp._wired) return; sp._wired = true;   // נקראת שוב אחרי שינוי שם, בלי לחבר מאזינים פעמיים

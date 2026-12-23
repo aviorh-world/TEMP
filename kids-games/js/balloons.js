@@ -56,10 +56,10 @@ registerGame({
       $('.bl-num', area).innerHTML = Array.from({ length: Math.min(10, goal - base) }, (_, i) => `<span class="${base + i + 1 <= count ? 'on' : ''}">${base + i + 1}</span>`).join('');
     }
 
-    const balloonSVG = c => `<svg viewBox="0 0 100 170"><path d="M50,118 Q46,140 54,150 Q60,160 48,170" stroke="#888" stroke-width="2" fill="none"/>
+    const balloonSVG = c => Art.shade(`<svg viewBox="0 0 100 170"><path d="M50,118 Q46,140 54,150 Q60,160 48,170" stroke="#888" stroke-width="2" fill="none"/>
       <path d="M50,4 C78,4 94,28 94,54 C94,86 70,110 50,114 C30,110 6,86 6,54 C6,28 22,4 50,4Z" fill="${c}"/>
       <path d="M44,113 L56,113 L53,120 L47,120Z" fill="${c}"/>
-      <ellipse cx="32" cy="34" rx="9" ry="15" transform="rotate(25 32 34)" fill="#fff" opacity=".45"/></svg>`;
+      <ellipse cx="32" cy="32" rx="9" ry="16" transform="rotate(25 32 32)" fill="#fff" opacity=".7"/><path d="M84,66 Q78,90 62,100" stroke="#fff" stroke-width="5" opacity=".28" fill="none" stroke-linecap="round"/></svg>`);
 
     function spawn() {
       if (paused || !area || $$('.bln', area).length >= (goal === 100 ? 13 : 9)) return;

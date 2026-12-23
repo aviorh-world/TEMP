@@ -1057,13 +1057,6 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 
 /* laundry + stalls + clinic wards */
 
-.ld{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(#e7f6ff,#fff)}
-.ld h3{margin:8px 0 0;text-align:center;font-size:clamp(28px,6vmin,42px)}
-.ld-floor{position:relative;flex:1}
-.ld-sock{position:absolute;--sw:clamp(72px,16vw,110px);width:var(--sw);height:var(--sw);margin-left:calc(var(--sw) / -2);border-radius:24px;background:var(--c);font-size:clamp(36px,8vw,56px);box-shadow:0 6px 0 rgba(0,0,0,.12)}
-@media (orientation:landscape) and (max-height:480px){.ld-sock{--sw:clamp(72px,16vh,96px)}}
-.ld-sock.on{outline:5px solid #fff}
-.ld-basket{align-self:center;margin-bottom:max(12px,env(safe-area-inset-bottom));background:#fff;border-radius:999px;padding:8px 18px;font-size:clamp(22px,4vmin,32px);box-shadow:var(--shadow)}
 .sp-stalls,.dc-wards{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;padding:8px;max-width:100%}
 .sp-stalls button,.dc-wards button{width:64px;height:64px;border-radius:20px;background:#fff;font-size:32px;box-shadow:0 4px 0 rgba(0,0,0,.1)}
 .sp-stalls button.on,.dc-wards button.on{box-shadow:0 0 0 4px #ffb703,0 4px 0 rgba(0,0,0,.1)}
@@ -1173,26 +1166,6 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .spk-slots i.on{background:#fff;box-shadow:0 6px 0 rgba(59,47,74,.12)}
 
 /* 🌅 בוקר טוב */
-.mrn{height:100%;min-height:0;display:flex;flex-direction:column;gap:12px;padding:12px 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
-.mrn-done{min-height:76px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap;align-items:center}
-.mrn-done span{font-size:clamp(36px,9vmin,56px);background:#fff;border-radius:20px;width:clamp(64px,16vw,88px);height:clamp(64px,16vw,88px);display:grid;place-items:center;box-shadow:0 6px 0 rgba(59,47,74,.1)}
-.mrn-tray{flex:1;display:flex;flex-wrap:wrap;gap:12px;justify-content:center;align-content:center}
-.mrn-tray button{font-size:clamp(48px,12vmin,72px);width:clamp(96px,28vw,140px);height:clamp(96px,20vh,140px);border-radius:28px;background:#fff;box-shadow:0 8px 0 rgba(59,47,74,.12)}
-.mrn-room .kid-svg{max-width:100%;height:100%;width:auto}
-@media (max-width:480px){.mrn-room .mrn-actor{width:min(42%,150px);height:min(40%,200px)}}
-
-/* 🌦️ מה לובשים */
-.wx{height:100%;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:10px 12px max(12px,env(safe-area-inset-bottom));box-sizing:border-box}
-.wx.sun{background:linear-gradient(#ffe08a,#fff6)}
-.wx.rain{background:linear-gradient(#9ec9f5,#fff6)}
-.wx.cold{background:linear-gradient(#d7e7ff,#fff6)}
-.wx.wind{background:linear-gradient(#c8f0e4,#fff6)}
-.wx-sky{font-size:clamp(48px,12vmin,80px)}
-.wx-doll{display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap;min-height:1.2em}
-.wx-kid{font-size:clamp(72px,18vmin,120px)}
-.wx-worn{font-size:clamp(40px,10vmin,64px);letter-spacing:4px}
-.wx-tray{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;width:100%}
-.wx-tray button{font-size:clamp(40px,10vmin,64px);width:clamp(84px,22vw,120px);height:clamp(84px,16vh,120px);border-radius:24px;background:#fff;box-shadow:0 6px 0 rgba(59,47,74,.12)}
 
 /* Keep the next action visible on short landscape screens. */
 @media (orientation:landscape) and (max-height:480px){

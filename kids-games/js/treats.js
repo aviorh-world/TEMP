@@ -12,13 +12,14 @@ function animalSVG(type) {
   const stripes = type === 'cat' ? `<path d="M150,50 V76 M130,54 L134,76 M170,54 L166,76" stroke="${e}" stroke-width="6" stroke-linecap="round"/>` : '';
   const whisk = type === 'cat' || type === 'bunny' ? `<g stroke="#8a7a8a" stroke-width="2.5" stroke-linecap="round"><path d="M100,168 L64,160 M100,176 L62,180 M200,168 L236,160 M200,176 L238,180"/></g>` : '';
   const nose = type === 'bunny' || type === 'cat' ? '#ff7aa8' : '#3b2a2a';
+  const paw = type === 'panda' ? '#3a3a46' : b, ring = type === 'panda' ? '<circle cx="114" cy="130" r="16" fill="#fff"/><circle cx="186" cy="130" r="16" fill="#fff"/>' : '';
   const eyeC = type === 'panda' ? '#fff' : '#2b2133';
-  return `<svg viewBox="0 0 300 330" xmlns="http://www.w3.org/2000/svg">
+  return Art.shade(`<svg viewBox="0 0 300 330" xmlns="http://www.w3.org/2000/svg">
     ${ears}
     <g class="belly"><ellipse cx="150" cy="268" rx="108" ry="72" fill="${b}" stroke="rgba(0,0,0,.06)" stroke-width="3"/><ellipse cx="150" cy="276" rx="64" ry="48" fill="${l}"/></g>
     <circle cx="150" cy="138" r="90" fill="${b}" stroke="rgba(0,0,0,.06)" stroke-width="3"/>
     ${patches}${stripes}
-    <g class="eo"><circle cx="114" cy="130" r="13" fill="${eyeC === '#fff' ? '#2b2133' : eyeC}"/><circle cx="118" cy="125" r="5" fill="#fff"/><circle cx="110" cy="135" r="2" fill="#fff"/>
+    <g class="eo">${ring}<circle cx="114" cy="130" r="13" fill="${eyeC === '#fff' ? '#2b2133' : eyeC}"/><circle cx="118" cy="125" r="5" fill="#fff"/><circle cx="110" cy="135" r="2" fill="#fff"/>
       <circle cx="186" cy="130" r="13" fill="#2b2133"/><circle cx="190" cy="125" r="5" fill="#fff"/><circle cx="182" cy="135" r="2" fill="#fff"/></g>
     <g class="eh" stroke="${type === 'panda' ? '#fff' : '#2b2133'}" stroke-width="6" fill="none" stroke-linecap="round"><path d="M100,134 Q114,118 128,134"/><path d="M172,134 Q186,118 200,134"/></g>
     <ellipse cx="150" cy="176" rx="44" ry="31" fill="${l}" stroke="rgba(0,0,0,.05)" stroke-width="2"/>
@@ -28,8 +29,8 @@ function animalSVG(type) {
     ${whisk}
     <ellipse cx="94" cy="170" rx="15" ry="9" fill="#ff8fab" opacity=".5"/><ellipse cx="206" cy="170" rx="15" ry="9" fill="#ff8fab" opacity=".5"/>
     <path d="M108,218 L192,218 L150,256 Z" fill="#fff" stroke="#ff9ecf" stroke-width="3" stroke-linejoin="round"/><circle cx="138" cy="228" r="3" fill="#ff9ecf"/><circle cx="160" cy="226" r="3" fill="#ff9ecf"/><circle cx="150" cy="240" r="3" fill="#ff9ecf"/>
-    <ellipse cx="92" cy="306" rx="28" ry="17" fill="${b}" stroke="rgba(0,0,0,.08)" stroke-width="3"/><ellipse cx="208" cy="306" rx="28" ry="17" fill="${b}" stroke="rgba(0,0,0,.08)" stroke-width="3"/>
-  </svg>`;
+    <ellipse cx="92" cy="306" rx="28" ry="17" fill="${paw}" stroke="rgba(0,0,0,.08)" stroke-width="3"/><ellipse cx="208" cy="306" rx="28" ry="17" fill="${paw}" stroke="rgba(0,0,0,.08)" stroke-width="3"/>
+  </svg>`);
 }
 
 const TREAT_HUNGRY = ['יאמי! אני כל כך רעב!', 'וואו, זה נראה טעים!', 'תני לי ביס!'];
@@ -68,19 +69,13 @@ registerGame({
       const { stage, r1, r2 } = shell('');
       const st = { cont: 'cone', scoops: [], spr: false, cherry: false, syrup: false, extras: [] };
       const FLAV = [['#ff9ec4', '🍓', 'תות'], ['#8a5233', '🍫', 'שוקולד'], ['#fff3d6', '🤍', 'וניל'], ['#9ff0c8', '🌿', 'מנטה'], ['#b69cff', '🫐', 'אוכמניות'], ['#ffb347', '🥭', 'מנגו'], ['#fff07a', '🍌', 'בננה'], ['#7fd8ff', '🍬', 'מסטיק']];
-      const SPR = ['#ff4d8d', '#ffd23f', '#4cc9f0', '#2ec27e', '#9b5de5', '#fff'];
       function render(drop = -1) {
         const n = st.scoops.length;
-        stage.innerHTML = `<div class="ic on-${st.cont}" style="--k:${n <= 2 ? 1.5 : n === 3 ? 1.25 : 1}"><div class="ic-stack">${st.scoops.map((c, i) => {
-          let inner = '';
-          if (st.spr) for (let k = 0; k < 9; k++) inner += `<i class="spr" style="left:${12 + hash(i * 17 + k) * 70}%;top:${8 + hash(i * 29 + k * 3) * 55}%;background:${SPR[k % SPR.length]};transform:rotate(${hash(i + k * 7) * 180}deg)"></i>`;
-          if (i === n - 1 && st.syrup) inner = '<div class="syrup"></div>' + inner;
-          if (i === n - 1) inner += st.extras.map((e, k) => `<span class="extra" style="left:${[8, 62, 35, 75, 0][k % 5]}%;top:${[-10, -6, -30, 30, 30][k % 5]}%">${e}</span>`).join('');
-          return `<div class="scoop${i === drop ? ' drop' : ''}" style="--sc:${c}">${inner}</div>`;
-        }).join('')}${st.cherry && n ? '<div class="cherry">🍒</div>' : ''}</div><div class="${st.cont}"></div></div>`;
+        stage.innerHTML = `<div class="ic">${FoodArt.iceCream(st, drop)}</div>`;
+        if (st.cherry) st.cherry = true;
         feedBtn.classList.toggle('hide', !n);
       }
-      FLAV.forEach(([c, e, name]) => btn(r1, `<span>${e}</span>`, c, b => {
+      FLAV.forEach(([c, e, name]) => btn(r1, `${FoodArt.scoop(c)}<span>${e}</span>`, c, b => {
         if (st.scoops.length >= 5) { Sound.boing(); Voice.say('וואו, זה מספיק גבוה!'); return; }
         st.scoops.push(c); render(st.scoops.length - 1); Sound.pop(); Voice.say(name); bump(b);
       }, 'tub'));
@@ -89,7 +84,7 @@ registerGame({
       btn(r2, '🥣', '#ff5d9e', () => { st.cont = 'cup'; render(); Sound.tap(); });
       btn(r2, '🌈', '#9b5de5', b => { if (needScoop()) return; st.spr = true; render(); Sound.sparkle(); bump(b); });
       btn(r2, '🍯', '#8a5233', b => { if (needScoop()) return; st.syrup = true; render(); Sound.munch(); bump(b); });
-      btn(r2, '🍒', '#ff4d4d', b => { if (needScoop()) return; st.cherry = true; render(); Sound.ding(5); bump(b); });
+      btn(r2, '🍒', '#ff4d4d', b => { if (needScoop()) return; st.cherry = 'new'; render(); Sound.ding(5); bump(b); });
       ['🍪', '⭐', '🍭'].forEach(e => btn(r2, e, '#ffc300', b => { if (needScoop()) return; if (st.extras.length < 5) st.extras.push(e); render(); Sound.pop(); bump(b); }));
       const feedBtn = btn(r2, '😋 להאכיל', '#1f8a4f', () => feed(stage.innerHTML, 'ice'), 'big hide');
       render();
@@ -113,14 +108,14 @@ registerGame({
       };
       function render() {
         const spots = st.baked ? [[-40, -30], [30, 50], [60, -20], [-60, 40], [10, -70], [-10, 20]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="7" fill="#d98c2b" opacity=".55"/>`).join('') : '';
-        stage.innerHTML = `<svg class="pz" viewBox="-160 -160 320 320">
+        stage.innerHTML = Art.shade(`<svg class="pz" viewBox="-160 -160 320 320"><ellipse cx="4" cy="14" rx="152" ry="146" fill="#5a2a10" opacity=".18"/>
           <circle r="150" fill="${st.baked ? '#d8913f' : '#e9b670'}"/><circle r="146" fill="none" stroke="${st.baked ? '#b8722a' : '#cf9a55'}" stroke-width="6"/>
           <circle r="132" fill="#f8dfa8"/>
           <g class="sauce" style="transform:scale(${st.sauce ? 1 : 0})"><circle r="126" fill="#d63a2a"/><circle r="120" fill="none" stroke="#b02a1c" stroke-width="4" stroke-dasharray="18 14"/></g>
           ${st.cheese ? `<path d="${blob}" fill="${st.baked ? '#ffc93a' : '#ffe680'}" class="${st.cheeseNew ? 'add' : ''}" style="transform-box:fill-box;transform-origin:center"/>${spots}` : ''}
           ${st.tops.map((t, i) => `<g transform="translate(${t.x} ${t.y}) rotate(${t.r})"><g class="${i >= newFrom ? 'add' : ''}" style="animation-delay:${(i - newFrom) * .06}s">${TOP[t.k][1]}</g></g>`).join('')}
           ${st.baked ? '<g opacity=".7"><path d="M-30,-150 q10,-20 0,-40 q-10,-20 0,-40" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><path d="M30,-150 q10,-20 0,-40 q-10,-20 0,-40" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/></g>' : ''}
-        </svg>`;
+        </svg>`);
         st.cheeseNew = false; newFrom = 1e9;
         feedBtn.classList.toggle('hide', !(st.sauce || st.cheese || st.tops.length));
       }
@@ -132,7 +127,7 @@ registerGame({
         const o = el('div', 'oven', '<span>🔥</span>'); stage.appendChild(o); Sound.whoosh(); Voice.say('אופים בתנור!');
         s.later(() => { o.remove(); st.baked = true; st.baking = false; delete root.dataset.baking; render(); Sound.ding(7); Sound.ding(12); Voice.say('דינג! הפיצה מוכנה!'); const c = center(stage); FX.burst(c.x, c.y, ['✨', '⭐'], 10, 34); }, 2200);
       });
-      Object.entries(TOP).forEach(([k, [name, g]]) => btn(r2, `<svg viewBox="-20 -20 40 40" width="70%">${g}</svg>`, '#ffb347', b => {
+      Object.entries(TOP).forEach(([k, [name, g]]) => btn(r2, Art.shade(`<svg viewBox="-20 -20 40 40" width="70%">${g}</svg>`), '#ffb347', b => {
         if (st.baking || st.baked) { Sound.tap(); return; }
         if (st.tops.length > 60) { Sound.boing(); return; }
         newFrom = st.tops.length;
@@ -165,7 +160,7 @@ registerGame({
         f.innerHTML = `<div class="animal">${animalSVG(type)}</div><div class="table"><div class="plate"><div class="tr-food">${foodHTML}</div><div class="tapme">👆</div></div></div>`;
         const an = $('.animal', f), plate = $('.plate', f), food = $('.tr-food', f);
         food.style.transition = 'transform .3s';
-        const sty = el('style'); sty.textContent = '.feed .tr-food .ic{font-size:clamp(5px,.8vh,8px)}.feed .tr-food .pz{width:min(30vmin,22vh)}';
+        const sty = el('style'); sty.textContent = '.feed .tr-food .ic{height:30vh}.feed .tr-food .pz{width:min(30vmin,22vh)}';
         f.appendChild(sty);
         Voice.say(pick(TREAT_HUNGRY));
         let bites = 0, busy = false;

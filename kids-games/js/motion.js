@@ -18,8 +18,8 @@ const Motion = {
     const a = screen.animate([{ clipPath: `circle(0px at ${x}px ${y}px)` }, { clipPath: `circle(${r}px at ${x}px ${y}px)` }], { duration: 460, delay: 190, easing: 'cubic-bezier(.45,0,.25,1)', fill: 'backwards' });
     const done = () => cur.remove(); a.onfinish = done; a.oncancel = done; setTimeout(done, 1200);
   },
-  // מעבר עדין בתוך אותו משחק (מסך שלבים ← משחק)
-  swap(root) { this.run(root, [{ transform: 'scale(.94)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,1.2,.4,1)' }); },
+  // מעבר עדין בתוך אותו משחק (מסך שלבים ← משחק). בלי שינוי גודל, כי משחקים מודדים את עצמם בדיוק אז
+  swap(root) { this.run(root, [{ transform: 'translateY(22px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 340, easing: 'cubic-bezier(.2,1.2,.4,1)' }); },
   back(screen) { this.run(screen, [{ transform: 'scale(1.06)', opacity: .2 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, easing: 'ease-out' }); },
   /* כל דבר שלוחצים עליו נמעך וחוזר בקפיצה. scale נפרד מ-transform, כך שלא דורסים אנימציה של המשחק */
   PRESS: 'button,.food,.tray,.tile,.opt,.lv-node,.td-item,.card3d,.sm-pad,.key,.ld-sock',

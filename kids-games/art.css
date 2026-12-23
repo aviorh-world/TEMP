@@ -26,7 +26,7 @@
 @keyframes scSwing{0%,100%{transform:rotate(-2.6deg)}50%{transform:rotate(2.6deg)}}
 .sc-bub{bottom:-40px;width:calc(26px*var(--z));height:calc(26px*var(--z));border-radius:50%;background:radial-gradient(circle at 32% 28%,rgba(255,255,255,.95) 0 14%,rgba(255,255,255,.12) 40%,rgba(255,255,255,.34));animation:scUp var(--t) linear infinite}
 @keyframes scUp{0%{transform:translate(0,0);opacity:0}12%{opacity:.9}50%{transform:translate(18px,-50vh)}100%{transform:translate(-8px,-104vh);opacity:.2}}
-.sc-rays{inset:-10% -20% 20%;background:conic-gradient(from 160deg at 50% -10%,transparent 0 4deg,rgba(255,255,255,.2) 8deg 12deg,transparent 16deg 20deg,rgba(255,255,255,.14) 24deg 27deg,transparent 31deg 34deg,rgba(255,255,255,.2) 37deg,transparent 42deg);animation:scRays 9s ease-in-out infinite alternate}
+.sc-rays{inset:-10% -20% 0;-webkit-mask:linear-gradient(#000 40%,transparent 82%);mask:linear-gradient(#000 40%,transparent 82%);background:conic-gradient(from 160deg at 50% -10%,transparent 0 4deg,rgba(255,255,255,.2) 8deg 12deg,transparent 16deg 20deg,rgba(255,255,255,.14) 24deg 27deg,transparent 31deg 34deg,rgba(255,255,255,.2) 37deg,transparent 42deg);animation:scRays 9s ease-in-out infinite alternate}
 @keyframes scRays{from{transform:translateX(-3%);opacity:.7}to{transform:translateX(3%);opacity:1}}
 .sc-fall{top:-40px;width:calc(26px*var(--z));animation:scFall calc(var(--t)*1.3) linear infinite}
 @keyframes scFall{0%{transform:translate(0,0) rotate(0)}25%{transform:translate(34px,27vh) rotate(80deg)}50%{transform:translate(-6px,54vh) rotate(150deg)}75%{transform:translate(30px,81vh) rotate(240deg)}100%{transform:translate(0,110vh) rotate(330deg)}}
@@ -59,8 +59,8 @@
 .sh-cloud,.lv-path .lv-cloud,.lv-path .lv-hills,.td-floor::before{display:none}
 
 /* ---------- לוחות תחתונים: כל המגשים נראים אותו דבר ---------- */
-#game :is(.rs-trays,.dc-tools,.sp-shelf,.tr-tray,.dg-food,.td-bins){background:linear-gradient(rgba(255,255,255,.86),rgba(255,255,255,.68));border-radius:32px 32px 0 0;box-shadow:0 2px 0 rgba(255,255,255,.95) inset,0 -10px 30px rgba(58,38,96,.13)}
-#game :is(.tray,.tb:not(.big),.food,.sp-item,.dc-tool,.sp-stalls button,.dc-wards button,.picker .opt,.fl-o,.mt-opt,.md-card){
+#game :is(.rs-trays,.dc-tools,.sp-shelf,.tr-tray,.dg-food,.td-bins,.mrn-bar,.wx-bar,.cp-bar){background:linear-gradient(rgba(255,255,255,.93),rgba(255,255,255,.84));border-radius:32px 32px 0 0;box-shadow:0 2px 0 rgba(255,255,255,.95) inset,0 -10px 30px rgba(58,38,96,.13)}
+#game :is(.mrn-tray button,.wx-tray button,.lt-ex button,.lt-ctrl button,.spk-choices button,.spk-pic,.hd-ask,.lt-let,.mu-tabs button,.st-ctrl>button,.st-ch,.tray,.tb:not(.big),.food,.sp-item,.dc-tool,.sp-stalls button,.dc-wards button,.picker .opt,.fl-o,.mt-opt,.md-card){
   background:radial-gradient(120% 90% at 50% 0,#fff 0 45%,color-mix(in srgb,var(--c,#b79af0) 13%,#fff));border:0;
   box-shadow:0 2px 0 #fff inset,0 -5px 0 color-mix(in srgb,var(--c,#b79af0) 26%,#fff) inset,0 7px 14px rgba(58,38,96,.17),0 2px 3px rgba(58,38,96,.1)}
 #game :is(.sp-stalls,.dc-wards) button.on{box-shadow:0 0 0 4px #ffb938,0 8px 16px rgba(180,110,0,.28);transform:translateY(-2px)}
@@ -104,10 +104,10 @@
 .screen{z-index:1}
 .particle{animation:partPop .95s cubic-bezier(.12,.75,.35,1) forwards}
 @keyframes partPop{0%{transform:translate(-50%,-50%) scale(.2)}38%{transform:translate(calc(-50% + var(--dx)*.86),calc(-50% + var(--dy)*.95)) scale(1.12) rotate(calc(var(--r)*.4));opacity:1}100%{transform:translate(calc(-50% + var(--dx)*1.12),calc(-50% + var(--dy) + 78px)) scale(.5) rotate(var(--r));opacity:0}}
-.wave{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0) 48%,rgba(255,255,255,.95) 56%,rgba(255,226,130,.7) 63%,transparent 70%);animation:wave .6s ease-out forwards}
-@keyframes wave{from{transform:scale(.2);opacity:1}to{transform:scale(2.1);opacity:0}}
+.shock{position:absolute;width:120px;height:120px;margin:-60px 0 0 -60px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0) 48%,rgba(255,255,255,.95) 56%,rgba(255,226,130,.7) 63%,transparent 70%);animation:shock .6s ease-out forwards}
+@keyframes shock{from{transform:scale(.2);opacity:1}to{transform:scale(2.1);opacity:0}}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:199}
-.celebrate{background:radial-gradient(circle at 50% 38%,rgba(255,255,255,.97) 0 14%,rgba(255,240,250,.94) 46%,color-mix(in srgb,var(--c) 34%,rgba(255,220,240,.96)));overflow:hidden}
+.celebrate{background:radial-gradient(circle at 50% 38%,#fff 0 14%,#fff1fa 46%,color-mix(in srgb,var(--c) 34%,#ffdcf0));overflow:hidden}
 .celebrate::before{content:'';position:absolute;left:50%;top:38%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--c) 40%,transparent) 0 11deg,transparent 11deg 22deg);-webkit-mask:radial-gradient(circle,#000 6%,transparent 46%);mask:radial-gradient(circle,#000 6%,transparent 46%);opacity:.6;animation:rays 26s linear infinite}
 @keyframes rays{to{transform:rotate(360deg)}}
 .celebrate>*{position:relative}
@@ -124,6 +124,29 @@
 .gate-box{border-radius:34px;box-shadow:0 2px 0 #fff inset,0 24px 60px rgba(40,16,90,.38)}
 
 /* ---------- משחקים בודדים: התאמה לסצנה ---------- */
+.L{background:none!important;clip-path:none!important;border-radius:0!important}.L::after{display:none}.L svg{width:100%;height:auto}
+.L-bb{width:10em;height:2.5em}.L-bt{width:10em;height:4.8em}.L-patty{width:10.8em;height:2.2em}.L-lettuce{width:11.8em;height:2em;margin-bottom:-.75em!important}.L-tomato{width:10.4em;height:1.5em}
+.L+.L{margin-bottom:-.45em}
+.drinkwrap{padding:0}.drinkwrap::before,.drinkwrap::after{display:none}
+.fd-drink{width:auto;height:9em}.tray .fd-drink{height:clamp(50px,9vmin,74px)}.tray .fd-patty{width:76%}
+.rs-street::before{display:none}
+.burger{filter:drop-shadow(0 .5em .4em rgba(90,40,10,.22))}
+.ic{height:100%;padding:62px 0 8px;box-sizing:border-box}.icsvg{height:100%;max-width:92vw;width:auto;overflow:visible}
+.feed .ic{padding:0}
+.ic-drop{animation:icDrop .55s cubic-bezier(.3,.7,.4,1) both;transform-box:fill-box;transform-origin:50% 100%}
+@keyframes icDrop{0%{transform:translateY(-190px) scale(.86,1.1);opacity:0}45%{transform:translateY(0) scale(1.1,.82);opacity:1}68%{transform:translateY(-9px) scale(.96,1.06)}85%{transform:translateY(0) scale(1.03,.97)}100%{transform:none}}
+#game .tr-stage{overflow:visible!important}
+#game .tr .tb.tub{background:radial-gradient(120% 90% at 50% 0,#fff 0 45%,color-mix(in srgb,var(--c) 26%,#fff));grid-auto-flow:column;gap:2px}
+.tb.tub span{position:static!important;font-size:.62em!important}.fd-scoop{height:clamp(32px,8vmin,46px);width:auto}
+@media (max-width:760px){.tr:not(.pizza) .tr-row{display:grid;grid-template-columns:repeat(4,1fr);width:100%;box-sizing:border-box;gap:9px;padding:2px 4px}.tr:not(.pizza) .tr-row .tb:not(.big){width:auto;height:clamp(50px,7.4vh,68px);font-size:clamp(28px,8vmin,40px)}.tr:not(.pizza) .tb.big{grid-column:1/-1;justify-content:center;height:56px}}
+.pr-shadow{position:absolute;left:50%;bottom:1.5%;width:46%;height:5%;margin-left:-23%;border-radius:50%;background:radial-gradient(rgba(70,20,80,.32),transparent 70%)}
+.pr-stage{background:none!important}
+.pr-stage svg.princess{position:relative;z-index:1}
+#game .pr-panel{background:linear-gradient(rgba(255,255,255,.93),rgba(255,255,255,.84));border-radius:32px 32px 0 0;box-shadow:0 2px 0 #fff inset,0 -10px 30px rgba(58,38,96,.16)}
+.pr-tabs button,.pr-opts .o{background:radial-gradient(120% 90% at 50% 0,#fff 0 45%,#ffe6f2);box-shadow:0 2px 0 #fff inset,0 -4px 0 #ffd0e4 inset,0 5px 11px rgba(58,38,96,.15)}
+.pr-tabs button.on,.pr-opts .o.on{background:linear-gradient(#fff,#ffd9ea);box-shadow:0 0 0 4px #ff70a6,0 8px 16px rgba(230,60,130,.28)}
+.pr-actions button{box-shadow:0 2px 0 rgba(255,255,255,.5) inset,0 -5px 0 rgba(40,0,80,.2) inset,0 8px 16px rgba(58,38,96,.24)!important}
+.pr-actions .done{background:linear-gradient(#7be3a4,#2fb36a)}
 .rs-street{background:none}
 .rs-counter{background:linear-gradient(#ffd7a3 0 10px,#c97b45 10px 18px,#e2a163 18px,#c98349);box-shadow:0 -8px 20px rgba(110,50,10,.16)}
 .rs-sign,.rs-count,.sp-coins,.mt-box,.bl-goal,.sl-need{background:var(--panel)!important;border-radius:20px!important;box-shadow:var(--lift)!important}
@@ -141,5 +164,170 @@
 
 @media (prefers-reduced-motion:reduce){
   .sc-live i,.tile .te .em,.celebrate::before,.celebrate .ce-next{animation:none!important}
-  .particle,.wave,.touch-ring{display:none}
+  .particle,.shock,.touch-ring{display:none}
 }
+.fi-tail{transform-box:view-box;transform-origin:88px 35px;animation:fiTail 1s ease-in-out infinite}
+@keyframes fiTail{50%{transform:scaleX(.72) skewY(5deg)}}
+.fi-fin{transform-box:fill-box;transform-origin:0 30%;animation:fiFin 1.3s ease-in-out infinite}
+@keyframes fiFin{50%{transform:rotate(24deg)}}
+.fi-pond{background:none!important;box-shadow:none!important;margin:0!important;border-radius:0!important}
+#game .fi{background:none}
+@media (prefers-reduced-motion:reduce){.fi-tail,.fi-fin{animation:none}}
+
+/* ---------- מסך הפתיחה ---------- */
+.sg ellipse:first-of-type{opacity:1}
+#go{border-radius:34px;padding:2.4vmin 7vmin;font-weight:700;background:radial-gradient(90% 90% at 50% -20%,rgba(255,255,255,.65),transparent 60%),linear-gradient(#ff8fb8,#f2487f);box-shadow:0 3px 0 rgba(255,255,255,.55) inset,0 -7px 0 rgba(140,0,60,.24) inset,0 14px 26px rgba(214,40,110,.4);text-shadow:0 2px 0 rgba(150,10,70,.4)}
+#go::before,#go::after{display:none}
+.title{font-weight:700}
+.title span{text-shadow:0 .06em 0 #fff,.05em 0 0 #fff,-.05em 0 0 #fff,0 -.05em 0 #fff,.035em .035em 0 #fff,-.035em -.035em 0 #fff,0 .16em .12em rgba(40,40,100,.25)}
+.sp-greeting,.sp-stat,.sp-music{background:var(--panel);border:0;box-shadow:var(--lift);backdrop-filter:none;-webkit-backdrop-filter:none}
+.td-floor{margin-top:26vh}
+.td-item{font-size:clamp(58px,15vmin,92px)}
+/* ---------- החנות: הלקוח עומד מאחורי דלפק עץ, והסל עליו ---------- */
+.sp-top{flex:1 1 auto;min-height:0;align-items:flex-end;justify-content:center;padding:0 12px}
+.sp-coins{position:absolute;top:74px;inset-inline-end:14px}
+.sp-an{font-size:min(23vh,42vw)}
+.sp-cust{margin-bottom:-2.4vh}
+.sp-bubble{align-self:flex-start;font-size:clamp(28px,7vmin,42px);border-radius:28px}
+.sp-mid{flex:0 0 auto;height:18vh;width:100%;justify-content:center;gap:12vw;background:linear-gradient(#ffd7a3 0 10px,#c97b45 10px 18px,#e2a163 18px,#c98349);box-shadow:0 -8px 20px rgba(110,50,10,.16)}
+.sp-bk{font-size:min(17vh,34vw)}.sp-basket{margin-top:-4.5vh}.sp-reg{font-size:min(11vh,22vw);margin-top:-3vh}
+.sp-in{bottom:46%;font-size:clamp(30px,7.5vmin,46px)}
+.sp-bk,.sp-reg{filter:drop-shadow(0 8px 6px rgba(80,30,0,.28))}
+
+/* ---------- עולם מראש המסך: מכוניות, מגדל, הרפתקה, סיפורים ---------- */
+#game.bleed #groot{position:absolute;inset:0}
+#game.bleed>.scene{display:none}
+.bleed :is(.cr-hud,.tw-hud,.ad-hud){top:calc(var(--hb,66px) + 6px)}
+.bleed .ad-prog{top:calc(var(--hb,66px) + 58px)}
+@media (max-width:600px){.bleed .ad-prog{top:calc(var(--hb,66px) + 62px)}}
+.bleed .tw-meter{top:calc(var(--hb,66px) + 54px)}
+.bleed .picker{padding-top:calc(var(--hb,66px) + 8px)}
+.picker{scrollbar-width:none;overflow-x:hidden}.picker::-webkit-scrollbar{display:none}
+.cr-hud :is(.cr-gems,.cr-place,.cr-track),.tw-trophies,.tw-stars,.ad-hud span{background:var(--panel);box-shadow:var(--lift)}
+.cr-bar{height:10px;margin-top:-5px;border-radius:6px;background:#e7def5;box-shadow:0 2px 3px rgba(60,30,110,.16) inset}
+.ad-prog{background:rgba(255,255,255,.75);height:14px;border-radius:8px}
+.ad-prog i{background:linear-gradient(90deg,#ffe07a,#ff9a5a);box-shadow:0 2px 0 rgba(255,255,255,.6) inset}
+#game .cr .carpick{background:rgba(66,44,110,.42)}
+.carpick h3{color:#fff;text-shadow:0 3px 0 rgba(40,20,80,.35),0 6px 18px rgba(40,20,80,.4)}
+
+/* ---------- הדמות שמשתתפת במשחק עומדת בתוך הסצנה ---------- */
+.life-strip{background:none;overflow:visible}
+@media (orientation:portrait),(min-height:481px){.fl{justify-content:center;gap:16px;padding-top:0}}
+.fl .sh-dots,.mt .sh-dots{order:-1}
+@media (orientation:portrait),(min-height:481px){
+.fl-scene{font-size:clamp(76px,19vmin,140px);padding:0;filter:drop-shadow(0 12px 10px rgba(90,40,90,.2))}
+.fl-text{border-radius:26px;background:var(--panel);box-shadow:var(--lift);padding:14px 22px}
+.fl-o{padding:14px 14px 12px;border-radius:28px}
+.fl-o span{font-size:clamp(58px,14vmin,96px)}
+.mt-ani{font-size:clamp(46px,12.5vmin,84px)}
+.mt-groups{flex-direction:row;flex-wrap:wrap;justify-content:center;gap:14px}
+.mt-grp{background:rgba(255,255,255,.62);border-radius:28px;padding:10px 14px;max-width:44vw}
+.mt-num{background:var(--panel);box-shadow:var(--lift);border-radius:22px;padding:6px 16px}
+.mt-opt{border:0;padding:8px 18px;border-radius:26px}
+.mt-opt-pics{font-size:clamp(18px,4.6vmin,30px)}
+.spk-pic{border-radius:44px}
+.spk-choices button{border-radius:34px;font-size:clamp(64px,18vmin,112px)}
+.spk-word{color:#4b3566}
+.spk-actions button,.ech-mic{box-shadow:0 2px 0 rgba(255,255,255,.9) inset,0 -5px 0 rgba(70,120,180,.16) inset,0 8px 16px rgba(58,38,96,.16)!important}
+}
+.sh-dots i,.spk-dots i,.sm-dots i,.mu-notes i{background:rgba(255,255,255,.85);box-shadow:0 2px 4px rgba(58,38,96,.2)}
+.sh-dots i.on,.spk-dots i.on,.sm-dots i.on,.mu-notes i.on{background:radial-gradient(circle at 36% 30%,#fff3b8,#ffc63d 70%);transform:scale(1.2);transition:transform .4s var(--spring)}
+
+/* ---------- ציפורים ---------- */
+.sm-branch{display:none}
+.sm-pad{transition:transform .35s var(--spring),opacity .3s}
+.sm.watch .sm-pad{opacity:.74}
+.sm.watch .sm-pad.sing,.sm-pad.sing{opacity:1;transform:scale(1.13)}
+.sm-pad .sm-bird{filter:drop-shadow(0 9px 7px rgba(30,70,40,.22))}
+
+/* ---------- גרביים על חבל ---------- */
+.ld{position:absolute;inset:0;display:flex;flex-direction:column}
+.ld-floor{position:relative;flex:1;margin-top:8px}
+.ld-rope{position:absolute;left:-4%;right:-4%;height:5px;margin-top:4px;border-radius:3px;background:linear-gradient(#fff,#d9cdb6);box-shadow:0 5px 5px rgba(50,60,110,.14)}
+.ld-sock{position:absolute;--sw:clamp(84px,24vw,140px);width:var(--sw);height:calc(var(--sw)*1.15);margin-left:calc(var(--sw)/-2);background:none;box-shadow:none;padding:0}
+.ld-sock:not(.dragging) .ld-svg{animation:ldSway 3s ease-in-out infinite;animation-delay:calc(var(--i)*-.55s)}
+.ld-svg{display:block;width:100%;height:100%;overflow:visible;transform-origin:45% 4%;filter:drop-shadow(0 9px 7px rgba(40,50,100,.2));pointer-events:none}
+@keyframes ldSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+.ld-sock.on{outline:none}
+.ld-sock.on .ld-svg{animation:none;transform:scale(1.14) rotate(-3deg);filter:drop-shadow(0 0 0 #fff) drop-shadow(0 0 9px #fff) drop-shadow(0 12px 9px rgba(40,50,100,.3))}
+.ld-basket{position:relative;align-self:center;margin-bottom:max(8px,env(safe-area-inset-bottom));font-size:clamp(96px,27vmin,170px);line-height:1;filter:drop-shadow(0 12px 9px rgba(60,40,30,.25))}
+.ld-basket i{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font:700 24px/1 inherit;font-size:24px;font-style:normal;direction:ltr;background:var(--panel);box-shadow:var(--lift);border-radius:16px;padding:7px 14px;color:#5a4070}
+.ld-basket.bump{animation:spBoing .5s}
+.ld-fly{position:fixed;z-index:50;width:110px;height:126px;margin:-63px 0 0 -55px;pointer-events:none;animation:slFly .64s cubic-bezier(.4,0,.6,1) both}
+@media (orientation:landscape) and (max-height:480px){.ld-sock{--sw:clamp(60px,20vh,96px)}.ld-basket{position:absolute;bottom:0;inset-inline-end:8px;font-size:80px}}
+
+/* ---------- מחבואים ---------- */
+.hd-spot{width:clamp(64px,min(25vmin,26vh),170px)}
+.hd-cover{font-size:clamp(56px,min(22vmin,23vh),154px);filter:drop-shadow(0 8px 6px rgba(20,70,30,.2))}
+.hd-an{font-size:clamp(34px,min(14vmin,15vh),96px)}
+.hd-spot::after{background:radial-gradient(rgba(20,80,30,.32),transparent 70%);left:4%;right:4%;bottom:0;height:16%}
+
+/* ---------- מוזיקה ---------- */
+.mu-piano{padding:12px 12px 16px;border-radius:26px;background:linear-gradient(#6b46b8,#4a2d92);box-shadow:0 3px 0 rgba(255,255,255,.35) inset,0 16px 28px rgba(20,8,60,.4);box-sizing:border-box;gap:5px}
+.mu-piano .key{border-radius:6px 6px 18px 18px;background:linear-gradient(90deg,rgba(90,60,140,.16),transparent 16% 80%,rgba(90,60,140,.2)),linear-gradient(#fff 0 50%,color-mix(in srgb,var(--c) 55%,#fff) 50.5%,var(--c) 68%);box-shadow:0 -7px 0 color-mix(in srgb,var(--c) 72%,#30104a) inset,0 5px 9px rgba(20,8,60,.35)}
+.mu-piano .key .ke{font-size:clamp(34px,8.6vmin,64px);filter:drop-shadow(0 4px 4px rgba(40,10,70,.3))}
+.mu-drums .pad{background:radial-gradient(circle at 36% 26%,rgba(255,255,255,.85) 0 7%,transparent 24%),radial-gradient(circle,color-mix(in srgb,var(--c) 62%,#fff) 0 48%,var(--c) 62%,color-mix(in srgb,var(--c) 70%,#30104a) 78% 84%,#fff 85% 89%,color-mix(in srgb,var(--c) 60%,#30104a) 90%);box-shadow:0 12px 20px rgba(20,8,60,.4)}
+
+/* ---------- לוחות ציור, נקודות, הבדלים, פאזל ---------- */
+.df-svg .r,.df-svg .ln,.df-svg .ln path{stroke:#4a3a63;stroke-width:4}
+.df-p{border:6px solid #fff;border-radius:30px;box-shadow:0 14px 26px rgba(90,30,80,.2)}
+.df-panels{gap:18px}
+.dt-svg{background:radial-gradient(120% 90% at 50% 0,#fff,#eefbff);box-shadow:0 2px 0 #fff inset,0 16px 30px rgba(20,90,90,.18)}
+.dt-dot .d{filter:drop-shadow(0 3px 3px rgba(60,30,120,.3))}
+.pz-board{border-radius:26px;border:7px solid #fff;box-sizing:content-box;box-shadow:0 14px 28px rgba(20,80,60,.22)}
+.pz-piece{border-radius:16px;box-shadow:0 0 0 4px #fff,0 10px 16px rgba(40,40,90,.26)}.pz-piece canvas{border-radius:16px}
+.cp-stage svg,.pt-stage{box-shadow:0 0 0 7px #fff,0 16px 30px rgba(120,60,20,.18)}
+.tool,.stk{box-shadow:0 2px 0 #fff inset,0 -4px 0 rgba(120,90,170,.16) inset,0 5px 10px rgba(58,38,96,.16)}
+.tool.on,.stk.on{background:#ffe7f1;box-shadow:0 0 0 4px #ff70a6,0 6px 12px rgba(230,60,130,.25)}
+.lt-wc,.cp-grid .lt-wc,.cp-grid .cp-free{border-radius:30px;background:radial-gradient(120% 90% at 50% 0,#fff 0 50%,color-mix(in srgb,var(--gc) 14%,#fff));box-shadow:0 2px 0 #fff inset,0 -6px 0 color-mix(in srgb,var(--gc) 26%,#fff) inset,0 10px 18px rgba(58,38,96,.17)}
+.lt-ex button{padding:9px 6px 7px;border-radius:26px}.lt-ex span{font-size:2.1em}
+.lt-board canvas.lt-bg{box-shadow:0 2px 0 #fff inset,0 16px 30px rgba(60,40,140,.18)}
+.card3d .b::after{content:'';width:46%;aspect-ratio:1;background:url(art/em/2b50.webp) center/contain no-repeat;opacity:1;filter:drop-shadow(0 5px 5px rgba(60,20,90,.3))}
+
+/* ---------- סיפורים ---------- */
+.st-card{padding:12px}
+.st2-box{background:var(--panel);box-shadow:0 2px 0 #fff inset,0 12px 26px rgba(58,38,96,.26);border-radius:32px}
+
+/* ---------- בוקר ומזג אוויר ---------- */
+.mrn-tray button,.wx-tray button{width:clamp(84px,21vmin,124px);height:clamp(80px,19vmin,112px);border-radius:28px;font-size:clamp(46px,12.5vmin,72px)}
+.mrn-dots i.on{background:#ffc63d}
+.pr-shadow{z-index:0}
+.td-floor{margin-top:33vh}
+@media (prefers-reduced-motion:reduce){.ld-svg{animation:none!important}.ld-fly{animation-duration:.01s!important}}
+@media (orientation:landscape) and (max-height:560px){.mrn-tray button,.wx-tray button{width:76px;height:62px;font-size:42px;border-radius:20px}#game :is(.mrn-bar,.wx-bar){border-radius:28px 0 0 28px}.life-strip{height:84px}}
+.sl-bowl{font-size:clamp(110px,30vmin,190px);filter:drop-shadow(0 14px 10px rgba(90,40,10,.28))}
+.sl-in{bottom:52%;width:78%;font-size:.26em}
+.sl-need{font-size:clamp(28px,6.6vmin,40px)}
+.fl-scene{background:none}
+
+/* טקסט עברי בתוך משחקים שהלוח שלהם משמאל לימין: הפיסוק בצד הנכון */
+.carpick h3,.cr-pedals span,.cr-msg,.tw-msg,.ad-msg{unicode-bidi:plaintext}
+.carpick canvas{width:clamp(96px,23vmin,150px)}
+.picker.carpick .opt{padding:14px 10px 16px}
+/* המסעדה: מספר לא זוגי של מגשים מתחלק לשתי שורות מאוזנות */
+@media (orientation:portrait){.rs-trays:has(.tray:nth-child(7)):not(:has(.tray:nth-child(9))){padding-inline:max(12px,calc(50% - 166px))}}
+/* איך הוא מרגיש: האיור יושב בתוך תמונה, כמו בספר */
+.fl .fl-scene{box-sizing:border-box;width:min(92vw,470px);height:clamp(180px,29vh,260px);align-items:flex-end;padding:0 8px 24px;border:8px solid #fff;border-radius:36px;box-shadow:var(--lift);filter:none;
+  background:radial-gradient(circle at 87% 20%,#fff6c4 0 7%,rgba(255,240,160,.5) 7.3% 11%,transparent 11.4%),radial-gradient(62% 52% at 18% 112%,#8ed47c 99%,transparent 100%),radial-gradient(78% 46% at 88% 112%,#a9e08f 99%,transparent 100%),radial-gradient(90% 60% at 55% 118%,#c5ecab 99%,transparent 100%),linear-gradient(#9bdcff,#e8f8ff 78%)}
+.fl .fl-scene span{filter:drop-shadow(0 8px 5px rgba(30,70,40,.25))}
+@media (orientation:landscape) and (max-height:480px){.fl .fl-scene{height:auto;width:auto;padding:4px 16px 8px;border-width:5px}}
+/* מצב "נכון" ומצב "נבחר" חזקים יותר מעיצוב הכרטיס הרגיל */
+#game :is(.fl-o.yes,.mt-opt.mt-ok){background:linear-gradient(#e9fff1,#bff3d3);box-shadow:0 0 0 5px #2ec27e,0 10px 20px rgba(20,130,80,.3)}
+#game .mt-opt.mt-wrong{box-shadow:0 0 0 4px #ff8a8a}
+#game .mu-tabs button.on{background:linear-gradient(#fff,#ffe0f1);box-shadow:0 0 0 4px #f15bb5,0 8px 16px rgba(180,30,120,.28)}
+.lt-bubble{flex:0 1 auto}
+
+/* מסך הסיום: כוכבים שנוחתים אחד אחרי השני, וכפתור המשך ברור */
+.celebrate .cstars{font-size:clamp(50px,13vmin,92px);letter-spacing:0;display:flex;align-items:flex-end;gap:.06em}
+.celebrate .cstars span{margin:0;animation:starLand .62s cubic-bezier(.25,1.5,.45,1) both;animation-delay:calc(.45s + var(--i)*.22s)}
+.celebrate .cstars span:nth-child(1){--r:-14deg}.celebrate .cstars span:nth-child(3){--r:14deg}
+.celebrate .cstars span:nth-child(2){font-size:1.3em;margin-bottom:.12em}
+@keyframes starLand{0%{opacity:0;transform:translateY(-70px) scale(2.1) rotate(-60deg)}55%{opacity:1}100%{opacity:1;transform:rotate(var(--r,0deg))}}
+.celebrate .ce-btns{align-items:center;gap:16px;margin-top:2vh}
+.celebrate .ce-next{width:132px;height:78px;border-radius:30px;background:linear-gradient(#7be3a4,#2fb36a);box-shadow:0 2px 0 rgba(255,255,255,.55) inset,0 -6px 0 rgba(0,70,30,.22) inset,0 12px 22px rgba(20,120,70,.36);display:grid;place-items:center}
+.celebrate .ce-next svg{width:44px;height:44px;filter:drop-shadow(0 2px 2px rgba(0,70,30,.3))}
+@media (orientation:landscape) and (max-height:480px){.celebrate .cstars{font-size:44px}.celebrate .ce-next{height:60px}}
+@media (prefers-reduced-motion:reduce){.celebrate .cstars span{animation:none}}
+.parent-box .lang-opts button{min-height:0;display:flex;flex-direction:column;align-items:center;gap:2px;background:#f6f2fd;box-shadow:0 -3px 0 #e2d8f3 inset;line-height:1.2}
+.parent-box .lang-opts button span{line-height:1.1}
+.parent-box .lang-opts button.on{background:#fff;box-shadow:0 0 0 4px #7b61ff}

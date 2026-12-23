@@ -34,38 +34,38 @@ const KID_PARTS = {
 /* הראש לבדו, למסך "ילדה או ילד" ולהגדרות */
 function kidHead(boy) {
   const P = KID_PARTS;
-  return `<svg class="kid-head" viewBox="46 32 188 156" aria-hidden="true">${boy ? P.hairBackBoy : P.hairBackGirl}${P.face}${boy ? P.hairFrontBoy : P.hairFrontGirl}${P.brows}${P.eyes}${P.cheeks}${P.smile}</svg>`;
+  return Art.shade(`<svg class="kid-head" viewBox="46 32 188 156" aria-hidden="true">${boy ? P.hairBackBoy : P.hairBackGirl}${P.face}${boy ? P.hairFrontBoy : P.hairFrontGirl}${P.brows}${P.eyes}${P.cheeks}${P.smile}</svg>`);
 }
 
 const kidArm = (side, x) => `<g class="arm arm-${side}">
     <rect x="${x - 9}" y="204" width="18" height="62" rx="9" fill="${KID_ARM}"/><circle cx="${x}" cy="266" r="11" fill="${KID_ARM}"/>
     <circle class="sleeve sleeve-dress" cx="${x}" cy="208" r="14" fill="#bba6f7"/>
     <circle class="sleeve sleeve-tee" cx="${x}" cy="208" r="14" fill="#63c39a"/>
-    <circle class="sleeve sleeve-shirt" cx="${x}" cy="209" r="15" fill="#4fb2f2"/>
+    <circle class="sleeve sleeve-shirt" cx="${x}" cy="209" r="15" fill="#5fbf58"/>
     <rect class="sleeve sleeve-pj" x="${x - 13}" y="196" width="26" height="54" rx="12" fill="#ff8fb8"/>
-    <rect class="sleeve sleeve-coat" x="${x - 14}" y="194" width="28" height="60" rx="13" fill="#d94f3f"/>
+    <rect class="sleeve sleeve-coat" x="${x - 14}" y="194" width="28" height="60" rx="13" fill="#d9a25c"/>
     <rect class="sleeve sleeve-doc" x="${x - 14}" y="194" width="28" height="58" rx="13" fill="#eef4fa"/>
-    <circle class="glove" cx="${x}" cy="266" r="13.5" fill="#5bb7f0"/>
+    <circle class="glove" cx="${x}" cy="266" r="13.5" fill="#a964e2"/>
     ${side === 'r' ? `<g class="brush" transform="rotate(35 ${x - 22} 250)"><rect x="${x - 24}" y="246" width="44" height="7" rx="3.5" fill="#4cc9f0"/><rect x="${x + 18}" y="243" width="13" height="13" rx="3" fill="#fff" stroke="#cfe6f5" stroke-width="1.5"/></g>` : ''}
   </g>`;
 
 const KID_SVG = `<svg class="kid-svg" viewBox="0 0 280 400" aria-hidden="true">
   <ellipse class="shadow" cx="140" cy="376" rx="60" ry="9" fill="rgba(59,47,74,.16)"/>
-  <g class="umbrella"><rect x="33" y="40" width="7" height="206" rx="3.5" fill="#8a6a5a"/><path d="M-34,66 Q36,-30 108,66 Q96,56 84,66 Q72,54 60,66 Q48,54 36,66 Q24,54 12,66 Q0,54 -12,66 Q-24,56 -34,66Z" fill="#ff7aa8"/></g>
+  <g class="umbrella"><rect x="33" y="40" width="7" height="206" rx="3.5" fill="#8a6a5a"/><path d="M-34,66 Q36,-30 108,66 Q96,56 84,66 Q72,54 60,66 Q48,54 36,66 Q24,54 12,66 Q0,54 -12,66 Q-24,56 -34,66Z" fill="#8a63c9"/></g>
   <rect class="leg" x="120" y="286" width="17" height="80" rx="8.5" fill="#ffd8c4"/><rect class="leg" x="144" y="286" width="17" height="80" rx="8.5" fill="#ffd8c4"/>
   <ellipse class="foot" cx="126" cy="363" rx="13" ry="7" fill="#ffd8c4"/><ellipse class="foot" cx="155" cy="363" rx="13" ry="7" fill="#ffd8c4"/>
   <g class="socks">${KID_PARTS.socks}</g>
   <g class="shoes shoes-girl">${KID_PARTS.shoes('#ff9fc0')}</g><g class="shoes shoes-boy">${KID_PARTS.shoes('#5b7bd0')}</g>
-  <g class="boots"><path d="M114,322 h25 v46 h-31 q-4,0 -2,-8 q2,-8 8,-10z" fill="#ffd23f"/><path d="M142,322 h25 v28 q6,2 8,10 q2,8 -2,8 h-31z" fill="#ffd23f"/><path d="M114,328 h25 M142,328 h25" stroke="#f0b400" stroke-width="5"/></g>
+  <g class="boots"><path d="M114,322 h25 v46 h-31 q-4,0 -2,-8 q2,-8 8,-10z" fill="#f0466b"/><path d="M142,322 h25 v28 q6,2 8,10 q2,8 -2,8 h-31z" fill="#f0466b"/><path d="M114,328 h25 M142,328 h25" stroke="#ffc38a" stroke-width="5"/></g>
   <path class="neck" d="M132,170 h16 v26 h-16z" fill="#ffd8c4"/>
   <g class="base"><path d="M104,254 H176 L179,296 Q162,302 145,296 L140,280 L135,296 Q118,302 101,296Z" fill="#ffd98a"/><path d="M110,200 Q124,206 126,196 Q140,206 154,196 Q156,206 170,200 L175,260 Q140,268 105,260Z" fill="#fff" stroke="#ece4f5" stroke-width="2"/></g>
-  <path class="shorts" d="M103,252 H177 L181,300 Q162,306 145,300 L140,280 L135,300 Q118,306 99,300Z" fill="#5a8be8"/>
+  <path class="shorts" d="M103,252 H177 L181,300 Q162,306 145,300 L140,280 L135,300 Q118,306 99,300Z" fill="#57b98f"/>
   <g class="pj-bot"><path d="M104,250 H176 L174,352 Q160,356 146,352 L140,288 L134,352 Q120,356 106,352Z" fill="#ff9fc4"/><path d="M118,254 V350 M162,254 V350" stroke="#fff" stroke-width="5" opacity=".75"/></g>
   <g class="pj-top"><path d="M106,200 Q140,186 174,200 L179,264 Q140,274 101,264Z" fill="#ff9fc4"/><path d="M122,196 V268 M140,192 V270 M158,196 V268" stroke="#fff" stroke-width="5" opacity=".75"/></g>
   <g class="dress">${KID_PARTS.dress}</g>
   <g class="tee">${KID_PARTS.tee}</g>
-  <g class="shirt"><path d="M106,200 Q140,186 174,200 L179,264 Q140,274 101,264Z" fill="#6ec6ff"/><path d="M118,196 Q140,214 162,196 Q152,204 140,204 Q128,204 118,196Z" fill="#fff"/><circle cx="140" cy="234" r="12" fill="#ffe27a"/></g>
-  <g class="coat"><path d="M104,198 Q140,182 176,198 L190,300 Q140,314 90,300Z" fill="#ee6a57"/><path d="M140,192 V306" stroke="#d94f3f" stroke-width="4"/><circle cx="150" cy="222" r="4.5" fill="#ffd23f"/><circle cx="150" cy="248" r="4.5" fill="#ffd23f"/><circle cx="150" cy="274" r="4.5" fill="#ffd23f"/></g>
+  <g class="shirt"><path d="M106,200 Q140,186 174,200 L179,264 Q140,274 101,264Z" fill="#8edb74"/><path d="M118,196 Q140,214 162,196 Q152,204 140,204 Q128,204 118,196Z" fill="#fff"/><circle cx="140" cy="234" r="12" fill="#ffe27a"/></g>
+  <g class="coat"><path d="M104,198 Q140,182 176,198 L190,300 Q140,314 90,300Z" fill="#f0c583"/><path d="M140,192 V306" stroke="#b97f42" stroke-width="4"/><circle cx="150" cy="222" r="4.5" fill="#8a5a34"/><circle cx="150" cy="248" r="4.5" fill="#8a5a34"/><circle cx="150" cy="274" r="4.5" fill="#8a5a34"/></g>
   <g class="doc"><path d="M104,198 Q140,182 176,198 L190,302 Q140,314 90,302Z" fill="#fff" stroke="#d5e6f2" stroke-width="2.5"/><path d="M140,196 V308" stroke="#d5e6f2" stroke-width="3"/><rect x="155" y="228" width="7" height="21" rx="2" fill="#ff6b8a"/><rect x="148" y="235" width="21" height="7" rx="2" fill="#ff6b8a"/><path d="M120,194 Q114,226 128,240" stroke="#7a8aa0" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="129" cy="243" r="6" fill="#7a8aa0"/></g>
   <g class="head">
     <g class="hair-girl">${KID_PARTS.hairBackGirl}</g><g class="hair-boy">${KID_PARTS.hairBackBoy}</g>
@@ -82,10 +82,10 @@ const KID_SVG = `<svg class="kid-svg" viewBox="0 0 280 400" aria-hidden="true">
     <path class="mouth mouth-frown" d="M128,162 q12,-9 24,0" stroke="#d0687f" stroke-width="4" fill="none" stroke-linecap="round"/>
     <ellipse class="mouth mouth-oh" cx="140" cy="160" rx="7" ry="9" fill="#c75a72"/>
     <g class="glasses"><circle cx="118" cy="128" r="18" fill="#fff" fill-opacity=".25" stroke="#6a5a86" stroke-width="4"/><circle cx="162" cy="128" r="18" fill="#fff" fill-opacity=".25" stroke="#6a5a86" stroke-width="4"/><path d="M136,126 q4,-4 8,0" stroke="#6a5a86" stroke-width="4" fill="none"/></g>
-    <g class="cap"><path d="M78,92 Q76,42 140,40 Q204,42 202,92 Q140,72 78,92Z" fill="#ff7aa8"/><path d="M72,94 Q140,62 208,94 Q210,104 200,102 Q140,80 80,102 Q70,104 72,94Z" fill="#ff5d92"/><circle cx="140" cy="41" r="5" fill="#ff5d92"/></g>
+    <g class="cap"><path d="M78,92 Q76,42 140,40 Q204,42 202,92 Q140,72 78,92Z" fill="#62b9f5"/><path d="M72,94 Q140,62 208,94 Q210,104 200,102 Q140,80 80,102 Q70,104 72,94Z" fill="#3a93e0"/><circle cx="140" cy="41" r="5" fill="#3a93e0"/></g>
     <g class="chef"><circle cx="108" cy="36" r="20" fill="#fff"/><circle cx="172" cy="36" r="20" fill="#fff"/><circle cx="140" cy="26" r="25" fill="#fff"/><path d="M98,40 H182 L178,74 Q140,64 102,74Z" fill="#fff"/><path d="M102,74 Q140,64 178,74 L177,64 Q140,54 103,64Z" fill="#eadff2"/></g>
   </g>
-  <g class="scarf"><path d="M104,184 Q140,204 176,184 Q182,196 174,204 Q140,220 106,204 Q98,196 104,184Z" fill="#8f7be0"/><path d="M156,204 L174,200 L180,250 L160,252Z" fill="#7c66d0"/><path d="M161,246 l18,-2 M162,252 l18,-2" stroke="#fff" stroke-width="2.5" opacity=".7"/></g>
+  <g class="scarf"><path d="M104,184 Q140,204 176,184 Q182,196 174,204 Q140,220 106,204 Q98,196 104,184Z" fill="#f0476f"/><path d="M156,204 L174,200 L180,250 L160,252Z" fill="#d42f63"/><path d="M161,246 l18,-2 M162,252 l18,-2" stroke="#fff" stroke-width="2.5" opacity=".7"/></g>
   <g class="bowl"><path d="M106,246 H174 Q172,280 140,280 Q108,280 106,246Z" fill="#7cc8ff"/><ellipse cx="140" cy="246" rx="34" ry="9" fill="#fff"/><circle cx="130" cy="245" r="5" fill="#ffc76b"/><circle cx="144" cy="247" r="5" fill="#ff9f7a"/><circle cx="154" cy="244" r="4" fill="#ffc76b"/></g>
   ${kidArm('l', 101)}${kidArm('r', 179)}
   <g class="bubbles"><circle cx="112" cy="166" r="7" fill="#fff"/><circle cx="98" cy="154" r="5" fill="#e7f8ff"/><circle cx="124" cy="176" r="5" fill="#fff"/></g>
@@ -97,10 +97,10 @@ const LIFE_WEAR = { restaurant: 'wear-chef', doctor: 'wear-doc', cars: 'wear-cap
 /* המשחקים שבהם הדמות משתתפת במשחק עצמו (מדברת, מקשיבה, מגיבה לרגש), ולכן יש לה מקום מעל המשחק.
    בשאר המשחקים אין פס דמות ואין אימוג'ים מרחפים: הם הסתירו פריטים והסיחו את הדעת. */
 const LIFE_STAGE = {
-  feelings: { pose: 'think', top: '#ffe8df', mid: '#fff5f8', ground: '#ffd0c8' },
-  math: { pose: 'think', top: '#c5ecff', mid: '#f3fbff', ground: '#b6e38a' },
-  speak: { pose: 'listen', top: '#d5f3ff', mid: '#f5fcff', ground: '#c6e7ff' },
-  sentence: { pose: 'talk', top: '#d7f4ff', mid: '#f6fcff', ground: '#c9e8ff' }
+  feelings: { pose: 'think' },
+  math: { pose: 'think' },
+  speak: { pose: 'listen' },
+  sentence: { pose: 'talk' }
 };
 
 const Life = {
@@ -111,7 +111,7 @@ const Life = {
     const who = this.boy() ? 'boy' : 'girl';
     // own: הבגדים הרגילים של הדמות. במשחקי ההלבשה (base / wear-pjs) מתחילים בלעדיהם
     const own = /\b(base|wear-pjs)\b/.test(wear) ? '' : 'own';
-    return `<div class="kid pose-${pose} ${who} ${own} ${wear}" data-kid aria-hidden="true"><div class="kid-bob">${KID_SVG}</div></div>`;
+    return `<div class="kid pose-${pose} ${who} ${own} ${wear}" data-kid aria-hidden="true"><div class="kid-bob">${Art.shade(KID_SVG)}</div></div>`;
   },
   _kids(scope) {
     if (!scope) scope = document.getElementById('game') || document;
@@ -196,8 +196,6 @@ const Life = {
       const strip = document.createElement('div');
       strip.className = 'life-strip';
       strip.setAttribute('aria-hidden', 'true');
-      strip.style.background = `linear-gradient(${spec.top},${spec.mid})`;
-      strip.style.setProperty('--ground', spec.ground);
       strip.innerHTML = `<div class="kid-slot">${this.kid({ pose: spec.pose })}</div>`;
       game.insertBefore(strip, groot);
     }
