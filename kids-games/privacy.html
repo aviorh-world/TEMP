@@ -15,10 +15,12 @@
   section{display:none}
   section.on{display:block}
   a{color:#1d4e89}
+  .back{display:inline-grid;place-items:center;width:52px;height:52px;margin-bottom:12px;border-radius:50%;background:#fff;box-shadow:0 3px 0 rgba(59,47,74,.12);font-size:24px;text-decoration:none}
 </style>
 </head>
 <body>
 <main>
+  <a class="back" href="index.html" aria-label="Back to the game">🏠</a>
   <div class="langs">
     <button type="button" data-l="he" class="on">עברית</button>
     <button type="button" data-l="en">English</button>
@@ -30,7 +32,7 @@
 <h2>על המשחק</h2>
 <p>״המשחקים שלי״ מיועד לילדים בגילאי 3–5. אין חשבון בתוך המשחק, אין פרסומות, ואין ערכת מדידה של צד שלישי.</p>
 <h2>הגדרות והתקדמות</h2>
-<p>המשחק שומר באחסון המקומי של האפליקציה או הדפדפן העדפות, התקדמות, אישור מיקרופון, ושם ומילים שמוסיפים למשחק הכתיבה לפי בחירה. הנתונים האלה לא נשלחים לשרת של המפתח. למחיקה, נקו את אחסון האפליקציה בהגדרות אנדרואיד או את נתוני האתר בדפדפן. גרסת האנדרואיד מוגדרת להחריג את נתוני האפליקציה מגיבוי ומכללי העברה בין מכשירים.</p>
+<p>המשחק שומר באחסון המקומי של האפליקציה או הדפדפן העדפות, התקדמות, אישור מיקרופון ומילים שמוסיפים למשחק הכתיבה. שם הילד או הילדה הוא רשות: מבוגר יכול להזין אותו באזור ההורים או במשחק הכתיבה, והוא מוצג רק במסך הפתיחה ובמשחק הכתיבה. הנתונים האלה, כולל השם, נשארים במכשיר ולא נשלחים לשרת של המפתח. למחיקת השם מוחקים אותו באזור ההורים ושומרים. למחיקת כל הנתונים, נקו את אחסון האפליקציה בהגדרות אנדרואיד או את נתוני האתר בדפדפן. גרסת האנדרואיד מוגדרת להחריג את נתוני האפליקציה מגיבוי ומכללי העברה בין מכשירים.</p>
 <h2>מיקרופון וקול</h2>
 <p>אחרי אישור של מבוגר והרשאת המכשיר, משחקי הדיבור משתמשים במיקרופון להקלטה, להשמעה חוזרת ולפעמים לשינוי הצליל. המשחק מחזיק את ההקלטות זמנית לצורך השמעה ואינו מעלה אותן לשרת. במשחק בדיקת המילים ההקלטה עשויה לעבור לשירות זיהוי הדיבור המקומי של המכשיר, אם הוא זמין. כשאין זיהוי מקומי המשחק לא עובר לזיהוי בענן. ההנחיות מושמעות מקבצים שמגיעים עם המשחק או מקול שהמכשיר מזהה כמקומי. כששניהם לא זמינים, ההנחיה לא מושמעת. אפשר לבטל את אישור המשחק באזור ההורים, ואת הרשאת המיקרופון בהגדרות המכשיר או הדפדפן.</p>
 <h2>רכישות</h2>
@@ -43,7 +45,7 @@
 <h2>About the game</h2>
 <p>My Games is designed for children ages 3–5. The game has no in-app account, advertising, or third-party analytics SDK.</p>
 <h2>Settings and progress</h2>
-<p>The game stores preferences, progress, microphone approval, and the optional name and custom words used in the writing game in the app or browser’s local storage. It does not send these to a developer server. To remove them, clear this app’s storage in Android Settings or clear this site’s data in your browser. The Android release is configured to exclude app data from its backups and device-transfer rules.</p>
+<p>The game stores preferences, progress, microphone approval, and custom words used in the writing game in the app or browser’s local storage. A child’s name is optional: a grown-up can enter it in the grown-up area or in the writing game, and it is shown only on the opening screen and in the writing game. This data, including the name, stays on the device and is not sent to a developer server. To delete the name, clear it in the grown-up area and save. To remove everything, clear this app’s storage in Android Settings or clear this site’s data in your browser. The Android release is configured to exclude app data from its backups and device-transfer rules.</p>
 <h2>Microphone and speech</h2>
 <p>With a grown-up’s approval and device permission, the talking games use the microphone to record, replay, and sometimes change the sound of a voice. The game keeps clips temporarily for replay and does not upload recordings. In the word-checking game, the recording may be passed to the device’s on-device speech recognition service when supported. The game does not switch to cloud recognition if local recognition is unavailable. Spoken prompts use bundled audio or a voice the device reports as local; if neither is available, that prompt is not spoken. In the grown-up area you can clear the game’s microphone approval, and in your device or browser settings you can revoke microphone permission.</p>
 <h2>Purchases</h2>
@@ -56,7 +58,7 @@
 <h2>Acerca del juego</h2>
 <p>Mis juegos está pensado para niñas y niños de 3 a 5 años. El juego no tiene cuentas, anuncios ni SDK de analítica de terceros.</p>
 <h2>Ajustes y progreso</h2>
-<p>El juego guarda las preferencias, el progreso, la aprobación para usar el micrófono y el nombre y las palabras opcionales del juego de escritura en el almacenamiento local de la app o el navegador. No los envía a un servidor del desarrollador. Para borrarlos, elimina los datos de esta app en Ajustes de Android o los datos del sitio en el navegador. La versión de Android está configurada para excluir los datos de la app de las copias de seguridad y las reglas de transferencia.</p>
+<p>El juego guarda las preferencias, el progreso, la aprobación para usar el micrófono y las palabras añadidas al juego de escritura en el almacenamiento local de la app o el navegador. El nombre del niño o la niña es opcional: un adulto puede escribirlo en el área para adultos o en el juego de escritura, y solo se muestra en la pantalla inicial y en ese juego. Estos datos, incluido el nombre, se quedan en el dispositivo y no se envían a un servidor del desarrollador. Para borrar el nombre, bórralo en el área para adultos y guarda. Para borrarlo todo, elimina los datos de esta app en Ajustes de Android o los datos del sitio en el navegador. La versión de Android está configurada para excluir los datos de la app de las copias de seguridad y las reglas de transferencia.</p>
 <h2>Micrófono y voz</h2>
 <p>Con la aprobación de un adulto y el permiso del dispositivo, los juegos de hablar usan el micrófono para grabar, reproducir y a veces cambiar el sonido de la voz. El juego conserva los clips temporalmente para reproducirlos y no los sube a un servidor. En el juego de palabras, la grabación puede pasar al servicio de reconocimiento local del dispositivo, si está disponible. Si no lo está, el juego no usa reconocimiento en la nube. Las instrucciones usan archivos incluidos o una voz que el dispositivo identifica como local; si no hay ninguna opción, esa instrucción no se reproduce. Se puede borrar la aprobación en el área para adultos y retirar el permiso del micrófono en los ajustes del dispositivo o el navegador.</p>
 <h2>Compras</h2>

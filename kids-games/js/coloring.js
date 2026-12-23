@@ -113,13 +113,7 @@ const COLORING = (() => {
 
 registerGame({
   id: 'coloring', name: 'דפי צביעה', emoji: '🖍️', color: '#ff9f1c', say: 'דפי צביעה! בחרי ציור',
-  extra: 'paint',  // כרטיס "ציור" בבחירת השלבים פותח את הציור החופשי
-  levels: [
-    { name: 'אחת', emoji: '🦋' },
-    { name: 'שתיים', emoji: '🏠' },
-    { name: 'עוד קצת', emoji: '🌸' },
-    { name: 'אלוף', emoji: '⭐' }
-  ],
+  // בלי מסך שלבים: ארבעת השלבים היו זהים. כל הציורים פתוחים מההתחלה, וכל ציור שנגמר מקבל כוכב.
   lines: () => [...PALETTE.map(p => p[0]), 'בחרי צבע ונגעי בציור', 'איזה ציור צבעוני!', 'קסם!', 'איזה יופי!', 'בחרי ציור'],
   mount(root, s) {
     const PAGES = COLORING.PAGES.filter(p => !p.pack || packOpen(p.pack));
@@ -130,10 +124,16 @@ registerGame({
       return `<svg class="cp ${cls}" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">${body}</svg>`;
     };
 
+    const paintGame = GAMES.find(g => g.id === 'paint');
     function chooser() {
-      root.innerHTML = `<div class="picker lt-words"><h3>🖍️ מה נצבע?</h3><div class="lt-wgrid cp-grid">
-        ${PAGES.map((p, i) => `<button class="lt-wc" data-i="${i}" style="--i:${i}">${svgOf(p, saved[p.id] || [], 'thumb')}<span class="ww">${p.name}</span></button>`).join('')}</div></div>`;
-      $$('.lt-wc', root).forEach(b => b.onclick = () => { Sound.pop(); page(PAGES[+b.dataset.i]); });
+      const stars = Levels.read('coloring').stars;
+      const paintOpen = !paintGame || Access.canPlay('paint');
+      root.innerHTML = `<div class="picker lt-words cp-pick"><h3>🖍️ מה נצבע?</h3><div class="lt-wgrid cp-grid">
+        ${paintGame ? `<button class="lt-wc cp-free${paintOpen ? '' : ' is-locked'}" style="--i:0"><span class="we">🎨</span><span class="ww">ציור חופשי</span>${paintOpen ? '' : '<i class="tlock" aria-hidden="true">🔒</i>'}</button>` : ''}
+        ${PAGES.map((p, i) => `<button class="lt-wc" data-i="${i}" style="--i:${i + 1}">${svgOf(p, saved[p.id] || [], 'thumb')}<span class="ww">${p.name}</span>${stars[COLORING.PAGES.indexOf(p)] ? '<i class="cp-star">⭐</i>' : ''}</button>`).join('')}</div></div>`;
+      $$('.lt-wc[data-i]', root).forEach(b => b.onclick = () => { Sound.pop(); page(PAGES[+b.dataset.i]); });
+      const free = $('.cp-free', root);
+      if (free) free.onclick = () => { Sound.init(); Sound.pop(); App.open(paintGame); };
       Voice.say('בחרי ציור');
     }
 
@@ -141,7 +141,7 @@ registerGame({
       const fills = saved[pg.id] || [];
       root.innerHTML = `<div class="cpg"><div class="cp-stage">${svgOf(pg, fills)}</div>
         <div class="cp-bar"><div class="cp-pal">${PALETTE.map(([n, c], i) => `<button class="sw" data-i="${i}" style="--c:${c}" aria-label="${n}"></button>`).join('')}</div>
-        <div class="cp-tools"><button class="tool erase" aria-label="מחק">🧽</button><button class="tool magic" aria-label="קסם">🪄</button><button class="tool fresh" aria-label="דף חדש">📄</button><button class="tool save" aria-label="שמור">💾</button><button class="tool done" aria-label="סיימתי">✅</button></div></div></div>`;
+        <div class="cp-tools"><button class="tool erase" aria-label="מחק">🧽</button><button class="tool magic" aria-label="קסם">🪄</button><button class="tool fresh" aria-label="דף חדש">📄</button><button class="tool done" aria-label="סיימתי">✅</button></div></div></div>`;
       const svg = $('svg.cp', root), regs = $$('.r', svg);
       let color = PALETTE[0][1], erasing = false, won = regs.every(r => r.getAttribute('fill') !== '#ffffff'), animTimers = [], magicBusy = false;
       const clearAnim = () => { animTimers.forEach(t => clearTimeout(t)); animTimers = []; };
@@ -162,7 +162,7 @@ registerGame({
         won = true;
         s.later(() => {
           const c = center(svg); FX.confetti(c.x, c.y, 60); Sound.tada();
-          s.later(() => celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 2, again: chooser }), 900);
+          s.later(() => celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 1, slot: COLORING.PAGES.indexOf(pg), again: chooser }), 900);
         }, 400);
       }
       svg.addEventListener('pointerdown', e => {
@@ -184,7 +184,7 @@ registerGame({
       $('.done', root).onclick = () => {
         // דף ריק עוד לא "סיימתי": מזכירים מה עושים במקום לתת כוכבים
         if (regs.every(r => r.getAttribute('fill') === '#ffffff')) { Sound.boing(); Voice.say('בחרי צבע ונגעי בציור'); return; }
-        won = true; Sound.tada(); celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 2, again: chooser });
+        won = true; Sound.tada(); celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 1, slot: COLORING.PAGES.indexOf(pg), again: chooser });
       };
       // דף חדש: מוחקים את הצבעים ומתחילים שוב (ציור שכבר נצבע כולו מקבל ניצנוץ על הכפתור)
       const fresh = $('.fresh', root);
@@ -194,30 +194,8 @@ registerGame({
         animTimers.push(s.later(() => { store(); won = false; Voice.say('בחרי צבע ונגעי בציור'); }, regs.length * 30 + 60));
       };
       if (won) fresh.classList.add('lv-hint');
-      $('.save', root).onclick = () => { Sound.coin(); saveSVG(svg, pg.name); Voice.say('איזה יופי!'); };
       Voice.say('בחרי צבע ונגעי בציור');
     }
     chooser();
   }
 });
-
-/* שמירת ציור SVG כקובץ תמונה */
-function saveSVG(svg, name) {
-  try {
-    const clone = svg.cloneNode(true); clone.setAttribute('width', 1000); clone.setAttribute('height', 1000);
-    const st = document.createElementNS('http://www.w3.org/2000/svg', 'style');
-    st.textContent = '.r,.ln{stroke:#3b2f4a;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}.ln{fill:none}.fix{fill:#3b2f4a}';
-    clone.insertBefore(st, clone.firstChild);
-    const url = URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(clone)], { type: 'image/svg+xml' }));
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement('canvas'); c.width = c.height = 1000; const x = c.getContext('2d');
-      x.fillStyle = '#fff'; x.fillRect(0, 0, 1000, 1000); x.drawImage(img, 0, 0); URL.revokeObjectURL(url);
-      downloadCanvas(c, name);
-    };
-    img.src = url;
-  } catch (e) {}
-}
-function downloadCanvas(c, name) {
-  try { const a = document.createElement('a'); a.download = `${name}.png`; a.href = c.toDataURL('image/png'); document.body.appendChild(a); a.click(); a.remove(); } catch (e) {}
-}

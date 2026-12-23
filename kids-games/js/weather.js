@@ -45,7 +45,7 @@ registerGame({
         <span class="wx-leaf a">🍃</span><span class="wx-leaf b">🍃</span><span class="wx-leaf c">🍂</span>
         <div class="wx-hill"></div>
         <div class="wx-tree">🌳</div>
-        <div class="wx-actor">${Life.kid({ pose: 'idle', wear: '' })}</div>
+        <div class="wx-actor">${Life.kid({ pose: 'idle', wear: 'base' })}</div>
       </div>
       <div class="wx-bar"><div class="wx-tray"></div></div>
     </div>`;

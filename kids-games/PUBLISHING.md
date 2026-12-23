@@ -33,15 +33,13 @@ iOS is generated for a Mac (`npx cap open ios`). It is not built on Linux.
 
 `npm run sync` copies the site into `www/` (gitignored) and runs `cap sync`. Localized names are written again after sync: Hebrew `המשחקים שלי`, English `My Games`, Spanish `Mis juegos`.
 
-## Reviewer demo mode
+## Reviewer access
 
-Apple and Google reviewers need to test all games without buying. In the native app, open the parent area (solve the multiplication gate) and tap the version number (bottom of the parent screen) **7 times within 3 seconds**. This unlocks every game for the session. Document this in the "Review notes" field when submitting to App Store Connect and Google Play Console:
-
-> To unlock all games: open Settings → tap the parent icon (👨‍👩‍👧) → solve the multiplication gate → tap the version label (v1.0.0) seven times. All games will unlock.
+There is no hidden unlock in the native app: only a purchase or a restore opens the locked games (`Billing.tapVersion` works on the website's store preview only). To let a Google reviewer or a tester see every game, add their account under License testing in Play Console (test purchases are free), or give them a promo code for `full_unlock`.
 
 ## Privacy
 
-`privacy.html` says the app collects nothing, has no ads, and does not use third-party analytics. Stars and settings stay on the device. Payments are handled by the stores. The policy includes effective dates and explicit COPPA/GDPR-K compliance statements required by both stores.
+`privacy.html` says the app collects nothing, has no ads, and does not use third-party analytics. Stars, settings and the optional child's name stay on the device. Payments are handled by the stores. The policy includes effective dates and explicit COPPA/GDPR-K compliance statements required by both stores.
 
 Privacy policy URL for both consoles: `https://aviorh-world.github.io/TEMP/kids-games/privacy.html`
 

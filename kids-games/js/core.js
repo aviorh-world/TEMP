@@ -15,6 +15,30 @@ const Store = {
   set(k, v) { try { localStorage.setItem('kg_' + k, JSON.stringify(v)); } catch (e) {} }
 };
 
+/* שם הילד או הילדה: רשות. נשמר רק במכשיר (localStorage), ומשמש את ברכת הפתיחה ואת "השם שלי" במשחק הכתיבה.
+   בלי שם אין ברירת מחדל: הברכה כללית, ומשחק הכתיבה מבקש ממבוגר להוסיף שם. */
+const ChildName = {
+  MAX: 20,
+  clean(v) { return String(v == null ? '' : v).normalize('NFC').replace(/[^\p{L}\p{M}'’\- ]/gu, '').replace(/\s+/g, ' ').trim().slice(0, this.MAX).trim(); },
+  legacy: { he: 'kidname2', en: 'kidname_en', es: 'kidname_es' },   // שם שהוזן בגרסאות קודמות מתוך משחק הכתיבה
+  get(lang) { return this.clean(Store.get('childName', '')) || this.clean(Store.get(this.legacy[lang || 'he'] || 'kidname2', '')); },
+  set(v) {
+    const n = this.clean(v);
+    Store.set('childName', n);
+    if (!n) Object.values(this.legacy).forEach(k => Store.set(k, ''));   // מחיקה היא מחיקה מכל מקום
+    return n;
+  },
+  /* השם לכתיבה: רק באותיות של שפת המשחק, אחרת ריק */
+  forWriting(lang) {
+    const ok = lang === 'he' ? /^[\u0591-\u05C7א-ת ]+$/ : /^[A-Za-zÀ-ÖØ-öø-ÿ ]+$/;
+    for (const v of [Store.get('childName', ''), Store.get(this.legacy[lang] || 'kidname2', '')]) {
+      const n = this.clean(v).replace(/['’\-]/g, '');
+      if (n && ok.test(n)) return n;
+    }
+    return '';
+  }
+};
+
 const COLORS = [
   { n: 'אדום', c: '#ff4d4d' }, { n: 'כחול', c: '#3a86ff' }, { n: 'צהוב', c: '#ffd60a' }, { n: 'ירוק', c: '#2ec27e' },
   { n: 'סגול', c: '#9b5de5' }, { n: 'כתום', c: '#ff8c1a' }, { n: 'ורוד', c: '#ff70a6' }
@@ -272,7 +296,7 @@ const Gender = {
   sweep(node) {
     if (!this.boy || !node) return;
     const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-    let n; while ((n = w.nextNode())) { const v = this.m(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    let n; while ((n = w.nextNode())) { if (n.parentElement && n.parentElement.closest('[data-raw]')) continue; const v = this.m(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
   },
   watch() {
     new MutationObserver(ms => {
@@ -417,27 +441,28 @@ function makeScope() {
 }
 
 /* ===== מסך "כל הכבוד" ===== */
-function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3, again, autoAdvance = true, color = '#ffd23f' } = {}) {
+function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3, again, autoAdvance = true, color = '#ffd23f', slot = null } = {}) {
   if (App.overlay && App.overlay.isConnected && App.overlay.classList.contains('celebrate')) return;
   const o = el('div', 'celebrate');
   o.style.setProperty('--c', color);
   const shown = typeof I18n !== 'undefined' ? I18n.t(title) : title;
-  const g = App.cur, lv = App.level;
+  // slot: במשחק בלי מסך שלבים (דפי צביעה) הכוכבים נשמרים לפי הפריט שנגמר
+  const g = App.cur, lv = slot != null ? slot : App.level, staged = !!(g && g.levels && g.levels.length);
   let next = null;
   let prevBest = 0;
-  if (g && lv != null && g.levels && typeof Levels !== 'undefined') {
+  if (g && lv != null && (staged || slot != null) && typeof Levels !== 'undefined') {
     prevBest = Levels.read(g.id).stars[lv] || 0;
     Levels.complete(g.id, lv, stars);
-    if (autoAdvance && lv + 1 < g.levels.length && Levels.unlocked(g, lv + 1) && !Levels.paid(g, lv + 1)) next = lv + 1;
+    if (staged && autoAdvance && lv + 1 < g.levels.length && Levels.unlocked(g, lv + 1) && !Levels.paid(g, lv + 1)) next = lv + 1;
   }
   const delta = Math.max(0, Math.min(3, stars) - prevBest);
-  const last = !!(g && g.levels && (lv == null || lv + 1 >= g.levels.length));
+  const last = staged && (lv == null || lv + 1 >= g.levels.length);
   if (last) o.classList.add('finale');
   const backLabel = typeof I18n !== 'undefined' ? I18n.t('לשלבים') : 'לשלבים';
   const againLabel = typeof I18n !== 'undefined' ? I18n.t('שוב') : 'שוב';
   const nextLabel = typeof I18n !== 'undefined' ? I18n.t('הבא') : 'הבא';
-  const heroKid = (typeof Life !== 'undefined') ? `<div class="ce-kid">${Life.kid({ pose: 'cheer', wear: 'wear-shirt wear-shorts' })}</div>` : '';
-  let btns = `<button class="tostages" aria-label="${backLabel}">🗺️</button>`;
+  const heroKid = (typeof Life !== 'undefined') ? `<div class="ce-kid">${Life.kid({ pose: 'cheer', wear: '' })}</div>` : '';
+  let btns = staged ? `<button class="tostages" aria-label="${backLabel}">🗺️</button>` : '<button class="tostages" aria-label="חזרה">🏠</button>';
   if (again) btns += `<button class="ce-again" aria-label="${againLabel}">🔁</button>`;
   if (next != null) btns += `<button class="ce-next" aria-label="${nextLabel}">▶️</button>`;
   o.innerHTML = `<div class="ce-hero">${heroKid}<div class="ce">${emoji}</div></div><h2>${shown}</h2>
@@ -449,8 +474,8 @@ function celebrate({ emoji = '🏆', title = 'כל הכבוד!', say, stars = 3,
   setTimeout(() => FX.confetti(innerWidth * .2, innerHeight * .3, 40), 400);
   if (delta > 0) setTimeout(() => { const c = center($('.cstars', o)); if (c) Stars.add(c.x, c.y, delta); }, 700);
   const dismiss = () => { if (!o.isConnected) return; o.remove(); if (App.overlay === o) App.overlay = null; };
-  const goNext = () => { dismiss(); if (next != null) App.play(g, next); else if (g && g.levels) App.open(g); else App.menu(); };
-  $('.tostages', o).onclick = () => { Sound.tap(); dismiss(); if (g) App.open(g); else App.menu(); };
+  const goNext = () => { dismiss(); if (next != null) App.play(g, next); else if (staged) App.open(g); else App.menu(); };
+  $('.tostages', o).onclick = () => { Sound.tap(); dismiss(); if (staged) App.open(g); else App.menu(); };
   const againBtn = $('.ce-again', o);
   if (againBtn) againBtn.onclick = () => { Sound.tap(); dismiss(); again(); };
   const nextBtn = $('.ce-next', o);
