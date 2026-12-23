@@ -361,3 +361,5 @@
 #game .ech-chars button{box-shadow:0 2px 0 rgba(255,255,255,.8) inset,0 -4px 0 rgba(59,47,74,.09) inset,0 7px 13px rgba(30,60,50,.18)}
 /* פיצה: שבע תוספות מתחלקות לשתי שורות מאוזנות */
 @media (max-width:760px){.tr.pizza .tr-row:has(.tb:nth-child(7)):not(:has(.tb:nth-child(9))){padding-inline:max(2px,calc(50% - 170px))}}
+/* התמונות והמספרים באותו סדר, גם בעברית */
+.mt-groups{direction:ltr}
