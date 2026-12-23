@@ -111,7 +111,7 @@ registerGame({
       const gen = ++raceGen;
       dist = 0; speed = 0; lane = 1; px = laneX(1); stopped = false; turbo = false; boostT = 0;
       lights = [.34, .68].map(f => ({ d: TRACK() * f, state: 'green', t: 0, wait: 0, triggered: false }));
-      // הקו: אורי מתחילה אחרונה, כדי שיהיה את מי לעקוף
+      // הקו: השחקנית מתחילה אחרונה, כדי שיהיה את מי לעקוף
       const grid = [[0, 1.5], [2, 1.5], [1, 3], [0, 4.5], [2, 4.5]];
       const bases = shuffle([.62, .7, .78, .86, .92]);
       // לכל מתחרה מרחק והמתנה משלו, כדי שלא ייצרו "קיר" על כל הנתיבים

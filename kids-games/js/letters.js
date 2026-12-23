@@ -19,18 +19,17 @@ const LT = (() => {
   const ES_W = [['sol', '☀️'], ['mamá', '👩'], ['papá', '👨'], ['perro', '🐶'], ['gato', '🐱'], ['globo', '🎈'], ['casa', '🏠'], ['auto', '🚗'], ['flor', '🌸'], ['hola', '👋']];
   function pack() {
     const lang = typeof I18n !== 'undefined' ? I18n.lang : 'he';
-    if (lang === 'en') return { L: EN_L, FINAL: {}, WORDS: EN_W, mark: 'Ab', nameKey: 'kidname_en', fallback: 'Ori' };
-    if (lang === 'es') return { L: ES_L, FINAL: {}, WORDS: ES_W, mark: 'Ab', nameKey: 'kidname_es', fallback: 'Ori' };
-    return { L, FINAL, WORDS, mark: 'אב', nameKey: 'kidname2', fallback: 'אורי' };
+    if (lang === 'en') return { L: EN_L, FINAL: {}, WORDS: EN_W, mark: 'Ab' };
+    if (lang === 'es') return { L: ES_L, FINAL: {}, WORDS: ES_W, mark: 'Ab' };
+    return { L, FINAL, WORDS, mark: 'אב' };
   }
   const PRAISE = ['כל הכבוד!', 'וואו! מושלם!', 'איזה יופי!', 'מעולה!'];
   const HALF = ['יופי! ממשיכים', 'כמעט!', 'ממש טוב!'];
-  const DEFAULT_NAME = 'אורי';
-  const nameLines = n => [`בואי נכתוב את השם ${n}!`, `ועכשיו נכתוב את כל השם ${n}, במסך אחד!`, `ועכשיו לבד! כתבי ${n}. את יכולה!`,
-    `כתבי ${n} עם האצבע`, `וואו! כתבת את השם שלך לבד! ${n}!`, `${n}, את כותבת!`, n];
+  /* משפטי "השם שלי" בלי השם עצמו. כל ילד וילדה מקבלים אותם; השם מופיע בכתב על המסך. */
+  const NAME_LINES = { start: 'בואי נכתוב את השם שלך!', all: 'ועכשיו כל השם, במסך אחד!', solo: 'ועכשיו לבד! את יכולה!', win: 'וואו! כתבת את השם שלך לבד!' };
   function lines() {
     const out = ['מה נלמד היום?', 'מצאי את', 'איזו מילה נכתוב?', 'ציירי אותה עם האצבע', 'ציירי על הקווים עם האצבע', 'עוד פעם! הפעם הקווים קצת יותר חלשים',
-      'עוד פעם! הקווים כמעט נעלמו', 'אופס, נסי לצייר רק על האות', 'אופס, ננסה שוב', 'למדת אותיות!', 'בואי נכתוב את המילה', 'כתבת', 'עוד מילה!', ...PRAISE, ...HALF, ...nameLines(DEFAULT_NAME)];
+      'עוד פעם! הקווים כמעט נעלמו', 'אופס, נסי לצייר רק על האות', 'אופס, ננסה שוב', 'למדת אותיות!', 'בואי נכתוב את המילה', 'כתבת', 'עוד מילה!', ...PRAISE, ...HALF, ...Object.values(NAME_LINES)];
     const names = L.map(x => x[1]).concat(Object.values(FINAL).map(x => x[0]));
     L.forEach(([, n, , w]) => out.push(`זו האות ${n}`, `${n} כמו ${w}`));
     names.forEach(n => out.push(`האות ${n}`, `עכשיו האות ${n}`));
@@ -39,7 +38,7 @@ const LT = (() => {
     if (typeof LETTER_WORDS !== 'undefined' && LETTER_WORDS.he) Object.values(LETTER_WORDS.he).forEach(ws => ws.forEach(([w]) => out.push(`בואי נכתוב ${w}`, w, `כתבת ${w}!`)));
     return out;
   }
-  return { L, FINAL, WORDS, PRAISE, HALF, DEFAULT_NAME, lines, pack };
+  return { L, FINAL, WORDS, PRAISE, HALF, NAME_LINES, lines, pack };
 })();
 
 registerGame({
@@ -55,7 +54,7 @@ registerGame({
   mount(root, s) {
     const pack = LT.pack();
     const { L, FINAL, WORDS } = pack;
-    const { PRAISE, HALF } = LT;   // המחמאות לא בחבילת השפה – בלעדיהן success() נופל והמסך נתקע
+    const { PRAISE, HALF, NAME_LINES } = LT;   // המחמאות לא בחבילת השפה – בלעדיהן success() נופל והמסך נתקע
     const latin = I18n.lang !== 'he';
     let winOff = [];
     const clearWin = () => { winOff.forEach(f => f()); winOff = []; };
@@ -72,11 +71,15 @@ registerGame({
     const read = w => (typeof heNikud === 'function' ? heNikud(w) : w);
     const nameRead = () => (/[֑-ׇ]/.test(nameSay) ? nameSay : read(kidName));
 
-    // השם מוצג עם ניקוד. ההקלטה נשארת בלי ניקוד. לקול המכשיר (גיבוי) שומרים את מה שהוקלד, למשל אוֹרִי.
-    let nameSay = Store.get(pack.nameKey, pack.fallback);
-    if (I18n.lang === 'he' ? !/[\u0590-\u05FF]/.test(nameSay) : /[\u0590-\u05FF]/.test(nameSay)) nameSay = pack.fallback;
-    let kidName = plain(nameSay);
-    Voice.fix = Object.assign(Voice.fix || {}, { [kidName]: nameSay });
+    // השם נקבע באזור ההורים או כאן, והוא רשות (ChildName ב-core.js). בלי שם מבקשים אותו ממבוגר לפני שכותבים.
+    let nameSay = '', kidName = '';
+    function loadName() {
+      nameSay = ChildName.forWriting(I18n.lang); kidName = plain(nameSay);
+      if (kidName) Voice.fix = Object.assign(Voice.fix || {}, { [kidName]: nameSay });
+    }
+    loadName();
+    // משפט שמוקלט עם השם הזה בדיוק, ואם אין כזה, המשפט הכללי
+    const nameVoice = (withName, generic) => (Voice.clip(I18n.t(withName)) ? withName : generic);
     const GUIDES = [1, .5, .22, .06];          // הקווקוו של השם הולך ונעלם
     const WORD_NEED = [.70, .65, .60, .55];
     const PIC_GUIDES = [1, .35], PIC_NEED = [.68, .60];
@@ -87,26 +90,30 @@ registerGame({
         <button class="opt" data-k="one" style="--c:#ffb703;--i:0"><span class="oe">${pack.mark}</span>אות אחת</button>
         <button class="opt" data-k="abc" style="--c:#7b61ff;--i:1"><span class="oe" style="color:#7b61ff;font-weight:bold">${pack.mark}</span>אותיות</button>
         <button class="opt" data-k="words" style="--c:#2ec27e;--i:2"><span class="oe">🎈</span>מילים</button>
-        <button class="opt" data-k="name" style="--c:#ff70a6;--i:3"><span class="oe">👧</span><span class="nm"></span></button></div>
+        <button class="opt" data-k="name" style="--c:#ff70a6;--i:3"><span class="oe">${Gender.boy ? '👦' : '👧'}</span><span class="nm"></span></button></div>
         <button class="lt-rename">✏️ לשנות שם</button></div>`;
-      $('.nm', root).textContent = nameRead();
+      const showName = () => { const n = $('.nm', root); n.textContent = kidName ? nameRead() : 'השם שלי'; if (kidName) n.dataset.raw = '1'; else delete n.dataset.raw; $('.lt-rename', root).hidden = !kidName; };
+      showName();
+      const askName = then => parentGate(() => {
+        gameInput(root, I18n.t('מה השם?'), nameSay, n => {
+          const before = Store.get('childName', '');
+          ChildName.set(n); loadName();
+          if (!kidName) { ChildName.set(before); loadName(); return; }   // לא באותיות של שפת המשחק
+          showName(); if (then) then();
+        });
+      });
+      const writeName = () => play([...kidName.replace(/\s/g, '')].map(ch => ({ kind: 'letter', ch }))
+        .concat(GUIDES.map((g, i) => ({ kind: 'word', ch: kidName, guide: g, need: WORD_NEED[i], pass: i }))), 'name');
       $$('.opt', root).forEach(b => b.onclick = () => {
         Sound.pop();
         const k = b.dataset.k;
         if (k === 'one') letterPicker();
         else if (k === 'abc') play(shuffle(L.map(x => x[0])).slice(0, ROUND).map(ch => ({ kind: 'letter', ch })), 'abc');
         else if (k === 'words') wordPicker();
-        else play([...kidName.replace(/\s/g, '')].map(ch => ({ kind: 'letter', ch }))
-          .concat(GUIDES.map((g, i) => ({ kind: 'word', ch: kidName, guide: g, need: WORD_NEED[i], pass: i }))), 'name');
+        else if (kidName) writeName();
+        else askName(writeName);
       });
-      $('.lt-rename', root).onclick = () => parentGate(() => {
-        gameInput(root, I18n.t('מה השם?'), nameSay, n => {
-          const nameOk = I18n.lang === 'he' ? /^[֑-ׇא-ת ]{1,20}$/ : /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ ]{1,20}$/;
-          if (n && nameOk.test(n) && plain(n).trim()) {
-            nameSay = n; kidName = plain(n); Store.set(pack.nameKey, n); Voice.fix[kidName] = nameSay; $('.nm', root).textContent = nameRead();
-          }
-        });
-      });
+      $('.lt-rename', root).onclick = () => { Sound.tap(); askName(); };
       Voice.say('מה נלמד היום?');
     }
 
@@ -270,16 +277,16 @@ registerGame({
           } else {
             const shown = nameRead();
             const lines = [
-              [`עכשיו כל השם ${shown} במסך אחד! ✍️`, `ועכשיו נכתוב את כל השם ${kidName}, במסך אחד!`],
+              [`עכשיו כל השם ${shown} במסך אחד! ✍️`, nameVoice(`ועכשיו נכתוב את כל השם ${kidName}, במסך אחד!`, NAME_LINES.all)],
               [`${shown} · שוב! הקווים קצת יותר חלשים 👀`, 'עוד פעם! הפעם הקווים קצת יותר חלשים'],
               [`${shown} · עוד פעם... הקווים כמעט נעלמו! 🙈`, 'עוד פעם! הקווים כמעט נעלמו'],
-              [`ועכשיו לבד! כתבי ${shown} 💪`, `ועכשיו לבד! כתבי ${kidName}. את יכולה!`]
+              [`ועכשיו לבד! כתבי ${shown} 💪`, nameVoice(`ועכשיו לבד! כתבי ${kidName}. את יכולה!`, NAME_LINES.solo)]
             ][step.pass];
             talk(lines[0], lines[1]);
           }
         } else if (isName) {
           $$('.lt-name span', root).forEach((e, i) => e.classList.toggle('cur', i === idx));
-          if (idx === 0) talk(`בואי נכתוב את השם ${nameRead()}! האות הראשונה: ${cur.show}`, [`בואי נכתוב את השם ${kidName}!`, `האות ${cur.name}`]);
+          if (idx === 0) talk(`בואי נכתוב את השם ${nameRead()}! האות הראשונה: ${cur.show}`, [nameVoice(`בואי נכתוב את השם ${kidName}!`, NAME_LINES.start), `האות ${cur.name}`]);
           else talk(`עכשיו האות ${cur.show}`, `עכשיו האות ${cur.name}`);
         } else if (mode === 'one') {
           const ex = examplesFor(cur.ch);
@@ -306,7 +313,7 @@ registerGame({
         clearTimeout(idleT);
         idleT = s.later(() => {
           if (!active || done || drawId !== null) return;
-          if (isName && step.kind === 'word' && step.guide < .3) talk(`כתבי ${kidName} עם האצבע ☝️`, `כתבי ${kidName} עם האצבע`);
+          if (isName && step.kind === 'word' && step.guide < .3) talk(`כתבי ${kidName} עם האצבע ☝️`, nameVoice(`כתבי ${kidName} עם האצבע`, 'ציירי על הקווים עם האצבע'));
           else talk('ציירי על הקווים עם האצבע ☝️', 'ציירי על הקווים עם האצבע');
           owl.classList.add('wiggle');
         }, 9000);
@@ -350,9 +357,9 @@ registerGame({
         done = true;
         if (skipped) { if (mode === 'word') wordPicker(); else chooser(); return; }
         if (isName) {
-          talk(`${nameRead()}! כתבת את השם שלך לבד! 🎉`, `וואו! כתבת את השם שלך לבד! ${kidName}!`);
+          talk(`${nameRead()}! כתבת את השם שלך לבד! 🎉`, nameVoice(`וואו! כתבת את השם שלך לבד! ${kidName}!`, NAME_LINES.win));
           lt.classList.remove('wordmode'); $('.lt-name', root).classList.add('win');
-          s.later(() => celebrate({ emoji: '👧', title: `${nameRead()}, את כותבת!`, stars: 3, again: chooser }), 3200);
+          s.later(() => celebrate({ emoji: Gender.boy ? '👦' : '👧', title: `${nameRead()}, את כותבת!`, say: nameVoice(`${kidName}, את כותבת!`, pick(PRAISE)), stars: 3, again: chooser }), 3200);
         } else if (mode === 'word') {
           const w = seq[0].ch, dw = Store.get('wordsDone', {}); dw[w] = 1; Store.set('wordsDone', dw);
           if (seq[0].fromPicker && ++wordsDone < WORDS_ROUND) {
