@@ -104,6 +104,29 @@ const Art = {
       return text.call(this, t, x, y, ...rest);
     };
   },
+  // כדור עם אור וצל, לגופים שמצוירים בקנבס
+  ball(c, x, y, r, col) {
+    const g = c.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r * 1.12);
+    g.addColorStop(0, this.mix(col, '#ffffff', .55)); g.addColorStop(.5, col); g.addColorStop(1, this.mix(col, '#4a1e5a', .3));
+    c.fillStyle = g; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill();
+  },
+  /* ציור SVG שנצרב פעם אחת לתמונה, ואז מצויר בקנבס בכל פריים בלי מאמץ */
+  sprites: new Map(),
+  sprite(key, w, h, body) {
+    let p = this.sprites.get(key);
+    if (!p) {
+      p = { w, h, cv: null }; this.sprites.set(key, p);
+      const im = new Image(), k = Math.min(3, window.devicePixelRatio || 1) > 1.5 ? 2 : 1.5;
+      im.onload = () => {
+        const cv = document.createElement('canvas'); cv.width = w * k; cv.height = h * k;
+        const c = cv.getContext('2d'); if (!c) return;
+        c.drawImage(im, 0, 0, cv.width, cv.height); p.cv = cv;
+      };
+      im.src = 'data:image/svg+xml,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body()}</svg>`);
+    }
+    return p;
+  },
+  put(c, p, x, y, w, h) { if (!p.cv) return false; c.drawImage(p.cv, x, y, w == null ? p.w : w, h == null ? p.h : h); return true; },
   // טוענים מראש ברקע, כדי שציור לא יופיע באיחור באמצע משחק
   warm(list) { (list || [...this.have]).forEach((k, i) => setTimeout(() => {
     const u = `${this.DIR}${k}.webp`; if (this.pics.has(u)) return;

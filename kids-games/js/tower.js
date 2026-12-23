@@ -7,19 +7,21 @@ function drawNoni(ctx, x, y, s, { squash = 1, dir = 1, t = 0, color = '#ff8fc8',
   ctx.save(); ctx.translate(x, y); ctx.scale(1 / Math.sqrt(squash), squash);
   const r = s / 2, blink = (t % 3.2) > 3.05;
   // רגליים
-  ctx.fillStyle = '#ff6fae';
+  ctx.fillStyle = 'rgba(60,20,80,.16)'; ctx.beginPath(); ctx.ellipse(0, r * .06, r * .9, r * .14, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = '#f25a9c';
   [-1, 1].forEach(k => { ctx.beginPath(); ctx.ellipse(k * r * .45, -r * .08, r * .32, r * .18, 0, 0, 7); ctx.fill(); });
   // מחושים
   ctx.strokeStyle = '#ff6fae'; ctx.lineWidth = Math.max(2, r * .1); ctx.lineCap = 'round';
   [-1, 1].forEach(k => {
     ctx.beginPath(); ctx.moveTo(k * r * .3, -r * 1.7); ctx.quadraticCurveTo(k * r * .45, -r * 2.15, k * r * .7, -r * 2.25); ctx.stroke();
-    ctx.fillStyle = '#ffd23f'; ctx.beginPath(); ctx.arc(k * r * .72, -r * 2.25, r * .17, 0, 7); ctx.fill();
+    Art.ball(ctx, k * r * .72, -r * 2.25, r * .19, '#ffd23f');
   });
   // גוף
   const g = ctx.createRadialGradient(-r * .3, -r * 1.3, r * .2, 0, -r * .95, r * 1.1);
-  g.addColorStop(0, '#ffd0ea'); g.addColorStop(1, color);
+  g.addColorStop(0, '#ffe3f2'); g.addColorStop(.5, color); g.addColorStop(1, Art.mix(color, '#6a1e6a', .28));
   ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(0, -r * .95, r, r * .92, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(0, -r * .62, r * .55, r * .38, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.42)'; ctx.beginPath(); ctx.ellipse(0, -r * .58, r * .55, r * .36, 0, 0, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.ellipse(-r * .5, -r * 1.5, r * .24, r * .12, -.7, 0, 7); ctx.fill();
   // עיניים
   [-1, 1].forEach(k => {
     const ex = k * r * .36 + dir * r * .06, ey = -r * 1.12;
@@ -33,10 +35,7 @@ function drawNoni(ctx, x, y, s, { squash = 1, dir = 1, t = 0, color = '#ff8fc8',
   ctx.restore();
 }
 function drawCloud(ctx, x, y, w, h, tint = '#fff') {
-  ctx.fillStyle = 'rgba(0,0,0,.08)'; ctx.beginPath(); ctx.ellipse(x + w / 2, y + h * .9, w * .48, h * .35, 0, 0, 7); ctx.fill();
-  ctx.fillStyle = tint;
-  ctx.beginPath(); rrect(ctx, x, y, w, h, h / 2); ctx.fill();
-  [[.25, .1, .32], [.55, -.05, .4], [.8, .15, .28]].forEach(([a, b, c]) => { ctx.beginPath(); ctx.arc(x + w * a, y + h * b, h * c * 1.6, 0, 7); ctx.fill(); });
+  Art.put(ctx, tint === '#fff' ? Scenes.SP.cloud() : Scenes.SP.pinkCloud(), x - w * .13, y - w * .2, w * 1.26, Math.max(h * 2.2, w * .56));
 }
 
 registerGame({
@@ -189,20 +188,22 @@ registerGame({
       ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
       if (f > .45) { ctx.fillStyle = `rgba(255,255,255,${Math.min(1, (f - .45) * 3)})`; for (let i = 0; i < 40; i++) { const x = (i * 97.3) % W, y = ((i * 61.7 - cam * .2) % H + H) % H; ctx.beginPath(); ctx.arc(x, y, 1.6 + (i % 3), 0, 7); ctx.fill(); } }
       // עננים ברקע
-      ctx.fillStyle = 'rgba(255,255,255,.35)';
-      for (let i = 0; i < 6; i++) { const y = ((i * 233 - cam * .3) % (H + 200) + H + 200) % (H + 200) - 100, x = (i * 173) % W; ctx.beginPath(); ctx.ellipse(x, y, 70, 22, 0, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = .38;
+      for (let i = 0; i < 6; i++) { const y = ((i * 233 - cam * .3) % (H + 200) + H + 200) % (H + 200) - 100, x = (i * 173) % W; Art.put(ctx, Scenes.SP.cloud(), x - 80, y - 40, 160, 80); }
+      ctx.globalAlpha = 1;
       // עננים לקפיצה
       plats.forEach(p => {
         const y = sy(p.y); if (y < -60 || y > H + 60) return;
-        if (p.floor) { ctx.fillStyle = '#8fdb7e'; ctx.fillRect(0, y, W, H); return; }
+        if (p.floor) { const hw = Math.max(W, 700); Art.put(ctx, Scenes.SP.hills('#a9e08d', '#58b058'), (W - hw) / 2, y - hw * .14, hw, hw * .47); ctx.fillStyle = '#58b058'; ctx.fillRect(0, y + hw * .33, W, H); return; }
         if (p.top) {
-          drawCloud(ctx, 0, y - 10, W, 34, '#fff7fb');
+          for (let i = 0; i < 4; i++) Art.put(ctx, Scenes.SP.pinkCloud(), W * (i / 4) - W * .08, y - 34, W * .42, 110);
+          ctx.fillStyle = '#000';
           ctx.font = `${H * .16}px serif`; ctx.textAlign = 'center'; ctx.fillText('🏰', W / 2, y - 8);
           ctx.font = `${H * .1}px serif`; ctx.fillText('🌈', W * .2, y - 20); ctx.fillText('🌈', W * .8, y - 20);
           return;
         }
         drawCloud(ctx, p.x, y - 8, p.w, 26, p.spring ? '#ffe3f6' : '#fff');
-        if (p.spring) { ctx.font = '26px serif'; ctx.textAlign = 'center'; ctx.fillText('🌈', p.x + p.w / 2, y - 8); }
+        if (p.spring) { ctx.fillStyle = '#000'; ctx.font = '34px serif'; ctx.textAlign = 'center'; ctx.fillText('🌈', p.x + p.w / 2, y - 8); }
       });
       ctx.fillStyle = '#000';
       items.forEach(it => {

@@ -201,7 +201,7 @@ const App = {
 function splashKid(boy) {
   const P = KID_PARTS, sleeve = boy ? '#63c39a' : '#bba6f7';
   return Art.shade(`<svg class="sg" viewBox="0 0 320 400" aria-hidden="true">
-  <ellipse cx="140" cy="384" rx="74" ry="11" fill="rgba(90,70,110,.14)"/>
+  <ellipse cx="140" cy="371" rx="66" ry="9" fill="rgba(40,70,40,.22)"/>
   <g class="sp-balloons">
     <path d="M231,176 Q226,140 236,106 M231,176 Q262,150 288,128 M231,176 Q206,120 196,74" stroke="#b6a6c8" stroke-width="2" fill="none"/>
     <g class="sb sb3" data-n="4"><ellipse cx="196" cy="40" rx="26" ry="33" fill="#fff1a6"/><path d="M192,72 h8 l-4,6z" fill="#f2df7e"/><ellipse cx="186" cy="28" rx="6" ry="11" fill="#fff" opacity=".6" transform="rotate(25 186 28)"/></g>
