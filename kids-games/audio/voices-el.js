@@ -1764,7 +1764,9 @@ window.VOICE_LANG_EL = {
   "I didn't hear you. Let's try again, a little louder.": "el/en/7e858e02c59de4.mp3",
   "Game of the Day": "el/en/4ae6d9c03c2605.mp3",
   "Done!": "el/en/6739e9ea9b9c93.mp3",
-  "Free": "el/en/1fec304cf6470a.mp3"
+  "Free": "el/en/1fec304cf6470a.mp3",
+  "stars": "el/en/9e8d599c7fd3a1.mp3",
+  "games": "el/en/ae030464a5ca4a.mp3"
  },
  "es": {
   "Mis juegos": "el/es/9c7f97b76afee4.mp3",
@@ -3569,6 +3571,8 @@ window.VOICE_LANG_EL = {
   "No te oí. Probemos otra vez, un poco más fuerte.": "el/es/07a40b3824e570.mp3",
   "Juego del día": "el/es/3274c4c9fb525d.mp3",
   "¡Terminado!": "el/es/f944a60fe923c1.mp3",
-  "Gratis": "el/es/eddba33d57eca5.mp3"
+  "Gratis": "el/es/eddba33d57eca5.mp3",
+  "estrellas": "el/es/f79288c5dcc3ee.mp3",
+  "juegos": "el/es/88a5302f147ed9.mp3"
  }
 };
