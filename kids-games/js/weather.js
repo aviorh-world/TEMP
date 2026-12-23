@@ -38,17 +38,15 @@ registerGame({
     const drops = Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join('');
     root.innerHTML = `<div class="wx day-${day.id}" data-life-own>
       <div class="wx-world">
-        <div class="wx-sun"></div>
-        <div class="wx-cloud c1"></div><div class="wx-cloud c2"></div>
         <div class="wx-rain">${drops}</div>
         <div class="wx-snow">${drops}</div>
         <span class="wx-leaf a">🍃</span><span class="wx-leaf b">🍃</span><span class="wx-leaf c">🍂</span>
-        <div class="wx-hill"></div>
-        <div class="wx-tree">🌳</div>
         <div class="wx-actor">${Life.kid({ pose: 'idle', wear: 'base' })}</div>
       </div>
       <div class="wx-bar"><div class="wx-tray"></div></div>
     </div>`;
+    // אותו אחו, בצבעים של מזג האוויר
+    const game = $('#game'); game.dataset.wx = day.id; s.cleanups.push(() => delete game.dataset.wx);
     const box = $('.wx-tray', root), actor = $('.wx-actor', root);
     box.innerHTML = trayItems.map(c => `<button type="button" data-id="${c.id}" aria-label="${c.id}">${c.e}</button>`).join('');
     function hint(force) {

@@ -39,10 +39,17 @@ registerGame({
       const c = document.createElement('canvas'); c.width = c.height = size; const x = c.getContext('2d');
       if (pic.kind === 'scene') {
         const [a, b, split] = pic.sc.bg;
-        x.fillStyle = a; x.fillRect(0, 0, size, size * split); x.fillStyle = b; x.fillRect(0, size * split, size, size);
+        const fade = (y0, y1, top, bot) => { const g = x.createLinearGradient(0, y0, 0, y1); g.addColorStop(0, top); g.addColorStop(1, bot); return g; };
+        x.fillStyle = fade(0, size * split, a, Art.mix(a, '#ffffff', split < 1 ? .6 : .18)); x.fillRect(0, 0, size, size * split);
+        if (split < 1) {
+          x.fillStyle = fade(size * split - size * .06, size, Art.mix(b, '#ffffff', .25), Art.mix(b, '#1f6a4a', .22));
+          x.beginPath(); x.moveTo(0, size * split); x.quadraticCurveTo(size * .28, size * (split - .07), size * .55, size * split); x.quadraticCurveTo(size * .8, size * (split + .05), size, size * (split - .02)); x.lineTo(size, size); x.lineTo(0, size); x.fill();
+        }
         x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillStyle = '#000';
-        pic.sc.items.forEach(([e, px, py, z]) => { x.font = `${size * z / 100}px serif`; x.fillText(e, size * px / 100, size * py / 100); });
-        return Promise.resolve(c);
+        return Art.ready(pic.sc.items.map(q => q[0])).then(() => {
+          pic.sc.items.forEach(([e, px, py, z]) => { x.font = `${size * z * 1.12 / 100}px serif`; x.fillText(e, size * px / 100, size * py / 100); });
+          return c;
+        });
       }
       if (pic.kind === 'photo') return new Promise(res => {
         const img = new Image();
@@ -51,9 +58,9 @@ registerGame({
         img.src = pic.src;
       });
       // דף צביעה: האזורים שלא נצבעו מקבלים צבעים שמחים
-      let i = 0; const P = PALETTE.map(q => q[1]).slice(0, 11);
-      const body = pic.p.svg.replace(/class="r"/g, () => { const f = (pic.fills || [])[i]; const col = f && f !== '#ffffff' ? f : P[(i * 7 + 3) % P.length]; i++; return `class="r" fill="${col}"`; });
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="${size}" height="${size}"><style>.r,.ln{stroke:#3b2f4a;stroke-width:5;stroke-linejoin:round;stroke-linecap:round}.ln,.ln path{fill:none}.fix{fill:#3b2f4a}</style><rect width="400" height="400" fill="#fff8ee"/>${body}</svg>`;
+      let i = 0; const P = PALETTE.map(q => q[1]).slice(0, 11), nat = COLORING.natural(pic.p.id);
+      const body = pic.p.svg.replace(/class="r"/g, () => { const f = (pic.fills || [])[i]; const col = f && f !== '#ffffff' ? f : nat[i] || P[(i * 7 + 3) % P.length]; i++; return `class="r" fill="${col}"`; });
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 400" width="${size}" height="${size}"><style>.r,.ln{stroke:#4a3a63;stroke-width:4;stroke-linejoin:round;stroke-linecap:round}.ln,.ln path{fill:none}.fix{fill:#3b2f4a}</style><rect width="400" height="400" fill="${COLORING.sky(pic.p.id)}"/>${Art.selfShade(body)}</svg>`;
       return new Promise(res => {
         const img = new Image();
         img.onload = () => { x.drawImage(img, 0, 0, size, size); res(c); };

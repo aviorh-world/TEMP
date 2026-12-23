@@ -127,6 +127,13 @@ const Art = {
     return p;
   },
   put(c, p, x, y, w, h) { if (!p.cv) return false; c.drawImage(p.cv, x, y, w == null ? p.w : w, h == null ? p.h : h); return true; },
+  // מבטיח שהציורים נטענו, לציור חד-פעמי על קנבס (פאזל, מדבקה)
+  ready(list) { return Promise.all(list.map(e => { const p = this.pic(e); return !p || (p.complete && p.naturalWidth) ? 0 : new Promise(r => { p.addEventListener('load', r); p.addEventListener('error', r); setTimeout(r, 2500); }); })); },
+  // ציור SVG עצמאי (לתמונה) שמביא איתו את הגדרות הצבע שלו
+  selfShade(svg) {
+    const used = new Set(), body = svg.replace(/fill="(#[0-9a-f]{6})"/gi, (m, c) => { c = c.toLowerCase(); if (c === '#ffffff' || c === '#3b2f4a') return m; used.add(c); return `fill="url(#q${c.slice(1)})"`; });
+    return `<defs>${[...used].map(c => `<radialGradient id="q${c.slice(1)}" cx=".36" cy=".24" r=".92"><stop offset="0" stop-color="${this.mix(c, '#ffffff', .45)}"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${this.mix(c, '#6a2a7a', .24)}"/></radialGradient>`).join('')}</defs>${body}`;
+  },
   // טוענים מראש ברקע, כדי שציור לא יופיע באיחור באמצע משחק
   warm(list) { (list || [...this.have]).forEach((k, i) => setTimeout(() => {
     const u = `${this.DIR}${k}.webp`; if (this.pics.has(u)) return;

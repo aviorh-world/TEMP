@@ -97,6 +97,13 @@ const App = {
   },
   /* כפתורי הפס העליון: במסך השלבים אין מה להתחיל מחדש או לעצור, והפסקה נחוצה רק במשחקים שרצים לבד */
   PAUSABLE: new Set(['cars', 'tower', 'adventure', 'snake', 'balloons', 'fishing', 'salad']),
+  // משחקים שמציירים עולם שלם: הציור מתחיל מראש המסך, והכפתורים צפים מעליו (--hb = גובה שורת הכפתורים)
+  bleed(id) {
+    const game = $('#game');
+    game.classList.toggle('bleed', ['cars', 'tower', 'adventure', 'story'].includes(id));
+    const set = () => game.style.setProperty('--hb', ($('.gbar', game).offsetHeight || 66) + 'px');
+    requestAnimationFrame(set); if (!this._hb) { this._hb = true; addEventListener('resize', set); }
+  },
   bar(playing) {
     $('#restart').hidden = !playing;
     $('#pause').hidden = !(playing && this.cur && this.PAUSABLE.has(this.cur.id));
@@ -110,6 +117,7 @@ const App = {
     this.title(g);
     const from = $('#menu').classList.contains('on');
     Scenes.set($('#game'), Scenes.name(g.id));
+    this.bleed('');
     this.show('game'); Stars.render();
     const root = $('#groot'); root.innerHTML = '';
     if (from) Motion.open($('#game'), g.color, g.emoji); else Motion.swap(root);
@@ -139,6 +147,7 @@ const App = {
     this.title(g, step);
     const from = $('#menu').classList.contains('on');
     Scenes.set($('#game'), Scenes.name(g.id));
+    this.bleed(g.id);
     this.show('game'); this.bar(true); Stars.render();
     const root = $('#groot'); root.innerHTML = '';
     if (from) Motion.open($('#game'), g.color, g.emoji); else Motion.swap(root);

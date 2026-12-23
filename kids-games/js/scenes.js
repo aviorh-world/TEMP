@@ -86,6 +86,16 @@ const Scenes = (() => {
     // חדר עם רצפה גדולה: כל הצעצועים מונחים עליה ולא באוויר
     playroom: { bg: 'linear-gradient(#fff0d9,#ffdcc2)', svg: room(400),
       live: () => '' },
+    // מדשאה גדולה שנמשכת רחוק: המחבואים עומדים עליה ולא באוויר
+    field: { bg: 'linear-gradient(#86ccff,#d6f1ff 26%)', svg: `<path d="M0,262 Q220,190 460,246 T1000,214 V900 H0Z" fill="url(#sc-hillA)"/>${pine(300, 262, .4)}${pine(330, 258, .5)}${tree(520, 256, .32)}${tree(700, 246, .42, 'leaf2')}${pine(664, 250, .4)}
+      <path d="M0,300 Q300,250 560,290 T1000,270 V900 H0Z" fill="url(#sc-hillB)"/><path d="M0,470 Q280,420 560,462 T1000,430 V900 H0Z" fill="url(#sc-hillC)" opacity=".45"/><path d="M0,690 Q300,640 560,684 T1000,654 V900 H0Z" fill="url(#sc-hillC)" opacity=".7"/>
+      ${flower(272, 480, .7, 'P')}${flower(726, 520, .75, 'V')}${flower(500, 600, .7, 'W')}${grass(420, 530, .7)}${grass(610, 420, .6)}${flower(268, 760, .9, 'Y')}${grass(500, 760, .9)}${flower(734, 770, .95, 'P')}${flower(500, 884, 1, 'V')}${grass(330, 880, 1)}${grass(680, 886, 1)}`,
+      live: () => sun(80, 6) + cloud(6, 130, 95, 30) + cloud(14, 90, 120, 85, .85) },
+    bedroom: { bg: 'linear-gradient(#efe6ff,#ffe3ee 62%)', svg: `<g fill="#fff" opacity=".55">${Array.from({ length: 45 }, (_, i) => { const x = (i % 9) * 116 + ((i / 9 | 0) % 2) * 58 + 20, y = 110 + (i / 9 | 0) * 104; return `<path d="M${x},${y - 11} l3.4,7 7.6,1 -5.500,5.400 1.300,7.600 -6.800,-3.600 -6.800,3.600 1.300,-7.600 -5.500,-5.400 7.600,-1Z"/>`; }).join('')}</g>
+      ${shelf(562, 250, 130, book(8, 18, 54, '#8fc8ff') + book(29, 15, 46, '#ffb27a') + book(48, 18, 60, '#c9b0ff', 7) + `<g transform="translate(98 0)"><circle cy="-22" r="22" fill="url(#sc-sunny)"/><path d="M-20,-26 Q0,-8 20,-26" stroke="#fff" stroke-width="5" fill="none"/></g>`)}
+      <g transform="translate(568 320)"><rect width="122" height="92" rx="14" fill="url(#sc-wood)"/><rect x="10" y="10" width="102" height="72" rx="8" fill="#dff3ff"/><path d="M10,62 Q40,40 66,58 T112,50 V74 Q112,82 104,82 H18 Q10,82 10,74Z" fill="url(#sc-hillB)"/><circle cx="88" cy="30" r="10" fill="url(#sc-sunny)"/></g>
+      ${floor(600, '#f0c795', '#d9a068')}<g stroke="#a86b3c" stroke-width="3" opacity=".22"><path d="M0,660 H1000 M0,730 H1000 M0,810 H1000 M340,600 V660 M610,600 V660 M430,660 V730 M700,660 V730 M320,730 V810 M560,730 V810"/></g>`,
+      live: () => '' },
     laundry: { bg: 'linear-gradient(#9fdcff,#dcf4ff 55%,#eefbe9 70%)', svg: `${hills}${tree(270, 590, .8)}${tree(738, 580, .9, 'leaf2')}<path d="M0,650 Q240,590 520,640 T1000,620 V900 H0Z" fill="url(#sc-hillB)"/><path d="M0,790 Q300,740 560,780 T1000,764 V900 H0Z" fill="url(#sc-hillC)"/>${flower(282, 846, .9, 'W')}${flower(716, 852, .9, 'P')}${bush(700, 690, .7)}${bush(300, 690, .6, 'leaf2')}${grass(420, 870, 1)}${grass(612, 872, 1)}`,
       live: () => sun(78, 6) + cloud(12, 150, 95, 40) + cloud(24, 110, 125, 90, .85) },
     sea: { bg: 'linear-gradient(#b9ecff,#58c0ee 26%,#2b8fd0 62%,#1f6fb5)', svg: `<path d="M0,770 Q220,700 460,766 T1000,736 V900 H0Z" fill="#2a78b4" opacity=".7"/><path d="M0,828 Q260,772 540,820 T1000,800 V900 H0Z" fill="#f3d79d"/><path d="M0,862 Q260,820 540,858 T1000,844 V900 H0Z" fill="#e5bf7a"/>
@@ -108,13 +118,23 @@ const Scenes = (() => {
   // איזו סצנה לכל משחק. מי שלא כאן מצייר רקע משלו (קנבס או סיפור)
   const MAP = {
     restaurant: 'diner', treats: 'parlor', salad: 'kitchen', shop: 'market', doctor: 'clinic', tidy: 'playroom', laundry: 'laundry', dog: 'meadow',
-    balloons: 'sky', hide: 'meadow', maze: 'meadow', fishing: 'sea', echo: 'jungle', snake: 'jungle', simon: 'jungle', music: 'stage', princess: 'palace',
-    math: 'meadow', cars: 'sky', tower: 'sky', adventure: 'meadow', myday: 'room', morning: 'room', weather: 'sky'
+    balloons: 'sky', hide: 'field', maze: 'meadow', fishing: 'sea', echo: 'jungle', snake: 'jungle', simon: 'jungle', music: 'stage', princess: 'palace',
+    math: 'meadow', cars: 'sky', tower: 'sky', adventure: 'meadow', myday: 'room', morning: 'bedroom', weather: 'meadow'
   };
   let uid = 0;
   const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
   /* ---------- אותם ציורים, למשחקים שמצוירים בקנבס ---------- */
   const SP = {
+    tree: k => Art.sprite('tree' + k, 170, 200, () => DEFS + tree(84, 192, 1, k ? 'leaf2' : 'leaf')),
+    pine: () => Art.sprite('pineT', 130, 184, () => DEFS + pine(64, 178, 1)),
+    flower: k => Art.sprite('flower' + k, 48, 64, () => DEFS + flower(22, 62, 1, k)),
+    kitchen: () => Art.sprite('bgKitchen', 1000, 900, () => DEFS + LIB.kitchen.svg),
+    house: night => Art.sprite('house' + (night ? 'N' : 'D'), 220, 220, () => { const a = night ? ['#b8a6d8', '#8a78b8'] : ['#fff2d9', '#ffd3a0'], r = night ? ['#8f5a9a', '#64407a'] : ['#ff9a86', '#e5604f'], g = night ? ['#fff3b0', '#ffd25e'] : ['#e8f8ff', '#9ad8f8'];
+      const w = x => `<rect x="${x}" y="118" width="38" height="38" rx="9" fill="#fff"/><rect x="${x + 5}" y="123" width="28" height="28" rx="6" fill="url(#g)"/><path d="M${x + 19},123 V151 M${x + 5},137 H${x + 33}" stroke="#fff" stroke-width="4"/>`;
+      return `<defs>${[['a', a], ['r', r], ['g', g]].map(([i, c]) => `<linearGradient id="${i}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${c[0]}"/><stop offset="1" stop-color="${c[1]}"/></linearGradient>`).join('')}</defs>
+        <ellipse cx="110" cy="210" rx="98" ry="9" fill="#1d3b35" opacity=".2"/><rect x="146" y="26" width="24" height="56" rx="6" fill="url(#r)"/><rect x="28" y="88" width="164" height="122" rx="14" fill="url(#a)"/>
+        <path d="M102,14 Q110,6 118,14 L208,90 Q216,102 200,104 H20 Q4,102 12,90Z" fill="url(#r)"/><path d="M104,24 Q110,18 116,24 L150,54 Q112,40 70,54Z" fill="#fff" opacity=".22"/>
+        <path d="M88,210 V160 Q88,136 110,136 Q132,136 132,160 V210Z" fill="${night ? '#5a4078' : '#a8683e'}"/><circle cx="124" cy="176" r="4" fill="#ffd758"/>${w(40)}${w(142)}`; }),
     cloud: () => Art.sprite('cloud', 220, 110, () => cloudSVG.replace(/^<svg[^>]*>|<\/svg>$/g, '')),
     pinkCloud: () => Art.sprite('pinkCloud', 220, 110, () => cloudSVG.replace(/^<svg[^>]*>|<\/svg>$/g, '').replace('#dcebfb', '#ffb5dc').replace('stop-color="#fff"', 'stop-color="#ffeaf6"')),
     hills: (a, b) => Art.sprite('hills' + a + b, 1000, 470, () => `${DEFS}<defs>${lin('hx', a, b)}</defs><g transform="translate(0 50)"><path d="M0,120 Q125,20 250,110 T500,90 T750,120 T1000,120 V420 H0Z" fill="url(#sc-hx)" opacity=".75"/>${pine(170, 112, .8)}${pine(214, 104, .6)}${tree(610, 112, .76)}${tree(884, 186, .62, 'leaf2')}

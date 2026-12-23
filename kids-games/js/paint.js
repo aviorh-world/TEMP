@@ -16,7 +16,7 @@ registerGame({
       <div class="cp-bar">
         <div class="cp-pal">${PALETTE.map(([n, c], i) => `<button class="sw" data-i="${i}" style="--c:${c}" aria-label="${n}"></button>`).join('')}
           <button class="sw rbw" aria-label="קשת"></button></div>
-        <div class="pt-stk">${STICKERS.map(e => `<button class="stk">${e}</button>`).join('')}</div>
+        <div class="pt-stk">${STICKERS.map(e => `<button class="stk" data-e="${e}">${e}</button>`).join('')}</div>
         <div class="cp-tools">
           ${SIZES.map((z, i) => `<button class="tool size" data-i="${i}" aria-label="עובי"><i style="width:${8 + i * 8}px;height:${8 + i * 8}px"></i></button>`).join('')}
           <button class="tool stick" aria-label="מדבקות">⭐</button><button class="tool erase" aria-label="מחק">🧽</button>
@@ -31,7 +31,7 @@ registerGame({
     function resize() {
       const prevW = cv.width, prevH = cv.height;
       const old = W ? cv.toDataURL() : null;
-      const r = stage.getBoundingClientRect(); W = Math.floor(r.width); H = Math.floor(r.height);
+      W = stage.clientWidth; H = stage.clientHeight;
       DPR = Math.min(2, window.devicePixelRatio || 1);
       cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
       oldW = prevW; oldH = prevH;
@@ -58,7 +58,7 @@ registerGame({
     sizes[1].classList.add('on');
     $('.erase', root).onclick = () => { Sound.tap(); setTool('erase'); };
     $('.stick', root).onclick = () => { Sound.tap(); setTool(tool === 'sticker' ? 'pen' : 'sticker'); if (tool === 'sticker') Voice.say('מדבקות!'); };
-    $$('.stk', root).forEach(b => b.onclick = () => { Sound.pop(); sticker = b.textContent; $$('.stk', root).forEach(x => x.classList.toggle('on', x === b)); });
+    $$('.stk', root).forEach(b => b.onclick = () => { Sound.pop(); sticker = b.dataset.e; $$('.stk', root).forEach(x => x.classList.toggle('on', x === b)); });
     $$('.stk', root)[0].classList.add('on');
     setTool('pen');
 
