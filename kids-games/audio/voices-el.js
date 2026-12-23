@@ -1864,7 +1864,8 @@ window.VOICE_LANG_EL = {
   "What shall we make?": "el/en/4fad31d747f11d.mp3",
   "You counted to five!": "el/en/30dc363aef587a.mp3",
   "You counted to thirty!": "el/en/41496d45132435.mp3",
-  "All": "el/en/c470bd00050e4b.mp3"
+  "All": "el/en/c470bd00050e4b.mp3",
+  "1 game": "el/en/981511c16009a2.mp3"
  },
  "es": {
   "Mis juegos": "el/es/9c7f97b76afee4.mp3",
@@ -3776,6 +3777,7 @@ window.VOICE_LANG_EL = {
   "¡Contaste hasta cinco!": "el/es/78abaec0851a1f.mp3",
   "¡Contaste hasta treinta!": "el/es/9516b56b8b6047.mp3",
   "Imaginar": "el/es/c513f96a400341.mp3",
-  "Mover": "el/es/159787a949e9e4.mp3"
+  "Mover": "el/es/159787a949e9e4.mp3",
+  "1 juego": "el/es/089e56c1196b6f.mp3"
  }
 };
