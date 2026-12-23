@@ -6,15 +6,15 @@ const WEATHER = {
     coat: 'wear-coat', umbrella: 'wear-umbrella', boots: 'wear-boots', scarf: 'wear-scarf', gloves: 'wear-gloves'
   },
   clothes: [
-    { id: 'shirt', e: '👕', ok: ['sun'] },
-    { id: 'shorts', e: '🩳', ok: ['sun'] },
-    { id: 'cap', e: '🧢', ok: ['sun', 'wind'] },
-    { id: 'glasses', e: '🕶️', ok: ['sun'] },
-    { id: 'coat', e: '🧥', ok: ['rain', 'cold', 'wind'] },
-    { id: 'umbrella', e: '☂️', ok: ['rain'] },
-    { id: 'boots', e: '👢', ok: ['rain', 'cold'] },
-    { id: 'scarf', e: '🧣', ok: ['cold', 'wind'] },
-    { id: 'gloves', e: '🧤', ok: ['cold'] }
+    { id: 'shirt', n: 'חולצה', e: '👕', ok: ['sun'] },
+    { id: 'shorts', n: 'מכנסיים קצרים', e: '🩳', ok: ['sun'] },
+    { id: 'cap', n: 'כובע', e: '🧢', ok: ['sun', 'wind'] },
+    { id: 'glasses', n: 'משקפי שמש', e: '🕶️', ok: ['sun'] },
+    { id: 'coat', n: 'מעיל', e: '🧥', ok: ['rain', 'cold', 'wind'] },
+    { id: 'umbrella', n: 'מטרייה', e: '☂️', ok: ['rain'] },
+    { id: 'boots', n: 'מגפיים', e: '👢', ok: ['rain', 'cold'] },
+    { id: 'scarf', n: 'צעיף', e: '🧣', ok: ['cold', 'wind'] },
+    { id: 'gloves', n: 'כפפות', e: '🧤', ok: ['cold'] }
   ],
   days: [
     { id: 'sun', name: 'שמש', emoji: '☀️', say: 'יום שמש! חולצה כובע ומכנסיים קצרים', need: ['shirt', 'shorts', 'cap'] },
@@ -48,7 +48,7 @@ registerGame({
     // אותו אחו, בצבעים של מזג האוויר
     const game = $('#game'); game.dataset.wx = day.id; s.cleanups.push(() => delete game.dataset.wx);
     const box = $('.wx-tray', root), actor = $('.wx-actor', root);
-    box.innerHTML = trayItems.map(c => `<button type="button" data-id="${c.id}" aria-label="${c.id}">${c.e}</button>`).join('');
+    box.innerHTML = trayItems.map(c => `<button type="button" data-id="${c.id}" aria-label="${I18n.t(c.n)}">${c.e}</button>`).join('');
     function hint(force) {
       if (!need.length || (!force && misses < 2)) return;
       const b = $(`button[data-id="${need[0]}"]`, box);

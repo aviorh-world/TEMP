@@ -41,3 +41,15 @@ test('style sheets close every block', () => {
     assert.equal(depth, 0, f);
   }
 });
+
+test('every animation in the style sheets has its keyframes', () => {
+  const css = ['styles.css', 'life.css', 'art.css'].map(read).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  const known = new Set([...css.matchAll(/@keyframes\s+([\w-]+)/g)].map(m => m[1]));
+  const words = /^(ease.*|linear|infinite|both|forwards|backwards|alternate|reverse|none|paused|running|steps|cubic-bezier|important)$/;
+  const missing = new Set();
+  for (const [, v] of css.matchAll(/animation(?:-name)?:([^;}]*)/g)) {
+    let x = v; while (/\([^()]*\)/.test(x)) x = x.replace(/\([^()]*\)/g, ' ');
+    for (const [w] of x.matchAll(/(?<![\w.-])[a-zA-Z][\w-]*/g)) if (!known.has(w) && !words.test(w)) missing.add(w);
+  }
+  assert.deepEqual([...missing].filter(w => !['var', 'calc'].includes(w)), []);
+});

@@ -122,6 +122,7 @@
 .mrn-window::after{content:'';position:absolute;inset:0;background:linear-gradient(90deg,transparent calc(50% - 4px),#fff 0 calc(50% + 4px),transparent 0),linear-gradient(transparent calc(50% - 4px),#fff 0 calc(50% + 4px),transparent 0)}
 .mrn-sun{position:absolute;width:38%;aspect-ratio:1;border-radius:50%;left:31%;top:14%;background:radial-gradient(circle at 36% 32%,#fffce6,#ffe27a 55%,#ffc53d);box-shadow:0 0 0 9px rgba(255,236,150,.4);animation:scSun 6s ease-in-out infinite}
 .mrn-bird{position:absolute;top:18%;font-size:18px;animation:bird 5.5s linear infinite}
+@keyframes bird{from{transform:translate(-30px,0)}50%{transform:translate(70px,-12px)}to{transform:translate(190px,-4px)}}
 .mrn-curtain{position:absolute;top:0;width:24%;height:100%;background:linear-gradient(90deg,#ff9cc2,#ff7fae 45%,#ffb3d0 60%,#f06a9e);z-index:2;transform-origin:top center;animation:leanbody 3.5s ease-in-out infinite}
 .mrn-curtain.l{left:0;border-radius:0 0 18px 0}
 .mrn-curtain.r{right:0;border-radius:0 0 0 18px;animation-delay:.4s}
@@ -176,10 +177,15 @@
 @keyframes windLean{0%,100%{translate:-50% 0;rotate:0deg}50%{translate:calc(-50% - 10px) 0;rotate:-4deg}}
 .wx-rain,.wx-snow{position:absolute;inset:0;pointer-events:none;z-index:4;display:none}
 .wx.day-rain .wx-rain,.wx.day-cold .wx-snow{display:block}
-.wx-rain i,.wx-snow i{width:calc(9px + (var(--i) - 6)*.5px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.9);animation-duration:calc(3.4s + var(--i)*.13s)}
-.wx-rain i{width:4px;height:26px;border-radius:3px;background:linear-gradient(rgba(255,255,255,0),#e3f2ff)}
-.wx-snow i{width:calc(9px + (var(--i) - 6)*.5px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.9);animation-duration:calc(3.4s + var(--i)*.13s)}
-@keyframes drop{to{translate:0 78vh}}
+.wx-rain,.wx-snow{overflow:hidden}
+/* כל עמודה בגובה המסך וזזה כולה, כך שהתנועה היא רק transform */
+.wx-rain i,.wx-snow i{position:absolute;top:0;height:100%;width:12px;left:calc(var(--i)*7.2%);animation:wxFall .95s linear infinite;animation-delay:calc(var(--i)*-.37s)}
+.wx-rain i::before,.wx-rain i::after{content:'';position:absolute;top:22%;width:4px;height:30px;border-radius:3px;background:linear-gradient(rgba(255,255,255,0),#eaf6ff);transform:rotate(8deg)}
+.wx-rain i::after{top:74%;left:26px;height:22px;opacity:.7}
+.wx-snow i{animation-duration:calc(5s + var(--i)*.35s);animation-delay:calc(var(--i)*-1.7s)}
+.wx-snow i::before,.wx-snow i::after{content:'';position:absolute;top:18%;width:calc(8px + var(--i)*.5px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:0 0 8px rgba(255,255,255,.9)}
+.wx-snow i::after{top:66%;left:22px;width:8px;opacity:.85}
+@keyframes wxFall{from{transform:translateY(-100%)}to{transform:translateY(100%)}}
 .wx-leaf{position:absolute;top:8%;font-size:22px;z-index:4;opacity:0}
 .wx.day-wind .wx-leaf{opacity:1;animation:leaf 2.8s linear infinite}
 .wx-leaf.a{inset-inline-start:10%;animation-delay:0s}
