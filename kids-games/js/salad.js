@@ -35,7 +35,7 @@ registerGame({
     // קצב: מתחיל מהר (1.25) ומאט עד 0.75 לאורך כ־40 שניות
     // שלב "מהר" הואט: גיל 4 מספיק לחתוך כשהירקות לא בורחים
     const pace = () => Math.min([1.3, 1.2, 1.1, 1.0][lv], [.7, .65, .6, .55][lv] + t / 120);
-    const SZ = () => Math.max(56, Math.min(W, H) * .12);
+    const SZ = () => Math.max(64, Math.min(W, H) * .17);
 
     function launch() {
       const want = need();

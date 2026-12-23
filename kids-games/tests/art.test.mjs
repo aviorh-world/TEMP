@@ -33,3 +33,11 @@ test('the native app ships the pictures and the style', () => {
   const s = read('native/scripts/copy-www.mjs');
   assert.match(s, /'art'/); assert.match(s, /'art\.css'/);
 });
+
+test('style sheets close every block', () => {
+  for (const f of ['styles.css', 'life.css', 'art.css']) {
+    let depth = 0;
+    for (const ch of read(f).replace(/\/\*[\s\S]*?\*\//g, '')) { if (ch === '{') depth++; if (ch === '}') depth--; assert.ok(depth >= 0, f + ' closes too early'); }
+    assert.equal(depth, 0, f);
+  }
+});
