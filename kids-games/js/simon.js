@@ -11,7 +11,7 @@ const SIMON = (() => {
     { body: '#c4f0c5', wing: '#94dc98', belly: '#ecfbec', f: 659 }
   ];
   const lines = ['עקבי אחרי הצבעים! תסתכלי ותקשיבי', 'תורך!', 'נכון!', 'עכשיו רצף ארוך יותר', 'בואי נראה שוב', 'איזה זיכרון!', 'תסתכלי טוב...'];
-  const bird = (b, i) => `<svg class="sm-bird" viewBox="0 0 160 150" aria-hidden="true">
+  const bird = (b, i) => Art.shade(`<svg class="sm-bird" viewBox="0 0 160 150" aria-hidden="true">
     <ellipse class="sm-shadow" cx="80" cy="140" rx="38" ry="6" fill="rgba(90,70,110,.12)"/>
     <path class="sm-tail" d="M40,96 Q12,88 6,104 Q22,112 44,108Z" fill="${b.wing}"/>
     <path d="M66,120 v14 M94,120 v14" stroke="#e9a35b" stroke-width="5" stroke-linecap="round"/>
@@ -26,7 +26,7 @@ const SIMON = (() => {
       <path class="sm-beak-b" d="M120,88 L138,88 L120,94Z" fill="#f29a4a"/>
     </g>
     <text class="sm-note" x="120" y="34" font-size="30" fill="${b.wing}">♪</text>
-  </svg>`;
+  </svg>`);
   return { BIRDS, lines, bird };
 })();
 

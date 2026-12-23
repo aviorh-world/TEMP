@@ -21,7 +21,6 @@ registerGame({
 
     root.innerHTML = `<div class="rs">
       <div class="rs-street">
-        <div class="rs-sign">🍔 המסעדה שלי</div>
         <div class="rs-count">${'<i>😋</i>'.repeat(PER_ROUND)}</div>
         <div class="rs-cust left"><div class="rs-bubble hide"></div><div class="rs-animal"></div></div>
       </div>
@@ -31,14 +30,14 @@ registerGame({
     const cust = $('.rs-cust', root), animal = $('.rs-animal', root), bubble = $('.rs-bubble', root);
     const plate = $('.rs-plate', root), trays = $('.rs-trays', root);
 
-    const layer = (t, drop) => `<div class="L L-${t}${drop ? ' drop' : ''}"></div>`;
+    const layer = (t, drop) => `<div class="L L-${t}${drop ? ' drop' : ''}">${FoodArt.layer(t)}</div>`;
     const burger = (ls, dropLast) => `<div class="burger">${ls.map((t, i) => layer(t, dropLast && i === ls.length - 1)).join('')}</div>`;
-    const drink = k => `<div class="side drinkwrap"><div class="drink" style="--d:${DRINKS[k][0]}"></div></div>`;
+    const drink = k => `<div class="side drinkwrap">${FoodArt.drink(DRINKS[k][0])}</div>`;
     const fries = () => `<div class="side"><span class="fries">🍟</span></div>`;
 
     // מגשי מרכיבים
     const ITEMS = [
-      ['patty', burger(['patty'])], ['lettuce', '<span class="tr-ic">🥬</span>'], ['tomato', '<span class="tr-ic">🍅</span>'],
+      ['patty', FoodArt.patty()], ['lettuce', '<span class="tr-ic">🥬</span>'], ['tomato', '<span class="tr-ic">🍅</span>'],
       ['fries', '<span class="fries">🍟</span>'], ['drink_o', drink('drink_o')], ['drink_p', drink('drink_p')], ['drink_b', drink('drink_b')]
     ];
     ITEMS.forEach(([k, html]) => {

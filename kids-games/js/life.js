@@ -34,7 +34,7 @@ const KID_PARTS = {
 /* הראש לבדו, למסך "ילדה או ילד" ולהגדרות */
 function kidHead(boy) {
   const P = KID_PARTS;
-  return `<svg class="kid-head" viewBox="46 32 188 156" aria-hidden="true">${boy ? P.hairBackBoy : P.hairBackGirl}${P.face}${boy ? P.hairFrontBoy : P.hairFrontGirl}${P.brows}${P.eyes}${P.cheeks}${P.smile}</svg>`;
+  return Art.shade(`<svg class="kid-head" viewBox="46 32 188 156" aria-hidden="true">${boy ? P.hairBackBoy : P.hairBackGirl}${P.face}${boy ? P.hairFrontBoy : P.hairFrontGirl}${P.brows}${P.eyes}${P.cheeks}${P.smile}</svg>`);
 }
 
 const kidArm = (side, x) => `<g class="arm arm-${side}">
@@ -111,7 +111,7 @@ const Life = {
     const who = this.boy() ? 'boy' : 'girl';
     // own: הבגדים הרגילים של הדמות. במשחקי ההלבשה (base / wear-pjs) מתחילים בלעדיהם
     const own = /\b(base|wear-pjs)\b/.test(wear) ? '' : 'own';
-    return `<div class="kid pose-${pose} ${who} ${own} ${wear}" data-kid aria-hidden="true"><div class="kid-bob">${KID_SVG}</div></div>`;
+    return `<div class="kid pose-${pose} ${who} ${own} ${wear}" data-kid aria-hidden="true"><div class="kid-bob">${Art.shade(KID_SVG)}</div></div>`;
   },
   _kids(scope) {
     if (!scope) scope = document.getElementById('game') || document;

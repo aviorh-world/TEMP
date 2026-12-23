@@ -45,6 +45,38 @@ const Art = {
     let n; while ((n = w.nextNode())) all.push(n);
     all.forEach(t => this.swap(t));
   },
+  /* ---------- נפח לציורי SVG ----------
+     shade הופך כל צבע שטוח לצבע עם אור למעלה וצל רך למטה, כך שהדמויות שציירנו נראות מאותו עולם כמו התמונות.
+     הגדרות הצבע יושבות ב-SVG אחד שתמיד קיים בדף (הגדרות בתוך מסך מוסתר לא מצטיירות). */
+  mix(a, b, t) {
+    const n = h => { h = h.slice(1); if (h.length === 3) h = [...h].map(c => c + c).join(''); return [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16)); };
+    const x = n(a), y = n(b);
+    return '#' + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  },
+  host: null, tones: new Set(),
+  define(html) {
+    if (!this.host) {
+      this.host = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      this.host.setAttribute('width', 0); this.host.setAttribute('height', 0); this.host.setAttribute('aria-hidden', 'true');
+      this.host.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden';
+      document.body.prepend(this.host);
+    }
+    this.host.insertAdjacentHTML('beforeend', html);
+  },
+  tone(c) {
+    const id = 'tn' + c.slice(1).toLowerCase();
+    if (!this.tones.has(id)) {
+      this.tones.add(id);
+      this.define(`<radialGradient id="${id}" cx=".36" cy=".24" r=".92"><stop offset="0" stop-color="${this.mix(c, '#ffffff', .45)}"/><stop offset=".48" stop-color="${c}"/><stop offset="1" stop-color="${this.mix(c, '#6a2560', .24)}"/></radialGradient>`);
+    }
+    return `url(#${id}) ${c}`;
+  },
+  shade(svg) {
+    return svg.replace(/fill="(#(?:[0-9a-f]{6}|[0-9a-f]{3}))"/gi, (m, c) => {
+      const h = this.mix(c, c, 0).slice(1), l = [0, 2, 4].reduce((t, i) => t + parseInt(h.slice(i, i + 2), 16), 0) / 765;
+      return l < .3 ? m : `fill="${this.tone('#' + h)}"`;
+    });
+  },
   /* ---------- קנבס ---------- */
   pics: new Map(),
   pic(e) {

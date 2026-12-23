@@ -200,7 +200,7 @@ const App = {
 /* הדמות במסך הפתיחה: אותם חלקי ציור כמו הדמות שבמשחקים (KID_PARTS ב-life.js), עם בלונים ביד */
 function splashKid(boy) {
   const P = KID_PARTS, sleeve = boy ? '#63c39a' : '#bba6f7';
-  return `<svg class="sg" viewBox="0 0 320 400" aria-hidden="true">
+  return Art.shade(`<svg class="sg" viewBox="0 0 320 400" aria-hidden="true">
   <ellipse cx="140" cy="384" rx="74" ry="11" fill="rgba(90,70,110,.14)"/>
   <g class="sp-balloons">
     <path d="M231,176 Q226,140 236,106 M231,176 Q262,150 288,128 M231,176 Q206,120 196,74" stroke="#b6a6c8" stroke-width="2" fill="none"/>
@@ -229,7 +229,7 @@ function splashKid(boy) {
       <g class="sg-eyes">${P.eyes}</g>${P.cheeks}${P.smile}
     </g>
   </g>
-</svg>`;
+</svg>`);
 }
 
 (function boot() {

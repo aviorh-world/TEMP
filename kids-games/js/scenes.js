@@ -83,6 +83,8 @@ const Scenes = (() => {
     sea: { bg: 'linear-gradient(#b9ecff,#58c0ee 26%,#2b8fd0 62%,#1f6fb5)', svg: `<path d="M0,770 Q220,700 460,766 T1000,736 V900 H0Z" fill="#2a78b4" opacity=".7"/><path d="M0,828 Q260,772 540,820 T1000,800 V900 H0Z" fill="#f3d79d"/><path d="M0,862 Q260,820 540,858 T1000,844 V900 H0Z" fill="#e5bf7a"/>
       ${[[280, 850, 1, '#ff8fa3'], [716, 848, 1.1, '#ffb25c'], [120, 850, 1.3, '#b58cf0']].map(([x, y, s, c]) => at(x, y, s, `<path d="M0,0 V-46 M0,-20 Q-26,-24 -26,-56 M0,-12 Q26,-18 28,-48 M-26,-40 Q-40,-44 -40,-60 M28,-36 Q42,-40 40,-56" stroke="${c}" stroke-width="13" stroke-linecap="round" fill="none"/>`)).join('')}${[[340, 862, 20], [650, 868, 15], [590, 878, 10]].map(([x, y, r]) => `<ellipse cx="${x}" cy="${y}" rx="${r * 1.5}" ry="${r}" fill="#a9b9c9"/><ellipse cx="${x - r * .4}" cy="${y - r * .4}" rx="${r * .5}" ry="${r * .28}" fill="#fff" opacity=".5"/>`).join('')}`,
       live: () => '<i class="sc-rays"></i>' + float(9, '', 'sc-bub') },
+    beach: { bg: 'linear-gradient(#7fd0ff,#d6f3ff 50%)', svg: `<path d="M0,470 H1000 V900 H0Z" fill="#3fb6e6"/><path d="M0,470 H1000 V560 H0Z" fill="#7fd6f2" opacity=".55"/><g stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".6"><path d="M330,520 h50 M610,508 h60 M470,560 h44 M700,566 h40"/></g><path d="M0,610 Q250,560 500,604 T1000,586 V900 H0Z" fill="#fff" opacity=".75"/><path d="M0,630 Q250,580 500,624 T1000,606 V900 H0Z" fill="#fbe3b0"/><path d="M0,740 Q300,690 560,736 T1000,716 V900 H0Z" fill="#f3cf8d"/>${Art.svg('🏖️', 335, 640, 110)}${Art.svg('🌴', 680, 590, 150)}${Art.svg('🐚', 670, 800, 42)}${Art.svg('🦀', 330, 822, 46)}`,
+      live: () => sun(76, 8) + cloud(12, 150, 95, 30) + cloud(24, 110, 125, 85, .85) },
     jungle: { bg: 'radial-gradient(90% 55% at 50% 26%,#fbffd9,#c9f0a8 45%,#83d08c 80%,#4fae7b)', svg: `<g opacity=".55">${tree(300, 640, 1.5, 'leaf2')}${tree(710, 640, 1.6, 'leaf2')}</g><path d="M0,700 Q260,630 520,690 T1000,660 V900 H0Z" fill="url(#sc-hillB)"/><path d="M0,800 Q300,740 560,790 T1000,770 V900 H0Z" fill="url(#sc-hillC)"/>${bush(286, 800, .9)}${bush(724, 796, 1, 'leaf2')}${flower(300, 868, 1.1, 'P')}${flower(700, 866, 1.1, 'V')}${flower(344, 884, .8, 'Y')}
       ${[[288, 0, 16], [338, -30, -4], [270, 40, -42], [712, 0, -16], [662, -30, 4], [730, 40, 42]].map(([x, y, r], i) => `<path d="M0,0 Q-44,70 0,176 Q44,70 0,0Z M0,8 V160" transform="translate(${x} ${y - 26}) rotate(${r}) scale(1.05)" fill="url(#sc-${i % 2 ? 'leaf' : 'pine'})" stroke="#2f8a5c" stroke-opacity=".35" stroke-width="3"/>`).join('')}`,
       live: () => float(6, leafS, 'sc-fall') },
@@ -101,6 +103,7 @@ const Scenes = (() => {
     balloons: 'sky', hide: 'meadow', maze: 'meadow', fishing: 'sea', echo: 'jungle', snake: 'jungle', simon: 'jungle', music: 'stage', princess: 'palace',
     math: 'meadow', cars: 'sky', tower: 'sky', adventure: 'meadow', myday: 'room', morning: 'room', weather: 'sky'
   };
+  let uid = 0;
   const calm = () => typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion:reduce)').matches;
   return {
     LIB, MAP,
@@ -113,7 +116,9 @@ const Scenes = (() => {
       const sc = LIB[name] || LIB.dream;
       if (!el) { el = document.createElement('div'); el.className = 'scene'; el.setAttribute('aria-hidden', 'true'); host.prepend(el); }
       el.dataset.n = name; el.style.background = sc.bg;
-      el.innerHTML = `<svg class="sc-art" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMax slice">${DEFS}${sc.svg}</svg><div class="sc-live${calm() ? ' calm' : ''}">${sc.live()}</div>`;
+      // מזהים ייחודיים לכל רקע: הגדרות של SVG במסך מוסתר (התפריט) לא מצטיירות במסך אחר
+      const own = h => h.replace(/(url\(#|id=")sc-?/g, `$1s${uid}-`); uid++;
+      el.innerHTML = own(`<svg class="sc-art" viewBox="0 0 1000 900" preserveAspectRatio="xMidYMax slice">${DEFS}${sc.svg}</svg><div class="sc-live${calm() ? ' calm' : ''}">${sc.live()}</div>`);
     }
   };
 })();
