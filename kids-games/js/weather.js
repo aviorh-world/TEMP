@@ -88,7 +88,7 @@ registerGame({
       const c = center($('.wx-actor', root));
       FX.burst(c.x, c.y - 40, ['✨'], 6, 22);
       if (!need.length) {
-        s.later(() => celebrate({ emoji: day.emoji, title: 'מוכנים לצאת!', stars: 3, again: () => App.restart() }), 900);
+        Voice.say('מוכנים לצאת!', () => celebrate({ emoji: day.emoji, title: 'מוכנים לצאת!', stars: 3, again: () => App.restart() }));
       } else {
         s.later(() => { wBusy = false; Life.setPose('idle', actor); }, 700);
         soon();

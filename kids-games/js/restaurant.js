@@ -125,18 +125,19 @@ registerGame({
       s.later(() => { Sound.whoosh(); plate.classList.add('serve'); }, 800);
       s.later(() => {
         bubble.innerHTML = `<span class="happy">😋💖</span>`;
-        Voice.say(pick(REST_THANKS));
         const c = center(animal); FX.burst(c.x, c.y, ['💖', '🪙', '⭐'], 12, 38);
         Stars.add(c.x, c.y, 1);
         served++;
         const dots = $$('.rs-count i', root); const d = dots[(served - 1) % PER_ROUND]; if (d) d.classList.add('on');
+        Voice.say(pick(REST_THANKS), () => {
+          bubble.classList.add('hide'); cust.classList.add('walk', 'away');
+          s.later(() => {
+            if (served % PER_ROUND === 0) {
+              celebrate({ emoji: Gender.boy ? '👨‍🍳' : '👩‍🍳', title: 'כל הכבוד, שפית!', again: () => App.restart() });
+            } else nextCustomer();
+          }, 800);
+        });
       }, 1500);
-      s.later(() => { bubble.classList.add('hide'); cust.classList.add('walk', 'away'); }, 3100);
-      s.later(() => {
-        if (served % PER_ROUND === 0) {
-          celebrate({ emoji: Gender.boy ? '👨‍🍳' : '👩‍🍳', title: 'כל הכבוד, שפית!', again: () => App.restart() });
-        } else nextCustomer();
-      }, 3900);
     }
 
     order = newOrder(); renderPlate(); s.later(nextCustomer, 400);

@@ -161,12 +161,12 @@ registerGame({
 
     function roundDone() {
       $$('.fi-dots i', root)[r].classList.add('on');
-      const c = center(pond); praise(c.x, c.y * .8);
-      s.later(() => {
+      const c = center(pond); FX.burst(c.x, c.y * .8, ['⭐', '✨', '💖'], 9, 32);
+      Voice.say(pick(PRAISE), () => {
         r++;
         if (r < ROUNDS) newRound();
         else celebrate({ emoji: '🎣', title: 'הדלי מלא דגים! איזו דייגת!', stars: 3, again: () => App.restart() });
-      }, 1900);
+      });
     }
 
     s.onFrame((dt, now) => {

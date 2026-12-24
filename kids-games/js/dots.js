@@ -99,14 +99,14 @@ registerGame({
         s.later(() => {
           svg.classList.add('filled'); Sound.tada();
           const rv = $('.dt-reveal', stage); rv.textContent = pic.e; rv.classList.add('on');
-          const c = center(stage); FX.confetti(c.x, c.y, 50); Voice.say([`זה ${pic.n}!`, pick(['יצא ציור יפה!', ...PRAISE.slice(0, 4)])]);
+          const c = center(stage); FX.confetti(c.x, c.y, 50);
           Stars.add(c.x, c.y, 1);
+          Voice.say([`זה ${pic.n}!`, pick(['יצא ציור יפה!', ...PRAISE.slice(0, 4)])], () => {
+            round++;
+            if (round < order.length) start();
+            else celebrate({ emoji: '🖍️', title: 'איזה ציורים יפים!', stars: 3, again: () => App.restart() });
+          });
         }, 2200);
-        s.later(() => {
-          round++;
-          if (round < order.length) start();
-          else celebrate({ emoji: '🖍️', title: 'איזה ציורים יפים!', stars: 3, again: () => App.restart() });
-        }, 5600);
       }
     }
     start();

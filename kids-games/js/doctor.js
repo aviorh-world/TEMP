@@ -93,12 +93,14 @@ registerGame({
           if (typeof Ambient !== 'undefined') [3, 5, 7].forEach((i, j) => s.later(() => Ambient.chime(i, .2), j * 160));
           const c = center(an); FX.burst(c.x, c.y, ['💖', '⭐', '✨'], 14, 38);
           hearts[n % PER].classList.add('on'); n++;
-          s.later(() => { const c2 = center(an); const st = el('div', 'dc-sticker', pick(['⭐', '🌈', '🦄', '🍭', '🏅'])); fx.appendChild(st); Voice.say('הנה מדבקה בשבילך!'); Stars.add(c2.x, c2.y, 1); }, 3200);
           s.later(() => {
-            pat.classList.remove('happy', 'enter'); an.classList.remove('happy');
-            if (n % PER === 0) celebrate({ emoji: Gender.boy ? '👨‍⚕️' : '👩‍⚕️', title: 'את רופאה מצוינת!', stars: 3, again: () => App.restart() });
-            else { Voice.say('הבא בתור!', nextPatient); }
-          }, 5200);
+            const c2 = center(an); const st = el('div', 'dc-sticker', pick(['⭐', '🌈', '🦄', '🍭', '🏅'])); fx.appendChild(st); Stars.add(c2.x, c2.y, 1);
+            Voice.say('הנה מדבקה בשבילך!', () => {
+              pat.classList.remove('happy', 'enter'); an.classList.remove('happy');
+              if (n % PER === 0) celebrate({ emoji: Gender.boy ? '👨‍⚕️' : '👩‍⚕️', title: 'את רופאה מצוינת!', stars: 3, again: () => App.restart() });
+              else { Voice.say('הבא בתור!', nextPatient); }
+            });
+          }, 3200);
         }
       }, 650);
       return true;
