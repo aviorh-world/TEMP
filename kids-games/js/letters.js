@@ -357,9 +357,8 @@ registerGame({
         done = true;
         if (skipped) { if (mode === 'word') wordPicker(); else chooser(); return; }
         if (isName) {
-          talk(`${nameRead()}! כתבת את השם שלך לבד! 🎉`, nameVoice(`וואו! כתבת את השם שלך לבד! ${kidName}!`, NAME_LINES.win));
           lt.classList.remove('wordmode'); $('.lt-name', root).classList.add('win');
-          s.later(() => celebrate({ emoji: Gender.boy ? '👦' : '👧', title: `${nameRead()}, את כותבת!`, say: nameVoice(`${kidName}, את כותבת!`, pick(PRAISE)), stars: 3, again: chooser }), 3200);
+          Voice.say(nameVoice(`וואו! כתבת את השם שלך לבד! ${kidName}!`, NAME_LINES.win), () => celebrate({ emoji: Gender.boy ? '👦' : '👧', title: `${nameRead()}, את כותבת!`, say: nameVoice(`${kidName}, את כותבת!`, pick(PRAISE)), stars: 3, again: chooser }));
         } else if (mode === 'word') {
           const w = seq[0].ch, dw = Store.get('wordsDone', {}); dw[w] = 1; Store.set('wordsDone', dw);
           if (seq[0].fromPicker && ++wordsDone < WORDS_ROUND) {
@@ -368,7 +367,7 @@ registerGame({
             return;
           }
           wordsDone = 0;
-          s.later(() => celebrate({ emoji: seq[0].pic, title: `כתבת ${read(w)}!`, autoAdvance: false, say: seq[0].custom ? ['כתבת', w] : `כתבת ${w}!`, stars: 2, again: wordPicker }), 1800);
+          Voice.say(seq[0].custom ? ['כתבת', w] : `כתבת ${w}!`, () => celebrate({ emoji: seq[0].pic, title: `כתבת ${read(w)}!`, autoAdvance: false, stars: 2, again: wordPicker }));
         } else celebrate({ emoji: '🦉', title: 'למדת אותיות!', stars: 3, again: chooser });
       }
 

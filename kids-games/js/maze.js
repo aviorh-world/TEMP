@@ -137,9 +137,9 @@ registerGame({
       function win() {
         busy = true; Sound.tada();
         const c = center(heroEl); FX.confetti(c.x, c.y, 60); FX.burst(c.x, c.y, ['⭐', '💖', goalE], 12, 40);
-        Voice.say(['הגעת! מצאת את הדרך!', pick(PRAISE)]); Stars.add(c.x, c.y, lv + 1);
+        Stars.add(c.x, c.y, lv + 1);
         Store.set('mazeDone', Math.max(Store.get('mazeDone', 0), lv + 1));
-        s.later(() => celebrate({ emoji: goalE, title: 'הגעת! מצאת את הדרך!', stars: 3, again: () => App.restart() }), 1800);
+        Voice.say(['הגעת! מצאת את הדרך!', pick(PRAISE)], () => celebrate({ emoji: goalE, title: 'הגעת! מצאת את הדרך!', stars: 3, again: () => App.restart() }));
         return;
       }
       Voice.say([name, intro, 'גררי עם האצבע על השביל']);

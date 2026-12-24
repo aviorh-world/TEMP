@@ -175,8 +175,7 @@ registerGame({
     function win() {
       won = true; Sound.tada();
       const [x, y] = scr(hero.x, hero.y); FX.confetti(x, y - 60, 80); FX.rain(['🌈', '⭐', '🏆', '💖'], 40, 2.5);
-      Voice.say('הגעת לטירה! ניצחת!');
-      s.later(() => celebrate({ emoji: '🏰', title: 'הגעת לטירה! ניצחת!', stars: 3, again: build }), 2200);
+      Voice.say('הגעת לטירה! ניצחת!', () => celebrate({ emoji: '🏰', title: 'הגעת לטירה! ניצחת!', stars: 3, again: build }));
     }
 
     function draw() {

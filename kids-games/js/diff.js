@@ -111,13 +111,13 @@ registerGame({
         if (left) praise(e.clientX, e.clientY, [`עוד ${NUM[left]}!`]);
         else {
           busy = true; clearTimeout(idleT);
-          FX.burst(e.clientX, e.clientY, ['⭐', '✨', '💖'], 12, 36); Sound.chime(); Voice.say('מצאת את כל ההבדלים!');
+          FX.burst(e.clientX, e.clientY, ['⭐', '✨', '💖'], 12, 36); Sound.chime();
           const c = center(pb); Stars.add(c.x, c.y, 1); FX.confetti(c.x, c.y, 50);
           round++;
           if (round < PAGES.length) {
-            s.later(start, 2600);
+            Voice.say('מצאת את כל ההבדלים!', () => s.later(start, 400));
           } else {
-            s.later(() => celebrate({ emoji: '🕵️‍♀️', title: 'את בלשית אמיתית!', stars: 3, again: () => App.restart() }), 2600);
+            Voice.say('מצאת את כל ההבדלים!', () => celebrate({ emoji: '🕵️‍♀️', title: 'את בלשית אמיתית!', stars: 3, again: () => App.restart() }));
           }
         }
       } else {

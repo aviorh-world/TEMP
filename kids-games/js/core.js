@@ -88,18 +88,7 @@ const Sound = {
   coin() { this.tone(988, .08, { type: 'square', vol: .07 }); this.tone(1319, .3, { type: 'square', vol: .07, at: .08 }); },
   honk() { [0, .22].forEach(a => { this.tone(420, .15, { type: 'square', vol: .08, at: a }); this.tone(530, .15, { type: 'square', vol: .06, at: a }); }); },
   vroom() { this.tone(70, .6, { type: 'sawtooth', to: 190, vol: .1 }); },
-  bark() { [0, .2].forEach(a => { this.tone(620, .12, { type: 'square', to: 330, vol: .1, at: a }); this.noise(.1, { at: a, freq: 900, vol: .18 }); }); },
-  burp() {
-    if (!this.ok()) return;
-    const c = this.ctx, t = c.currentTime, d = 1.0;
-    const o = c.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(115, t); o.frequency.linearRampToValueAtTime(72, t + d);
-    const lfo = c.createOscillator(); lfo.frequency.value = 26; const lg = c.createGain(); lg.gain.value = .5;
-    const am = c.createGain(); am.gain.value = .5; lfo.connect(lg); lg.connect(am.gain);
-    const f = c.createBiquadFilter(); f.type = 'lowpass'; f.frequency.setValueAtTime(950, t); f.frequency.linearRampToValueAtTime(380, t + d); f.Q.value = 5;
-    const g = c.createGain(); g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.7, t + .05); g.gain.setValueAtTime(.7, t + d * .7); g.gain.exponentialRampToValueAtTime(.0001, t + d);
-    o.connect(am); am.connect(f); f.connect(g); g.connect(this.master);
-    o.start(t); lfo.start(t); o.stop(t + d + .05); lfo.stop(t + d + .05);
-  }
+  bark() { [0, .2].forEach(a => { this.tone(620, .12, { type: 'square', to: 330, vol: .1, at: a }); this.noise(.1, { at: a, freq: 900, vol: .18 }); }); }
 };
 
 /* ===== קריינות בעברית (אם יש קול עברי במכשיר) ===== */

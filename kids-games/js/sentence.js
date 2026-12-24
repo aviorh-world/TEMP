@@ -123,8 +123,8 @@ registerGame({
           if (playbackUrl === url) { playbackAudio = null; URL.revokeObjectURL(url); playbackUrl = null; }
           if (current !== job || !s.alive) return;
           Voice.stop();
-          phase.textContent = tr('כל הכבוד!'); root.dataset.micState = 'praise'; Sound.chime(); Voice.say('כל הכבוד!');
-          i++; paintDots(); s.later(() => { if (current === job) next(); }, 900);
+          phase.textContent = tr('כל הכבוד!'); root.dataset.micState = 'praise'; Sound.chime();
+          Voice.say('כל הכבוד!', () => { i++; paintDots(); if (current === job) next(); });
         };
         const failed = () => {
           clearPlayback();
@@ -209,7 +209,6 @@ registerGame({
       const row = rows[i];
       if (row.parts) orderPhase(row); else pickPhase(row);
     }
-    Voice.say('בואי נגיד משפט!');
-    s.later(next, 700);
+    Voice.say('בואי נגיד משפט!', next);
   }
 });

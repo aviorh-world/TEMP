@@ -97,7 +97,7 @@ registerGame({
           s.later(() => {
             pat.classList.remove('happy', 'enter'); an.classList.remove('happy');
             if (n % PER === 0) celebrate({ emoji: Gender.boy ? '👨‍⚕️' : '👩‍⚕️', title: 'את רופאה מצוינת!', stars: 3, again: () => App.restart() });
-            else { Voice.say('הבא בתור!'); s.later(nextPatient, 900); }
+            else { Voice.say('הבא בתור!', nextPatient); }
           }, 5200);
         }
       }, 650);
@@ -128,7 +128,6 @@ registerGame({
       $$('.dc-wards button', root).forEach(x => x.classList.toggle('on', x === b));
       n = 0; hearts.forEach(h => h.classList.remove('on')); nextPatient();
     });
-    Voice.say('ברוכה הבאה למרפאה!');
-    s.later(nextPatient, 1500);
+    Voice.say('ברוכה הבאה למרפאה!', nextPatient);
   }
 });

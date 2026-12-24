@@ -179,14 +179,16 @@ registerGame({
           }, 330);
         };
         function done() {
-          s.later(() => { an.classList.add('full'); Voice.say('אממממ...'); }, 600);
           s.later(() => {
-            an.classList.add('open', 'burping', 'happy'); Sound.burp();
-            const bp = el('div', 'burp', 'בּוּרְרְרְפּ!'); f.appendChild(bp);
-            const c = center(an); FX.burst(c.x, c.y - 40, ['💨', '🫧', '💖'], 10, 40);
-          }, 1700);
-          s.later(() => { an.classList.remove('open'); Voice.say('אופס! סליחה! היה טעים מאוד!'); FX.burst(center(an).x, center(an).y, ['💖', '😋', '⭐'], 12, 36); }, 2800);
-          s.later(() => celebrate({ emoji: '😋', title: 'היה טעים!', stars: 2, again: () => App.restart() }), 4800);
+            an.classList.add('full');
+            Voice.say('אממממ...', () => {
+              an.classList.add('happy');
+              const c = center(an); FX.burst(c.x, c.y - 40, ['💖', '😋', '⭐'], 10, 40);
+              Voice.say('אופס! סליחה! היה טעים מאוד!', () => {
+                celebrate({ emoji: '😋', title: 'היה טעים!', stars: 2, again: () => App.restart() });
+              });
+            });
+          }, 600);
         }
       }
     }

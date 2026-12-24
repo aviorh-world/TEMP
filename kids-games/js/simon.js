@@ -125,8 +125,7 @@ registerGame({
         bonus = true; bonusStart = seq.length;
         dots.forEach(d => d.classList.add('on'));
         Sound.chime(); FX.burst(c.x, c.y, ['⭐', '✨'], 10, 32);
-        Voice.say('כל הכבוד! עכשיו בונוס!');
-        s.later(grow, 2800);
+        Voice.say('כל הכבוד! עכשיו בונוס!', grow);
         return;
       }
       Sound.chime(); praise(c.x, c.y - 40, [bonus ? `רצף של ${seq.length}!` : 'עכשיו רצף ארוך יותר']);

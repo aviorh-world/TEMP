@@ -82,12 +82,12 @@ registerGame({
     }
     function done() {
       floor.classList.add('clean'); Sound.tada();
-      const c = center(floor); FX.rain(['✨', '⭐', '🫧'], 30, 2); Voice.say('איזה חדר נקי!'); Stars.add(c.x, c.y, 1);
-      s.later(() => {
+      const c = center(floor); FX.rain(['✨', '⭐', '🫧'], 30, 2); Stars.add(c.x, c.y, 1);
+      Voice.say('איזה חדר נקי!', () => {
         round++;
         if (round < COUNTS.length) start();
         else celebrate({ emoji: '🧹', title: 'החדר מסודר! כל הכבוד!', stars: 3, again: () => App.restart() });
-      }, 2600);
+      });
     }
     start();
   }

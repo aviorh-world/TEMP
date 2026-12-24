@@ -66,8 +66,8 @@ registerGame({
             a.classList.add('done'); b.classList.add('done'); Sound.ding(found); Sound.sparkle(.1);
             const p = center(b); FX.burst(p.x, p.y, ['✨', '⭐', '💖'], 10, 30);
             found++; lock = false;
-            if (found % 3 === 0 && found < n / 2) Voice.say(pick(['יופי!', 'מצאת!', 'כל הכבוד!']));
-            if (found === n / 2) s.later(() => celebrate({ emoji: '🧠', title: 'מצאת את כולם!', stars: 3, again: () => App.restart() }), 700);
+            if (found === n / 2) Voice.say(pick(['יופי!', 'מצאת!', 'כל הכבוד!']), () => celebrate({ emoji: '🧠', title: 'מצאת את כולם!', stars: 3, again: () => App.restart() }));
+            else if (found % 3 === 0) Voice.say(pick(['יופי!', 'מצאת!', 'כל הכבוד!']));
           }, 380);
         } else {
           s.later(() => { a.classList.remove('up'); b.classList.remove('up'); lock = false; }, 1000);

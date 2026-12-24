@@ -100,7 +100,7 @@ registerGame({
       if (pos >= song.notes.length) {
         const c = center(stage); FX.confetti(c.x, c.y, 60); Sound.tada();
         const sg = song; song = null; levelSong = null; mark(); notesEl.innerHTML = '';
-        s.later(() => celebrate({ emoji: '🎶', title: pick(['איזה יופי ניגנת!', 'את מוזיקאית אמיתית!']), stars: 2, again: () => App.restart() }), 900);
+        Voice.say(pick(['איזה יופי ניגנת!', 'את מוזיקאית אמיתית!']), () => celebrate({ emoji: '🎶', title: 'איזה יופי ניגנת!', stars: 2, again: () => App.restart() }));
       }
     }
 

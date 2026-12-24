@@ -95,9 +95,10 @@ registerGame({
         let bites = 0;
         const chew = () => { if (bites++ < 5 && bowlIn.lastChild) { bowlIn.lastChild.remove(); Sound.munch(); s.later(chew, 420); } };
         s.later(chew, 500);
-        s.later(() => Voice.say('יאמי! תודה על הסלט הטעים!'), 2900);
+        s.later(() => Voice.say('יאמי! תודה על הסלט הטעים!', () => {
+          celebrate({ emoji: '🥗', title: 'את טבחית מעולה!', stars: 3, again: () => App.restart() });
+        }), 2900);
       }, 1400);
-      s.later(() => { celebrate({ emoji: '🥗', title: 'את טבחית מעולה!', stars: 3, again: () => App.restart() }); }, 7200);
     }
 
     function update(dt) {
