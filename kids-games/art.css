@@ -369,3 +369,5 @@
 
 /* הכובע של הבן יושב מעל השיער הגבוה שלו */
 .kid.boy .cap{transform:translateY(-7px)}
+/* הקווצה הקופצת לא מציצה מעל כובע */
+.kid.boy.wear-cap .hair-boy,.kid.boy.wear-chef .hair-boy{clip-path:inset(17% -5% -5% -5%)}
