@@ -609,7 +609,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .cr-bar{position:absolute;left:18px;right:42px;top:50%;height:6px;margin-top:-3px;border-radius:3px;background:#e4dcec}
 .cr-bar i{position:absolute;top:50%;transform:translate(-50%,-50%);font-style:normal;font-size:clamp(14px,2.8vmin,20px);line-height:1}
 .cr-bar i.me{width:clamp(18px,3.6vmin,26px);height:clamp(18px,3.6vmin,26px);border-radius:50%;background:var(--c);border:3px solid #fff;box-shadow:0 0 0 2px var(--c),0 2px 6px rgba(0,0,0,.3);z-index:2}
-.cr-count{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(0);font-size:clamp(70px,20vmin,170px);color:#fff;white-space:nowrap;direction:rtl;pointer-events:none;
+.cr-count{position:absolute;left:50%;top:40%;transform:translate(-50%,-50%) scale(0);font-size:clamp(70px,20vmin,170px);color:#fff;white-space:nowrap;pointer-events:none;
   text-shadow:0 6px 0 #ff4d8d,0 10px 20px rgba(0,0,0,.25)}
 .cr-count.on{animation:countpop 1s ease-out forwards}
 @keyframes countpop{0%{transform:translate(-50%,-50%) scale(0)}25%{transform:translate(-50%,-50%) scale(1.15)}40%{transform:translate(-50%,-50%) scale(1)}85%{opacity:1}100%{transform:translate(-50%,-50%) scale(1);opacity:0}}
@@ -621,7 +621,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .cr-light[data-s=yellow] i:nth-child(2){background:#ffd60a;box-shadow:0 0 14px #ffd60a}
 .cr-light[data-s=green] i:nth-child(3){background:#2ee86b;box-shadow:0 0 14px #2ee86b}
 .cr-msg{position:absolute;top:22%;left:50%;transform:translate(-50%,-50%) scale(0);background:#fff;border-radius:28px;padding:12px 22px;
-  font-size:clamp(22px,4.6vmin,38px);white-space:nowrap;box-shadow:0 8px 0 rgba(0,0,0,.12);transition:transform .35s cubic-bezier(.3,1.7,.5,1);pointer-events:none;direction:rtl}
+  font-size:clamp(22px,4.6vmin,38px);white-space:nowrap;box-shadow:0 8px 0 rgba(0,0,0,.12);transition:transform .35s cubic-bezier(.3,1.7,.5,1);pointer-events:none}
 .cr-msg.on{transform:translate(-50%,-50%) scale(1)}
 .cr-btn{position:absolute;bottom:max(18px,env(safe-area-inset-bottom));width:clamp(76px,14vmin,110px);height:clamp(76px,14vmin,110px);border-radius:50%;
   font-size:clamp(38px,7vmin,56px);background:rgba(255,255,255,.92);box-shadow:0 7px 0 rgba(0,0,0,.2);touch-action:none}

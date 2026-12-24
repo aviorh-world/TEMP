@@ -53,3 +53,11 @@ test('every animation in the style sheets has its keyframes', () => {
   }
   assert.deepEqual([...missing].filter(w => !['var', 'calc'].includes(w)), []);
 });
+
+test('short game texts follow the direction of their own language', () => {
+  const css = ['styles.css', 'life.css', 'art.css'].map(read).join('\n').replace(/\/\*[\s\S]*?\*\//g, '');
+  // forced right-to-left turned "¡Ya!" and "Go!" around in Spanish and English
+  assert.doesNotMatch(css, /direction:\s*rtl/);
+  const plain = css.match(/([^{}]*)\{unicode-bidi:plaintext\}/)[1];
+  for (const c of ['.cr-count', '.cr-msg', '.tw-msg', '.ad-msg']) assert.ok(plain.includes(c), c);
+});
