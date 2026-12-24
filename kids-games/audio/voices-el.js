@@ -3778,6 +3778,7 @@ window.VOICE_LANG_EL = {
   "¡Contaste hasta treinta!": "el/es/9516b56b8b6047.mp3",
   "Imaginar": "el/es/c513f96a400341.mp3",
   "Mover": "el/es/159787a949e9e4.mp3",
-  "1 juego": "el/es/089e56c1196b6f.mp3"
+  "1 juego": "el/es/089e56c1196b6f.mp3",
+  "Doctor de animales": "el/es/7619e81c13b31a.mp3"
  }
 };
