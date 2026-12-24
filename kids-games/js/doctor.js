@@ -96,7 +96,7 @@ registerGame({
           s.later(() => { const c2 = center(an); const st = el('div', 'dc-sticker', pick(['⭐', '🌈', '🦄', '🍭', '🏅'])); fx.appendChild(st); Voice.say('הנה מדבקה בשבילך!'); Stars.add(c2.x, c2.y, 1); }, 3200);
           s.later(() => {
             pat.classList.remove('happy', 'enter'); an.classList.remove('happy');
-            if (n % PER === 0) celebrate({ emoji: '👩‍⚕️', title: 'את רופאה מצוינת!', stars: 3, again: () => App.restart() });
+            if (n % PER === 0) celebrate({ emoji: Gender.boy ? '👨‍⚕️' : '👩‍⚕️', title: 'את רופאה מצוינת!', stars: 3, again: () => App.restart() });
             else { Voice.say('הבא בתור!'); s.later(nextPatient, 900); }
           }, 5200);
         }
