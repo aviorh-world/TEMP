@@ -7,16 +7,8 @@ function rrect(ctx, x, y, w, h, r) {
 }
 function drawCar(ctx, x, y, w, h, color, face = true) {
   ctx.save(); ctx.translate(x, y);
-  ctx.fillStyle = 'rgba(0,0,0,.18)'; rrect(ctx, -w / 2 + 5, -h / 2 + 8, w, h, w * .38); ctx.fill();
-  ctx.fillStyle = '#2b2b38';
-  [[-1, -.34], [1, -.34], [-1, .2], [1, .2]].forEach(([sx, sy]) => { rrect(ctx, sx * w / 2 - 5, sy * h, 10, h * .17, 4); ctx.fill(); });
-  ctx.fillStyle = color; rrect(ctx, -w / 2, -h / 2, w, h, w * .38); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.28)'; rrect(ctx, -w * .38, -h * .46, w * .2, h * .3, w * .1); ctx.fill();
-  ctx.fillStyle = '#c9eeff'; rrect(ctx, -w * .36, -h * .24, w * .72, h * .22, w * .14); ctx.fill();
-  ctx.fillStyle = 'rgba(0,0,0,.12)'; rrect(ctx, -w * .34, 0, w * .68, h * .26, w * .16); ctx.fill();
-  ctx.fillStyle = '#c9eeff'; rrect(ctx, -w * .3, h * .3, w * .6, h * .1, w * .06); ctx.fill();
-  ctx.fillStyle = '#fff6a8'; [[-.3], [.3]].forEach(([sx]) => { ctx.beginPath(); ctx.arc(sx * w, -h * .44, w * .1, 0, 7); ctx.fill(); });
-  ctx.fillStyle = '#ff5d5d'; [[-.3], [.3]].forEach(([sx]) => { rrect(ctx, sx * w - w * .1, h * .44, w * .2, h * .04, 2); ctx.fill(); });
+  const sp = Scenes.SP.car(color);
+  if (!Art.put(ctx, sp, -w * .65, -h * .5 - h * .04, w * 1.3, h * 1.1)) { ctx.fillStyle = color; rrect(ctx, -w / 2, -h / 2, w, h, w * .38); ctx.fill(); }
   if (face) {
     [-1, 1].forEach(sx => {
       ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(sx * w * .16, -h * .14, w * .11, 0, 7); ctx.fill();
@@ -57,7 +49,7 @@ registerGame({
         <div class="cr-gems">💎 <b>0</b></div><div class="cr-light"><i></i><i></i><i></i></div></div>
       <div class="cr-msg"></div><div class="cr-count"></div>
       <button class="cr-btn cr-left" aria-label="שמאלה">⬅️</button><button class="cr-btn cr-right" aria-label="ימינה">➡️</button>
-      <div class="cr-pedals"><button class="cr-stop">✋<span>עצור</span></button><button class="cr-go">🚀<span>מהר!</span></button></div>
+      <div class="cr-pedals"><button class="cr-stop">✋<span>עצור</span></button><button class="cr-go">🚀<span>${I18n.lang === 'es' ? '¡Más rápido!' : 'מהר!'}</span></button></div>
     </div>`;
     const wrap = $('.cr', root), cv = $('canvas', root), ctx = cv.getContext('2d');
     const gemsEl = $('.cr-gems', root), lightEl = $('.cr-light', root), msgEl = $('.cr-msg', root), countEl = $('.cr-count', root);
@@ -98,8 +90,11 @@ registerGame({
       const p = el('div', 'picker carpick', `<h3>איזו מכונית? 🏎️</h3><div class="opts"></div>`);
       CAR_COLORS.forEach((c, i) => {
         const b = el('button', 'opt'); b.style.setProperty('--c', c); b.style.setProperty('--i', i);
-        const m = document.createElement('canvas'); m.width = 220; m.height = 220; const mc = m.getContext('2d');
-        mc.translate(110, 110); mc.rotate(-Math.PI / 2); drawCar(mc, 0, 0, 100, 170, c);
+        const m = document.createElement('canvas'); m.width = 200; m.height = 124; const mc = m.getContext('2d');
+        mc.translate(100, 62); mc.rotate(-Math.PI / 2); drawCar(mc, 0, 0, 100, 170, c);
+        // הציור נצרב ברקע: מציירים שוב כשהוא מוכן
+        const again = n => { if (Scenes.SP.car(c).cv) { mc.clearRect(-110, -110, 220, 220); drawCar(mc, 0, 0, 100, 170, c); } else if (n) s.later(() => again(n - 1), 60); };
+        again(30);
         b.appendChild(m); b.onclick = () => { Sound.vroom(); myColor = c; Store.set('carColorIdx', i); p.remove(); begin(); };
         $('.opts', p).appendChild(b);
       });
@@ -111,7 +106,7 @@ registerGame({
       const gen = ++raceGen;
       dist = 0; speed = 0; lane = 1; px = laneX(1); stopped = false; turbo = false; boostT = 0;
       lights = [.34, .68].map(f => ({ d: TRACK() * f, state: 'green', t: 0, wait: 0, triggered: false }));
-      // הקו: אורי מתחילה אחרונה, כדי שיהיה את מי לעקוף
+      // הקו: השחקנית מתחילה אחרונה, כדי שיהיה את מי לעקוף
       const grid = [[0, 1.5], [2, 1.5], [1, 3], [0, 4.5], [2, 4.5]];
       const bases = shuffle([.62, .7, .78, .86, .92]);
       // לכל מתחרה מרחק והמתנה משלו, כדי שלא ייצרו "קיר" על כל הנתיבים
@@ -368,9 +363,9 @@ registerGame({
     const sy = d => carY - (d - dist);
 
     function draw() {
-      ctx.fillStyle = '#7ed957'; ctx.fillRect(0, 0, W, H);
+      const gr = ctx.createLinearGradient(0, 0, W, 0); gr.addColorStop(0, '#6cc75a'); gr.addColorStop(.5, '#93df72'); gr.addColorStop(1, '#6cc75a'); ctx.fillStyle = gr; ctx.fillRect(0, 0, W, H);
       const band = 90;
-      ctx.fillStyle = '#8be36a';
+      ctx.fillStyle = 'rgba(255,255,200,.16)';
       for (let i = Math.floor((dist - carY) / band) - 1; i < (dist + H) / band + 1; i++) if (i % 2 === 0) ctx.fillRect(0, sy(i * band) - band, W, band);
       // עצים ופרחים בצדדים
       const TILE = 110;
@@ -381,22 +376,18 @@ registerGame({
           const x = side ? roadX + roadW + 22 + r2 * room : 8 + r2 * room;
           const y = sy(i * TILE);
           if (r < .45) {
-            ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.beginPath(); ctx.ellipse(x + 6, y + 8, 26, 22, 0, 0, 7); ctx.fill();
-            ctx.fillStyle = '#3fae49'; ctx.beginPath(); ctx.arc(x, y, 26, 0, 7); ctx.fill();
-            ctx.fillStyle = '#58c862'; ctx.beginPath(); ctx.arc(x - 7, y - 7, 15, 0, 7); ctx.fill();
-            if (r < .15) { ctx.fillStyle = '#ff4d4d'; [[8, -6], [-10, 8], [12, 10]].forEach(([a, b]) => { ctx.beginPath(); ctx.arc(x + a, y + b, 4, 0, 7); ctx.fill(); }); }
+            Art.put(ctx, Scenes.SP.topTree(r < .15 ? 1 : 0), x - 40, y - 40, 80, 80);
           } else if (r < .8) {
-            const fc = ['#ff70a6', '#ffd60a', '#fff', '#b388ff'][Math.floor(r2 * 4)];
-            for (let k = 0; k < 5; k++) { ctx.fillStyle = fc; ctx.beginPath(); ctx.arc(x + Math.cos(k * 1.256) * 7, y + Math.sin(k * 1.256) * 7, 6, 0, 7); ctx.fill(); }
-            ctx.fillStyle = '#ffc300'; ctx.beginPath(); ctx.arc(x, y, 5, 0, 7); ctx.fill();
+            ctx.fillStyle = '#000'; ctx.font = '30px serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(['🌸', '🌼', '🌷', '🌻'][Math.floor(r2 * 4)], x, y); ctx.textBaseline = 'alphabetic';
           }
         }
       }
       // כביש
-      ctx.fillStyle = '#6b6f7a'; ctx.fillRect(roadX, 0, roadW, H);
+      ctx.fillStyle = 'rgba(30,60,20,.18)'; ctx.fillRect(roadX - 20, 0, roadW + 40, H);
+      const rd = ctx.createLinearGradient(roadX, 0, roadX + roadW, 0); rd.addColorStop(0, '#5a5f75'); rd.addColorStop(.12, '#737990'); rd.addColorStop(.5, '#7e859c'); rd.addColorStop(.88, '#737990'); rd.addColorStop(1, '#5a5f75'); ctx.fillStyle = rd; ctx.fillRect(roadX, 0, roadW, H);
       const seg = 28;
       for (let i = Math.floor((dist - (H - carY)) / seg) - 1; i < (dist + carY) / seg + 1; i++) {
-        ctx.fillStyle = i % 2 ? '#fff' : '#ff4d4d';
+        ctx.fillStyle = i % 2 ? '#fff' : '#ff6b7d';
         ctx.fillRect(roadX - 12, sy(i * seg) - seg, 12, seg); ctx.fillRect(roadX + roadW, sy(i * seg) - seg, 12, seg);
       }
       ctx.fillStyle = 'rgba(255,255,255,.85)';
@@ -433,16 +424,14 @@ registerGame({
         const k = 1 + Math.sin(t * 6 + g.d) * .08, r = laneW * .17 * k;
         ctx.save(); ctx.translate(x, y);
         ctx.fillStyle = 'rgba(0,0,0,.15)'; ctx.beginPath(); ctx.ellipse(4, r + 6, r * .8, r * .25, 0, 0, 7); ctx.fill();
-        ctx.fillStyle = g.c; ctx.beginPath(); ctx.moveTo(-r, -r * .3); ctx.lineTo(-r * .5, -r); ctx.lineTo(r * .5, -r); ctx.lineTo(r, -r * .3); ctx.lineTo(0, r); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.beginPath(); ctx.moveTo(-r * .5, -r); ctx.lineTo(0, -r * .3); ctx.lineTo(-r, -r * .3); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.3)'; ctx.beginPath(); ctx.moveTo(-r, -r * .3); ctx.lineTo(r, -r * .3); ctx.lineTo(0, r); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = '#000'; ctx.font = `${r * 2.3}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('💎', 0, 0); ctx.textBaseline = 'alphabetic';
         if (Math.sin(t * 4 + g.d) > .7) { ctx.fillStyle = '#fff'; ctx.font = `${r}px serif`; ctx.textAlign = 'center'; ctx.fillText('✨', r * .7, -r * .8); }
         ctx.restore();
       });
       rivals.forEach(r => {
         const y = sy(r.d); if (y < -ch || y > H + ch) return;
         drawCar(ctx, r.x, y, cw, ch, r.c, false);
-        ctx.font = `${cw * .62}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(r.e, r.x, y + ch * .1); ctx.textBaseline = 'alphabetic';
+        ctx.fillStyle = '#000'; ctx.font = `${cw * .66}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(r.e, r.x, y + ch * .1); ctx.textBaseline = 'alphabetic';
       });
       // המכונית שלי
       const tilt = (laneX(lane) - px) / laneW * -.25;

@@ -265,11 +265,11 @@ registerGame({
         const g = ctx.createLinearGradient(0, 0, 0, H); g.addColorStop(0, LV.sky[0]); g.addColorStop(1, LV.sky[1]);
         ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
         // רקע בשכבות
-        ctx.fillStyle = 'rgba(255,255,255,.7)';
-        for (let i = 0; i < 8; i++) { const x = ((i * 260 - cam * T * .2) % (W + 300) + W + 300) % (W + 300) - 150, y = H * (.12 + (i % 3) * .08); ctx.beginPath(); ctx.ellipse(x, y, 60, 20, 0, 0, 7); ctx.ellipse(x + 30, y - 12, 36, 18, 0, 0, 7); ctx.fill(); }
-        ctx.fillStyle = LV.hill; ctx.globalAlpha = .55; ctx.beginPath(); ctx.moveTo(0, H);
-        for (let x = 0; x <= W; x += 20) ctx.lineTo(x, OY + ROWS * T * .62 - Math.sin((x + cam * T * .4) / 140) * H * .08 - Math.sin((x + cam * T * .4) / 53) * H * .02);
-        ctx.lineTo(W, H); ctx.fill(); ctx.globalAlpha = 1;
+        for (let i = 0; i < 6; i++) { const x = ((i * 260 - cam * T * .2) % (W + 300) + W + 300) % (W + 300) - 200, y = H * (.1 + (i % 3) * .1), z = 120 + (i % 3) * 50; Art.put(ctx, Scenes.SP.cloud(), x, y, z, z / 2); }
+        // גבעות ויער מאחור, זזים לאט יותר מהדמות
+        const hs = Scenes.SP.hills(LV.hill, Art.mix(LV.hill, '#1f6a4a', .3)), hh = Math.max(H * .5, 300), hw = Math.floor(hh * 2.128), hy = OY + ROWS * T * .97 - hh, off = Math.round(cam * T * .35) % (hw - 3);
+        for (let x = -off; x < W; x += hw - 3) Art.put(ctx, hs, x, hy, hw, hh);
+        ctx.fillStyle = Art.mix(LV.hill, '#1f6a4a', .3); ctx.fillRect(0, hy + hh - 2, W, H);   // הגבעה ממשיכה עד תחתית המסך, גם מאחורי הבורות
         ctx.save(); ctx.translate(0, OY);
         // אריחים
         const c0 = Math.max(0, Math.floor(cam) - 1), c1 = Math.min(M.L, Math.ceil(cam + W / T) + 1);
@@ -277,15 +277,12 @@ registerGame({
           const v = M.g[r][c]; if (!v) continue;
           const x = (c - cam) * T, y = r * T;
           if (v === 1) {
-            ctx.fillStyle = '#b5774a'; ctx.fillRect(x, y, T + 1, r === ROWS - 1 ? H : T + 1);   // השורה התחתונה ממשיכה עד תחתית המסך
-            ctx.fillStyle = 'rgba(0,0,0,.06)'; ctx.beginPath(); ctx.arc(x + T * .3, y + T * .6, T * .08, 0, 7); ctx.arc(x + T * .72, y + T * .35, T * .06, 0, 7); ctx.fill();
-            if (r === 0 || !M.g[r - 1][c]) { ctx.fillStyle = '#5cc64b'; ctx.fillRect(x, y, T + 1, T * .28); ctx.fillStyle = '#4bb33b'; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(x + T * (k + .5) / 4, y + T * .28, T * .09, 0, Math.PI); ctx.fill(); } }
+            if (!Art.put(ctx, Scenes.SP.ground(), x, y, T + 1, T + 1)) { ctx.fillStyle = '#c98552'; ctx.fillRect(x, y, T + 1, T + 1); }
+            if (r === ROWS - 1) for (let yy = y + T; yy < H - OY; yy += T) if (!Art.put(ctx, Scenes.SP.ground(), x, yy, T + 1, T + 1)) { ctx.fillStyle = '#b87443'; ctx.fillRect(x, yy, T + 1, T + 1); }   // השורה התחתונה ממשיכה עד תחתית המסך
+            if (r === 0 || !M.g[r - 1][c]) Art.put(ctx, Scenes.SP.turf(), x, y - T * .06, T + 1, T * .48);
           } else {
-            ctx.fillStyle = v === 2 ? '#ff9ec7' : v === 3 ? '#ffd23f' : '#d9d0e6';
-            rrect(ctx, x + 2, y + 2, T - 4, T - 4, T * .18); ctx.fill();
-            ctx.strokeStyle = 'rgba(0,0,0,.12)'; ctx.lineWidth = 3; ctx.stroke();
+            Art.put(ctx, v === 2 ? Scenes.SP.block('p', '#ffc2e0', '#f0679f') : v === 3 ? Scenes.SP.block('y', '#ffe88a', '#f5ab2e') : Scenes.SP.block('g', '#efe8f8', '#b7a8cc'), x, y, T, T);
             if (v === 3) { ctx.fillStyle = '#000'; ctx.font = `${T * .7}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('🎁', x + T / 2, y + T / 2 + Math.sin(t * 5) * 2); ctx.textBaseline = 'alphabetic'; }
-            if (v === 2) { ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(x + T * .15, y + T * .15, T * .3, T * .12); }
           }
         }
         // הבית (אימוג׳ים בקנבס מקבלים את השקיפות של צבע המילוי – מאפסים לאטום)

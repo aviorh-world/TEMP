@@ -7,7 +7,7 @@ const TIDY = (() => {
     ['👕', 'cloth', 'חולצה'], ['👗', 'cloth', 'שמלה'], ['🧦', 'cloth', 'גרביים'], ['👟', 'cloth', 'נעל'], ['🧢', 'cloth', 'כובע'], ['👖', 'cloth', 'מכנסיים'],
     ['📕', 'book', 'ספר אדום'], ['📗', 'book', 'ספר ירוק'], ['📘', 'book', 'ספר כחול'], ['📙', 'book', 'ספר כתום'],
     ['🍎', 'food', 'תפוח'], ['🧃', 'food', 'מיץ'], ['🥛', 'food', 'חלב'], ['🍌', 'food', 'בננה'], ['🥕', 'food', 'גזר'], ['🧀', 'food', 'גבינה'],
-    ['✏️', 'art', 'עיפרון'], ['🖍️', 'art', 'צבע'], ['📐', 'art', 'סרגל'], ['✂️', 'art', 'מספריים'], ['🖌️', 'art', 'מכחול'], ['📎', 'art', 'אטב']];
+    ['✏️', 'art', 'עיפרון'], ['🖍️', 'art', 'צבע'], ['📐', 'art', 'סרגל'], ['✂️', 'art', 'מספריים'], ['🖌️', 'art', 'מכחול']];
   const lines = () => ['בואי נסדר את החדר!', ...BINS.map(b => b[3]), ...BINS.map(b => `זה הולך ${b[4]}`), ...ITEMS.map(i => i[2]), 'איזה חדר נקי!', 'עוד קצת ונגמר!', 'החדר מסודר! כל הכבוד!'];
   return { BINS, ITEMS, lines };
 })();
@@ -46,7 +46,7 @@ registerGame({
       const cols = n > 8 ? 4 : 3, rows = Math.ceil(n / cols), cells = shuffle(Array.from({ length: cols * rows }, (_, i) => i));
       pool.forEach(([e, k, name], i) => {
         const it = el('div', 'td-item', e), cIdx = cells[i];
-        it.style.left = (7 + (cIdx % cols) * (76 / (cols - 1 || 1)) + rand(-3, 3)) + '%';  // שוליים לשני הצדדים גם כשהפריט מסובב
+        it.style.left = (4 + (cIdx % cols) * (72 / (cols - 1 || 1)) + rand(-2, 3)) + '%';  // שוליים לשני הצדדים גם כשהפריט מסובב
         it.style.top = (6 + Math.floor(cIdx / cols) * (64 / Math.max(1, rows - 1)) + rand(-4, 4)) + '%'; it.style.setProperty('--r', randi(-35, 35) + 'deg'); it.style.setProperty('--i', i);
         floor.appendChild(it);
         draggable(it, {
@@ -68,7 +68,7 @@ registerGame({
             it.remove(); left--;
             misses = 0; $$('.td-bin', root).forEach(b => b.classList.remove('lv-hint'));
             s.later(() => { bin.classList.remove('ok'); void bin.offsetWidth; bin.classList.add('ok'); if (typeof Ambient !== 'undefined') Ambient.chime(n - left, .2); }, 420);
-            $('.bc', bin).textContent += e;
+            $('.bc', bin).append(el('i', '', e));
             const c = center(bin); Sound.ding(n - left);
             if (left === 2) { FX.burst(c.x, c.y, ['✨'], 6, 24); Voice.say('עוד קצת ונגמר!'); }
             else if (left > 0) { if ((n - left) % 2 === 0) praise(c.x, c.y - 30, [name]); else { Voice.say(name); FX.burst(c.x, c.y, ['✨'], 6, 24); } }

@@ -26,7 +26,7 @@ registerGame({
       <div class="mrn-room">
         <div class="mrn-lamp"><i></i></div>
         <div class="mrn-window"><i class="mrn-curtain l"></i><i class="mrn-sun"></i><b class="mrn-bird">🐦</b><i class="mrn-curtain r"></i></div>
-        <div class="mrn-bed"><i class="pillow"></i><i class="blanket"></i></div>
+        <div class="mrn-bed"><i class="head"></i><i class="matt"></i><i class="pillow"></i><i class="rail"></i><i class="blanket"></i><i class="foot"></i></div>
         <div class="mrn-rug"></div>
         <div class="mrn-zzz">💤</div>
         <div class="mrn-table">🥣</div>

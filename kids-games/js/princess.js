@@ -6,7 +6,7 @@ const PR = (() => {
   const SKINS = ['#ffe3d3', '#f6c9a8', '#d9a07a', '#a86b45'];
   const EYES = ['#3a8dde', '#2ec27e', '#7a4a2a', '#8f5bff'];
   const DRESSES = [
-    { n: 'שמלת קרח', shape: 'aline', c1: '#e3f7ff', c2: '#5cbcf0', pat: 'snow', cape: true, sleeve: 'sheer', belt: '#bfe9ff', shoe: '#bfe9ff' },
+    { n: 'שמלת קרח', shape: 'ball', c1: '#e3f7ff', c2: '#6fc3ef', pat: 'dots', sleeve: 'puff', belt: '#b388ff', shoe: '#6fc3ef' },
     { n: 'ורודה', shape: 'ball', c1: '#ffd6e9', c2: '#ff74b0', pat: 'hearts', sleeve: 'puff', belt: '#ff4d8d', shoe: '#ff4d8d' },
     { n: 'סגולה', shape: 'ball', c1: '#e8dbff', c2: '#9466ff', pat: 'stars', sleeve: 'puff', belt: '#ffd23f', shoe: '#9466ff' },
     { n: 'זהב', shape: 'ball', c1: '#fff6c2', c2: '#ffbf1f', pat: 'dots', sleeve: 'puff', belt: '#ff8c1a', shoe: '#ffbf1f' },
@@ -21,11 +21,10 @@ const PR = (() => {
   ];
   const HAIRS = ['braid', 'long', 'bun', 'curls', 'pigtails', 'bob'];
   const CROWNS = 7, ACCS = ['', 'wand', 'flake', 'bouquet', 'balloon', '🐰', '🦄', '🐱', '🌸', '🍓', '⭐'];
-  const BGS = [{ c: 'bg-ice', e: '🏰', d: ['❄️', '❄️', '⛄', '❄️', '🏔️', '✨'] }, { c: 'bg-garden', e: '🌷', d: ['🌸', '🌷', '🦋', '🌼', '🌸', '🐦'] },
-    { c: 'bg-ball', e: '🎶', d: ['✨', '⭐', '🎶', '✨', '💫', '🕯️'] }, { c: 'bg-sea', e: '🏖️', d: ['🐚', '🌊', '⭐', '🐬', '🐚', '☀️'] }];
+  // הרקע הוא סצנה מ-js/scenes.js: ארמון, גינה, נשף וחוף ים
+  const BGS = [{ sc: 'palace', e: '🏰' }, { sc: 'meadow', e: '🌷' }, { sc: 'stage', e: '🎶' }, { sc: 'beach', e: '🏖️' }];
 
   const motif = {
-    snow: '<g stroke="#fff" stroke-width="1.8" stroke-linecap="round" opacity=".9"><path d="M18,9V27M10,13.5L26,22.5M10,22.5L26,13.5"/></g>',
     stars: '<path d="M18,8 L20.4,15 L28,15 L22,19.6 L24.2,27 L18,22.6 L11.8,27 L14,19.6 L8,15 L15.6,15Z" fill="#fff" opacity=".75"/>',
     hearts: '<path d="M18,25 C12,21 9.5,18 9.5,15 C9.5,12.4 11.5,10.6 13.8,10.6 C15.6,10.6 17,11.6 18,13.2 C19,11.6 20.4,10.6 22.2,10.6 C24.5,10.6 26.5,12.4 26.5,15 C26.5,18 24,21 18,25Z" fill="#fff" opacity=".7"/>',
     dots: '<circle cx="9" cy="9" r="3" fill="#fff" opacity=".7"/><circle cx="27" cy="27" r="3" fill="#fff" opacity=".7"/>',
@@ -70,8 +69,6 @@ const PR = (() => {
     else if (hs === 'bob') back = `<path d="M90,110 Q86,38 150,38 Q214,38 210,110 L214,172 Q150,186 86,172 Z" fill="${hc}" stroke="${hd}" stroke-width="2"/>`;
 
     // שמלה
-    const cape = D.cape ? `<path d="M122,196 C82,280 40,420 18,506 Q150,524 282,506 C260,420 218,280 178,196 Z" fill="#d4f1ff" fill-opacity=".6" stroke="#fff" stroke-opacity=".8" stroke-width="2"/>
-      <g opacity=".7">${flake(60, 470, 8)}${flake(240, 450, 7)}${flake(90, 380, 6)}${flake(214, 360, 6)}</g>` : '';
     const skirt = `<path d="${SKIRT[D.shape]}" fill="${fill}"/><path d="${SKIRT[D.shape]}" fill="url(#${u}p)"/>
       <path d="${FOLDS[D.shape]}" stroke="#000" stroke-opacity=".07" stroke-width="5" fill="none" stroke-linecap="round"/>
       <path d="${HEM[D.shape]}" stroke="#fff" stroke-width="8" stroke-dasharray=".1 15" stroke-linecap="round" fill="none"/>`;
@@ -142,9 +139,9 @@ const PR = (() => {
     else if (a === 'flake') acc = `<circle cx="226" cy="252" r="34" fill="url(#${u}gl)" opacity=".9"/>${flake(226, 252, 20, '#fff', 4)}${flake(226, 252, 10, '#bfe9ff', 3)}`;
     else if (a === 'bouquet') acc = `<g stroke="#3fae49" stroke-width="3"><path d="M200,300 L196,262 M200,300 L212,264 M200,300 L224,276"/></g>${flower(194, 258, 7, '#ff70a6')}${flower(214, 260, 7, '#fff')}${flower(226, 276, 7, '#b388ff')}`;
     else if (a === 'balloon') acc = `<path d="M200,296 Q226,240 238,190" stroke="#888" stroke-width="1.5" fill="none"/><path d="M238,192 C214,172 206,160 206,146 C206,134 215,126 224,126 C231,126 236,130 238,136 C240,130 245,126 252,126 C261,126 270,134 270,146 C270,160 262,172 238,192Z" fill="#ff4d6d"/><ellipse cx="220" cy="142" rx="5" ry="8" fill="#fff" opacity=".5"/>`;
-    else if (a) acc = `<text x="248" y="508" font-size="58" text-anchor="middle">${a}</text>`;
+    else if (a) acc = Art.svg(a, 248, 488, 58);
 
-    return `<svg class="${cls}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${defs}${back}${cape}${shoes}${skirt}${bodice}${arms}${sleeves}${head}${face}${front}${crowns[st.crown] || ''}${acc}</svg>`;
+    return `<svg class="${cls}" viewBox="${vb}" xmlns="http://www.w3.org/2000/svg">${defs}${back}${shoes}${skirt}${bodice}${arms}${sleeves}${head}${face}${front}${crowns[st.crown] || ''}${acc}</svg>`;
   }
   return { svg, DRESSES, HAIRS, HAIR_COLORS, SKINS, EYES, CROWNS, ACCS, BGS };
 })();
@@ -160,24 +157,23 @@ registerGame({
     { name: 'נסיכה', emoji: '👸' }
   ],
   mount(root, s) {
-    const def = { dress: 0, hair: 0, hairColor: 0, crown: 1, acc: 2, skin: 0, eyes: 0, bg: 0 };
-    const st = Object.assign({}, def, Store.get('princess', {}));
+    const def = { dress: 2, hair: 3, hairColor: 2, crown: 2, acc: 3, skin: 0, eyes: 1, bg: 1 };
+    const st = Object.assign({}, def, Store.get('princess2', {}));
     const lv = s.level || 0;
-    const goal = [null, { dress: 1, hair: 1 }, { dress: 2, hair: 2, crown: 2 }][lv];
+    const goal = [null, { dress: 1, hair: 1 }, { dress: 3, hair: 2, crown: 3 }][lv];
     const goalSt = goal ? Object.assign({}, def, goal) : null;
     root.innerHTML = `<div class="pr"><div class="pr-stage"></div><div class="pr-panel">
       <div class="pr-tabs"></div><div class="pr-opts"></div>
-      <div class="pr-actions"><button class="rand">🎲</button><button class="magic">✨ קסם</button><button class="done" aria-label="סיימתי">✅</button></div></div></div>`;
+      <div class="pr-actions"><button class="rand">🎲</button><button class="magic">✨ קסם</button><button class="done" aria-label="סיימתי"><svg viewBox="0 0 48 48" width="38" height="38" aria-hidden="true"><path d="M10,25 L20,35 L39,13" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/></svg></button></div></div></div>`;
     const stage = $('.pr-stage', root), opts = $('.pr-opts', root), tabsEl = $('.pr-tabs', root);
     let tab = 'dress';
 
     function paintStage(fx) {
-      const bg = PR.BGS[st.bg];
-      stage.className = 'pr-stage ' + bg.c;
-      stage.innerHTML = bg.d.concat(bg.d).map((e, i) => `<span class="pr-deco" style="left:${(i * 37 + 7) % 92}%;top:${(i * 23 + 5) % 70}%;--s:${22 + (i * 13) % 26}px;--d:${-i * .7}s">${e}</span>`).join('') + PR.svg(st)
+      Scenes.set($('#game'), (PR.BGS[st.bg] || PR.BGS[0]).sc);
+      stage.innerHTML = '<div class="pr-shadow"></div>' + PR.svg(st)
         // בשלבי "כמו התמונה" רואים בפינה את הנסיכה שצריך להלביש
-        + (goalSt ? `<div class="pr-goal pulse" aria-hidden="true"><span class="pr-goal-title">התלבשי כמו!</span>${PR.svg(goalSt, '0 0 300 520', 'pr-goal-svg')}</div>` : '');
-      Store.set('princess', st);
+        + (goalSt ? `<div class="pr-goal pulse" aria-hidden="true"><span class="pr-goal-title">כמו התמונה</span>${PR.svg(goalSt, '0 0 300 520', 'pr-goal-svg')}</div>` : '');
+      Store.set('princess2', st);
       if (fx) { const c = center(stage); FX.burst(c.x, c.y, ['✨', '💖', '⭐'], 10, 32); Sound.sparkle(); }
     }
 
@@ -214,13 +210,13 @@ registerGame({
         opts.appendChild(el('div', 'lbl', '👀'));
         PR.EYES.forEach((c, i) => opt(`<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="#fff"/><circle cx="20" cy="21" r="12" fill="${c}"/><circle cx="20" cy="22" r="6" fill="#1f1830"/><circle cx="24" cy="16" r="4" fill="#fff"/></svg>`, st.eyes === i, () => st.eyes = i, i + 4, 'dot'));
       }
-      if (tab === 'bg') PR.BGS.forEach((b, i) => { const o = opt(b.e, st.bg === i, () => st.bg = i, i); o.classList.add(b.c); });
+      if (tab === 'bg') PR.BGS.forEach((b, i) => { opt(b.e, st.bg === i, () => st.bg = i, i); });
     }
 
     $('.magic', root).onclick = () => {
       Sound.init(); const p = $('svg.princess', stage);
       p.classList.remove('twirl'); void p.getBoundingClientRect(); p.classList.add('twirl');
-      FX.rain(st.dress === 0 || st.bg === 0 ? ['❄️', '✨', '❄️', '💎'] : ['✨', '💖', '⭐', '🌸'], 40, 3);
+      FX.rain(['✨', '💖', '⭐', '🌸'], 40, 3);
       Sound.tada(); Voice.say(pick(PR_WOW));
       const c = center(stage); FX.confetti(c.x, c.y * .7, 30);
       if (!s.starGiven) { s.starGiven = true; Stars.add(c.x, c.y, 1); }

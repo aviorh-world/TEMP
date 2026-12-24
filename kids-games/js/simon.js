@@ -5,14 +5,15 @@
 const SIMON = (() => {
   // צבע גוף, צבע כנף, תו (Hz). התווים מסולם פנטטוני, כך שכל רצף נשמע כמו מנגינה
   const BIRDS = [
-    { body: '#ffb3c7', wing: '#ff8fb0', belly: '#ffe3ec', f: 392 },
-    { body: '#bfe3ff', wing: '#8fcaf7', belly: '#e9f6ff', f: 440 },
-    { body: '#fff1a6', wing: '#ffd96b', belly: '#fffbe0', f: 523 },
-    { body: '#c4f0c5', wing: '#94dc98', belly: '#ecfbec', f: 659 }
+    { body: '#ff7ba5', wing: '#e84c82', belly: '#ffd3e1', f: 392 },
+    { body: '#5bb8f7', wing: '#2b8be0', belly: '#d5edff', f: 440 },
+    { body: '#ffcb3d', wing: '#f09a1a', belly: '#fff1bd', f: 523 },
+    { body: '#5fcb72', wing: '#2f9e52', belly: '#d8f6d6', f: 659 }
   ];
   const lines = ['עקבי אחרי הצבעים! תסתכלי ותקשיבי', 'תורך!', 'נכון!', 'עכשיו רצף ארוך יותר', 'בואי נראה שוב', 'איזה זיכרון!', 'תסתכלי טוב...'];
-  const bird = (b, i) => `<svg class="sm-bird" viewBox="0 0 160 150" aria-hidden="true">
-    <ellipse class="sm-shadow" cx="80" cy="140" rx="38" ry="6" fill="rgba(90,70,110,.12)"/>
+  const bird = (b, i) => Art.shade(`<svg class="sm-bird" viewBox="0 0 160 150" aria-hidden="true">
+    <path d="M-46,140 Q20,132 80,138 T206,137" stroke="#8d5a3a" stroke-width="13" fill="none" stroke-linecap="round"/><path d="M-46,137 Q20,129 80,135 T206,134" stroke="#c98f5f" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <path d="M12,138 q-16,16 -4,32 q18,-10 4,-32Z M150,137 q18,12 10,30 q-20,-6 -10,-30Z" fill="#6cc568"/>
     <path class="sm-tail" d="M40,96 Q12,88 6,104 Q22,112 44,108Z" fill="${b.wing}"/>
     <path d="M66,120 v14 M94,120 v14" stroke="#e9a35b" stroke-width="5" stroke-linecap="round"/>
     <g class="sm-body">
@@ -26,7 +27,7 @@ const SIMON = (() => {
       <path class="sm-beak-b" d="M120,88 L138,88 L120,94Z" fill="#f29a4a"/>
     </g>
     <text class="sm-note" x="120" y="34" font-size="30" fill="${b.wing}">♪</text>
-  </svg>`;
+  </svg>`);
   return { BIRDS, lines, bird };
 })();
 

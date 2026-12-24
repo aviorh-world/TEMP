@@ -25,10 +25,10 @@ const FEEL = (() => {
     ['🐶🦴💔', 'מישהו לקח לכלב את העצם שלו', 'angry'],
     ['🐱🧶🎊', 'החתולה מצאה כדור צמר מתחת לספה', 'surprised', 1],
     ['🐰🌧️🏠', 'בחוץ גשם חזק והארנב רוצה לשחק', 'sad'],
-    ['🐥🦅😱', 'האפרוח ראה ציפור גדולה בשמיים', 'scared'],
+    ['🐥🦅☁️', 'האפרוח ראה ציפור גדולה בשמיים', 'scared'],
     ['🐻🍯🎉', 'הדובי מצא צנצנת דבש מלאה', 'happy'],
     ['🦊📦❓', 'השועל קיבל חבילה ולא יודע ממי', 'surprised'],
-    ['🐼🎢😨', 'הפנדה עלתה על נדנדה גבוהה מאוד', 'scared', 1],
+    ['🐼🎢🎈', 'הפנדה עלתה על נדנדה גבוהה מאוד', 'scared', 1],
     ['🐵🍌🐵', 'הקוף השני לקח את הבננה בלי לשאול', 'angry'],
     ['🐱🎵🎶', 'החתולה שמעה שיר יפה ורקדה', 'happy', 1],
     ['🐶🏖️⛱️', 'הכלב הלך לטייל בחוף הים עם המשפחה', 'happy'],
@@ -71,8 +71,7 @@ registerGame({
       opts.innerHTML = choices.map(k => `<button class="fl-o" data-k="${k}"><span>${F[k][1]}</span>${heNikud(fem ? F[k][3].replace('היא ', '') : F[k][0])}</button>`).join('');
       $$('.sh-dots i', root).forEach((d, i) => d.classList.toggle('on', i < round));
       Voice.say([sent, fem ? 'איך היא מרגישה?' : 'איך הוא מרגיש?']);
-      const mood = { happy: 'cheer', sad: 'sad', angry: 'angry', surprised: 'oh', scared: 'sad' }[feel] || 'idle';
-      s.later(() => { if (window.Life) Life.setPose(mood); }, 40);
+      if (window.Life) Life.setPose('think');   // הדמות לא מגלה את התשובה
       s.later(() => busy = false, 600);
       $$('.fl-o', opts).forEach(b => b.onclick = () => answer(b, b.dataset.k === feel, f, fem));
     }
@@ -80,7 +79,7 @@ registerGame({
       if (busy) return; Sound.init();
       if (!ok) { Sound.wrong(); b.classList.add('no'); Voice.say('נסי שוב, תסתכלי על מה שקרה'); return; }
       busy = true; b.classList.add('yes'); Sound.chime();
-      if (window.Life) Life.setPose('cheer');
+      if (window.Life) Life.setPose({ happy: 'cheer', sad: 'sad', angry: 'angry', surprised: 'oh', scared: 'sad' }[b.dataset.k] || 'cheer');
       const c = center(b); FX.burst(c.x, c.y, ['💖', '✨'], 10, 32);
       tip.textContent = f[1] + ' ' + f[4]; tip.classList.add('on');
       Voice.say([pick(PRAISE), fem ? f[3] : f[2], f[4]]);

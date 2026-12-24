@@ -35,26 +35,25 @@ const Levels = {
     const rec = this.read(g.id);
     // השלב הבא לשחק: הראשון שפתוח ועוד לא נגמר. הוא פועם בעדינות.
     let next = g.levels.findIndex((lv, i) => this.unlocked(g, i) && !this.paid(g, i) && !rec.done[i]);
+    const T = v => (typeof I18n !== 'undefined' ? I18n.t(v) : v);
+    // שלב שעוד לא הגיעו אליו רואים בגוון חלש, בלי מנעול. מנעול מופיע רק על מה שנפתח ברכישה,
+    // כדי שהורה לא יחשוב ששלב שנפתח מעצמו עולה כסף.
     const nodes = g.levels.map((lv, i) => {
       const paid = this.paid(g, i);
       const open = this.unlocked(g, i) && !paid;
       const stars = rec.stars[i] || 0;
       const done = rec.done[i];
-      const name = typeof I18n !== 'undefined' ? I18n.t(lv.name) : lv.name;
-      return `<button class="lv-node${open ? '' : ' lock'}${paid ? ' paid' : ''}${done ? ' done' : ''}${i === next ? ' next' : ''}" data-i="${i}" style="--i:${i}">
-        <span class="lv-em">${open ? lv.emoji : '🔒'}</span>
-        <b>${name}</b>
-        <span class="lv-st">${'⭐'.repeat(stars)}${'☆'.repeat(Math.max(0, 3 - stars))}</span>
+      return `<button class="lv-node${paid ? ' paid' : open ? '' : ' lock'}${done ? ' done' : ''}${i === next ? ' next' : ''}" data-i="${i}" style="--i:${i}">
+        <span class="lv-n" aria-hidden="true">${i + 1}</span>${paid ? '<span class="lv-pay" aria-hidden="true">🔒</span>' : ''}
+        <span class="lv-em">${lv.emoji}</span>
+        <b>${T(lv.name)}</b>
+        <span class="lv-st" aria-hidden="true">${[1, 2, 3].map(k => `<i class="${k <= stars ? 'on' : ''}">★</i>`).join('')}</span>
       </button>`;
     }).join('');
-    // משחק קרוב שמוסתר מהתפריט (למשל ציור חופשי בתוך דפי צביעה) מופיע ככרטיס נוסף אחרי השלבים
-    const ex = g.extra && GAMES.find(x => x.id === g.extra);
-    const exNode = ex ? `<button class="lv-node lv-extra" style="--i:${g.levels.length};--xc:${ex.color}">
-        <span class="lv-em">${ex.emoji}</span><b>${typeof I18n !== 'undefined' ? I18n.t(ex.name) : ex.name}</b>
-        <span class="lv-st">${Access.canPlay(ex.id) ? '✨' : '🔒'}</span></button>` : '';
-    // רקע רך בצבע המשחק: עננים, גבעות, והאימוג'י של המשחק מרחף מעל המסלול
+    // רקע רך בצבע המשחק: עננים וגבעות. הדמות מנופפת ליד האימוג'י של המשחק.
     const scene = `<i class="lv-cloud a"></i><i class="lv-cloud b"></i><svg class="lv-hills" viewBox="0 0 400 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 40 Q60 10 130 32 T260 28 T400 30 V60 H0Z"/><path class="h2" d="M0 50 Q90 30 190 46 T400 42 V60 H0Z"/></svg>`;
-    root.innerHTML = `<div class="lv-path">${scene}<div class="lv-hero" aria-hidden="true"><span>${g.emoji}</span></div><h3>${typeof I18n !== 'undefined' ? I18n.t('בחרי שלב') : 'בחרי שלב'}</h3><div class="lv-nodes">${nodes}${exNode}</div></div>`;
+    const kid = typeof Life !== 'undefined' ? `<div class="lv-kid">${Life.kid({ pose: 'wave', wear: Life.pickWear(g.id) })}</div>` : '';
+    root.innerHTML = `<div class="lv-path">${scene}<div class="lv-top" aria-hidden="true">${kid}<div class="lv-hero"><span>${g.emoji}</span></div></div><h3>${T('בחרי שלב')}</h3><div class="lv-nodes n${g.levels.length}">${nodes}</div></div>`;
     const ring = (b, c) => {
       const r = b.getBoundingClientRect(), k = document.createElement('i');
       k.className = 'lv-ring'; k.style.left = (r.left + r.width / 2) + 'px'; k.style.top = (r.top + r.height / 2) + 'px';
@@ -63,8 +62,6 @@ const Levels = {
     };
     const hero = $('.lv-hero', root);
     if (hero) hero.onclick = () => { Sound.init(); if (typeof Ambient !== 'undefined') Ambient.chime(4, .2); hero.classList.remove('boing'); void hero.offsetWidth; hero.classList.add('boing'); };
-    const xb = $('.lv-extra', root);
-    if (xb) xb.onclick = () => { Sound.init(); Sound.pop(); ring(xb, ex.color); App.open(ex); };
     $$('.lv-node[data-i]', root).forEach(b => b.onclick = () => {
       Sound.init();
       const i = +b.dataset.i;

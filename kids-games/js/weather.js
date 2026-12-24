@@ -6,15 +6,15 @@ const WEATHER = {
     coat: 'wear-coat', umbrella: 'wear-umbrella', boots: 'wear-boots', scarf: 'wear-scarf', gloves: 'wear-gloves'
   },
   clothes: [
-    { id: 'shirt', e: '👕', ok: ['sun'] },
-    { id: 'shorts', e: '🩳', ok: ['sun'] },
-    { id: 'cap', e: '🧢', ok: ['sun', 'wind'] },
-    { id: 'glasses', e: '🕶️', ok: ['sun'] },
-    { id: 'coat', e: '🧥', ok: ['rain', 'cold', 'wind'] },
-    { id: 'umbrella', e: '☂️', ok: ['rain'] },
-    { id: 'boots', e: '👢', ok: ['rain', 'cold'] },
-    { id: 'scarf', e: '🧣', ok: ['cold', 'wind'] },
-    { id: 'gloves', e: '🧤', ok: ['cold'] }
+    { id: 'shirt', n: { he: 'חולצה', en: 'T-shirt', es: 'camiseta' }, e: '👕', ok: ['sun'] },
+    { id: 'shorts', n: { he: 'מכנסיים קצרים', en: 'shorts', es: 'pantalones cortos' }, e: '🩳', ok: ['sun'] },
+    { id: 'cap', n: { he: 'כובע', en: 'cap', es: 'gorra' }, e: '🧢', ok: ['sun', 'wind'] },
+    { id: 'glasses', n: { he: 'משקפי שמש', en: 'sunglasses', es: 'gafas de sol' }, e: '🕶️', ok: ['sun'] },
+    { id: 'coat', n: { he: 'מעיל', en: 'coat', es: 'abrigo' }, e: '🧥', ok: ['rain', 'cold', 'wind'] },
+    { id: 'umbrella', n: { he: 'מטרייה', en: 'umbrella', es: 'paraguas' }, e: '☂️', ok: ['rain'] },
+    { id: 'boots', n: { he: 'מגפיים', en: 'boots', es: 'botas' }, e: '👢', ok: ['rain', 'cold'] },
+    { id: 'scarf', n: { he: 'צעיף', en: 'scarf', es: 'bufanda' }, e: '🧣', ok: ['cold', 'wind'] },
+    { id: 'gloves', n: { he: 'כפפות', en: 'gloves', es: 'guantes' }, e: '🧤', ok: ['cold'] }
   ],
   days: [
     { id: 'sun', name: 'שמש', emoji: '☀️', say: 'יום שמש! חולצה כובע ומכנסיים קצרים', need: ['shirt', 'shorts', 'cap'] },
@@ -38,19 +38,20 @@ registerGame({
     const drops = Array.from({ length: 14 }, (_, i) => `<i style="--i:${i}"></i>`).join('');
     root.innerHTML = `<div class="wx day-${day.id}" data-life-own>
       <div class="wx-world">
-        <div class="wx-sun"></div>
-        <div class="wx-cloud c1"></div><div class="wx-cloud c2"></div>
         <div class="wx-rain">${drops}</div>
         <div class="wx-snow">${drops}</div>
         <span class="wx-leaf a">🍃</span><span class="wx-leaf b">🍃</span><span class="wx-leaf c">🍂</span>
-        <div class="wx-hill"></div>
-        <div class="wx-tree">🌳</div>
-        <div class="wx-actor">${Life.kid({ pose: 'idle', wear: '' })}</div>
+        <div class="wx-actor">${Life.kid({ pose: 'idle', wear: 'base' })}</div>
       </div>
       <div class="wx-bar"><div class="wx-tray"></div></div>
     </div>`;
+    // אותו אחו, בצבעים של מזג האוויר
+    const game = $('#game'); game.dataset.wx = day.id; s.cleanups.push(() => delete game.dataset.wx);
     const box = $('.wx-tray', root), actor = $('.wx-actor', root);
-    box.innerHTML = trayItems.map(c => `<button type="button" data-id="${c.id}" aria-label="${c.id}">${c.e}</button>`).join('');
+    box.innerHTML = trayItems.map(c => `<button type="button" data-id="${c.id}" aria-label="${c.n[I18n.lang] || c.n.en}">${c.e}</button>`).join('');
+    // המגש שומר על הגובה גם כשבגדים יורדים ממנו, כדי שהדמות לא תקפוץ
+    const hold = () => { box.style.minHeight = ''; if (innerHeight > innerWidth) box.style.minHeight = box.offsetHeight + 'px'; };
+    hold(); s.on(window, 'resize', hold);
     function hint(force) {
       if (!need.length || (!force && misses < 2)) return;
       const b = $(`button[data-id="${need[0]}"]`, box);

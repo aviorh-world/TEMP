@@ -25,8 +25,9 @@ function shapeSVG(k, fill, face = true) {
     <circle cx="41.5" cy="46.5" r="1.5" fill="#fff"/><circle cx="61.5" cy="46.5" r="1.5" fill="#fff"/></g>
     <path d="M42,59 Q50,66 58,59" stroke="#3b2f4a" stroke-width="3.5" fill="none" stroke-linecap="round"/>
     <circle cx="33" cy="58" r="4" fill="#fff" opacity=".35"/><circle cx="67" cy="58" r="4" fill="#fff" opacity=".35"/>` : '';
-  return `<svg viewBox="0 0 100 100"><path d="${sh.d}" fill="${fill}" stroke="rgba(0,0,0,.18)" stroke-width="4" stroke-linejoin="round"/>
-    <path d="${sh.d}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linejoin="round" transform="translate(50 50) scale(.82) translate(-50 -50)"/>${f}</svg>`;
+  const c = /^#/.test(fill) ? Art.mix(fill, '#5a2060', .22) : 'rgba(0,0,0,.18)';
+  return Art.shade(`<svg viewBox="0 0 100 100"><path d="${sh.d}" fill="${c}" stroke="${c}" stroke-width="5" stroke-linejoin="round" transform="translate(0 3)"/><path d="${sh.d}" fill="${fill}" stroke="${fill}" stroke-width="3" stroke-linejoin="round"/>
+    <path d="${sh.d}" fill="none" stroke="rgba(255,255,255,.45)" stroke-width="3" stroke-linejoin="round" transform="translate(50 50) scale(.82) translate(-50 -50)"/>${f}</svg>`);
 }
 
 registerGame({
@@ -107,14 +108,14 @@ registerGame({
     }
 
     function bucketSVG(c) {
-      return `<svg viewBox="0 0 120 110"><ellipse cx="60" cy="20" rx="52" ry="12" fill="${c}" opacity=".55"/>
+      return Art.shade(`<svg viewBox="0 0 120 110"><ellipse cx="60" cy="20" rx="52" ry="12" fill="${c}" opacity=".55"/>
         <path d="M8,20 L20,100 Q60,112 100,100 L112,20 Q60,34 8,20Z" fill="${c}" stroke="rgba(0,0,0,.15)" stroke-width="3"/>
         <ellipse cx="60" cy="20" rx="52" ry="12" fill="none" stroke="rgba(0,0,0,.18)" stroke-width="3"/>
         <ellipse cx="60" cy="22" rx="46" ry="8" fill="rgba(0,0,0,.18)"/>
         <path d="M22,36 L30,90" stroke="rgba(255,255,255,.45)" stroke-width="6" stroke-linecap="round"/>
         <circle cx="48" cy="58" r="5" fill="#3b2f4a"/><circle cx="72" cy="58" r="5" fill="#3b2f4a"/>
         <circle cx="49.5" cy="56.5" r="1.7" fill="#fff"/><circle cx="73.5" cy="56.5" r="1.7" fill="#fff"/>
-        <path d="M50,70 Q60,79 70,70" stroke="#3b2f4a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`;
+        <path d="M50,70 Q60,79 70,70" stroke="#3b2f4a" stroke-width="4" fill="none" stroke-linecap="round"/></svg>`);
     }
 
     function colorRound(n) {

@@ -21,7 +21,7 @@ registerGame({
     const FOODS = shuffle([...liked, ...yuck]);
     const FULL = [3, 4, 5, 6][s.level || 0];
     const B = '#e8b77a', L = '#fff1dc', E = '#a8683a';
-    const dogSVG = `<svg viewBox="0 0 300 330" xmlns="http://www.w3.org/2000/svg">
+    const dogSVG = Art.shade(`<svg viewBox="0 0 300 330" xmlns="http://www.w3.org/2000/svg">
       <g class="tail"><path d="M200,256 Q250,240 254,186" stroke="${B}" stroke-width="20" fill="none" stroke-linecap="round"/><circle cx="254" cy="184" r="11" fill="${L}"/></g>
       <ellipse cx="150" cy="248" rx="74" ry="70" fill="${B}"/>
       <ellipse cx="150" cy="236" rx="40" ry="48" fill="${L}"/>
@@ -42,7 +42,7 @@ registerGame({
         <g class="mc"><path d="M134,164 Q142,174 150,164 Q158,174 166,164" stroke="#3b2a2a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M146,170 Q150,186 156,170 Z" fill="#ff7aa8"/></g>
         <g class="mo"><ellipse cx="150" cy="174" rx="20" ry="17" fill="#5a1e2a"/><ellipse cx="150" cy="183" rx="12" ry="7" fill="#ff7aa8"/></g>
         <ellipse cx="100" cy="152" rx="12" ry="7" fill="#ff8fab" opacity=".45"/><ellipse cx="200" cy="152" rx="12" ry="7" fill="#ff8fab" opacity=".45"/>
-      </g></svg>`;
+      </g></svg>`);
 
     root.innerHTML = `<div class="dg"><div class="dg-top">${'<i>🦴</i>'.repeat(FULL)}</div>
       <div class="dg-want"></div>

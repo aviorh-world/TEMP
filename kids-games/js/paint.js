@@ -2,7 +2,7 @@
 /* 🎨 ציור חופשי – מכחול, קשת, מדבקות, מחק, ביטול ושמירה */
 registerGame({
   hidden: true,
-  id: 'paint', name: 'ציור', emoji: '🎨', color: '#2ec4b6', say: 'ציור! ציירי מה שבא לך',
+  id: 'paint', name: 'ציור חופשי', emoji: '🎨', color: '#2ec4b6', say: 'ציור! ציירי מה שבא לך',
   levels: [
     { name: 'חופשי', emoji: '🎨' },
     { name: 'שלושה צבעים', emoji: '🖍️' },
@@ -16,11 +16,11 @@ registerGame({
       <div class="cp-bar">
         <div class="cp-pal">${PALETTE.map(([n, c], i) => `<button class="sw" data-i="${i}" style="--c:${c}" aria-label="${n}"></button>`).join('')}
           <button class="sw rbw" aria-label="קשת"></button></div>
-        <div class="pt-stk">${STICKERS.map(e => `<button class="stk">${e}</button>`).join('')}</div>
+        <div class="pt-stk">${STICKERS.map(e => `<button class="stk" data-e="${e}">${e}</button>`).join('')}</div>
         <div class="cp-tools">
           ${SIZES.map((z, i) => `<button class="tool size" data-i="${i}" aria-label="עובי"><i style="width:${8 + i * 8}px;height:${8 + i * 8}px"></i></button>`).join('')}
           <button class="tool stick" aria-label="מדבקות">⭐</button><button class="tool erase" aria-label="מחק">🧽</button>
-          <button class="tool undo" aria-label="בטל">↩️</button><button class="tool trash" aria-label="דף חדש">🗑️</button><button class="tool save" aria-label="שמור">💾</button><button class="tool done" aria-label="סיימתי">✅</button>
+          <button class="tool undo" aria-label="בטל">↩️</button><button class="tool trash" aria-label="דף חדש">🗑️</button><button class="tool done" aria-label="סיימתי">✅</button>
         </div></div></div>`;
     const stage = $('.pt-stage', root), cv = $('canvas', root), ctx = cv.getContext('2d'), pt = $('.pt', root);
     let W = 0, H = 0, DPR = 1, tool = 'pen', color = PALETTE[0][1], size = 1, sticker = '⭐', hue = 0, last = null, id = null, hist = [];
@@ -31,7 +31,7 @@ registerGame({
     function resize() {
       const prevW = cv.width, prevH = cv.height;
       const old = W ? cv.toDataURL() : null;
-      const r = stage.getBoundingClientRect(); W = Math.floor(r.width); H = Math.floor(r.height);
+      W = stage.clientWidth; H = stage.clientHeight;
       DPR = Math.min(2, window.devicePixelRatio || 1);
       cv.width = W * DPR; cv.height = H * DPR; cv.style.width = W + 'px'; cv.style.height = H + 'px';
       oldW = prevW; oldH = prevH;
@@ -58,7 +58,7 @@ registerGame({
     sizes[1].classList.add('on');
     $('.erase', root).onclick = () => { Sound.tap(); setTool('erase'); };
     $('.stick', root).onclick = () => { Sound.tap(); setTool(tool === 'sticker' ? 'pen' : 'sticker'); if (tool === 'sticker') Voice.say('מדבקות!'); };
-    $$('.stk', root).forEach(b => b.onclick = () => { Sound.pop(); sticker = b.textContent; $$('.stk', root).forEach(x => x.classList.toggle('on', x === b)); });
+    $$('.stk', root).forEach(b => b.onclick = () => { Sound.pop(); sticker = b.dataset.e; $$('.stk', root).forEach(x => x.classList.toggle('on', x === b)); });
     $$('.stk', root)[0].classList.add('on');
     setTool('pen');
 
@@ -87,14 +87,6 @@ registerGame({
       }
       celebrate({ emoji: '🎨', title: 'איזה ציור יפה!', stars: 3, again: () => App.restart() });
     };
-    $('.save', root).onclick = () => {
-      Sound.coin(); Voice.say('איזה ציור יפה!');
-      const c = center(stage); FX.burst(c.x, c.y, ['⭐', '💖', '✨'], 10, 34);
-      if (!s.starGiven) { s.starGiven = true; Stars.add(c.x, c.y, 1); }
-      const out = document.createElement('canvas'); out.width = cv.width; out.height = cv.height; out.getContext('2d').drawImage(cv, 0, 0);
-      downloadCanvas(out, 'הציור שלי');
-    };
-
     const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
     function line(a, b) {
       const w = SIZES[size] * (tool === 'erase' ? 1.8 : 1);
