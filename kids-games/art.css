@@ -302,7 +302,7 @@
 .fl-scene{background:none}
 
 /* טקסט עברי בתוך משחקים שהלוח שלהם משמאל לימין: הפיסוק בצד הנכון */
-.carpick h3,.cr-pedals span,.cr-msg,.tw-msg,.ad-msg{unicode-bidi:plaintext}
+.carpick h3,.cr-pedals span,.cr-msg,.cr-count,.tw-msg,.ad-msg,.ad-hud .lvl{unicode-bidi:plaintext}
 .carpick canvas{width:clamp(96px,23vmin,150px)}
 .picker.carpick .opt{padding:14px 10px 16px}
 /* המסעדה: מספר לא זוגי של מגשים מתחלק לשתי שורות מאוזנות */
