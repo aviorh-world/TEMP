@@ -216,38 +216,49 @@ const App = {
   }
 };
 
-/* הדמות במסך הפתיחה: אותם חלקי ציור כמו הדמות שבמשחקים (KID_PARTS ב-life.js), עם בלונים ביד */
+/* הדמות במסך הפתיחה: אותם חלקי ציור כמו הדמות שבמשחקים (KID_PARTS ב-life.js), עם בלונים ביד.
+   boy: true בן, false בת, null כשעוד לא בחרו: בת ובן יחד, נותנים יד */
 function splashKid(boy) {
-  const P = KID_PARTS, sleeve = boy ? '#63c39a' : '#bba6f7';
-  return Art.shade(`<svg class="sg" viewBox="0 0 320 400" aria-hidden="true">
-  <ellipse cx="140" cy="371" rx="66" ry="9" fill="rgba(40,70,40,.22)"/>
-  <g class="sp-balloons">
+  const P = KID_PARTS, SK = '#ffd8c4';
+  const balloons = `<g class="sp-balloons">
     <path d="M231,176 Q226,140 236,106 M231,176 Q262,150 288,128 M231,176 Q206,120 196,74" stroke="#b6a6c8" stroke-width="2" fill="none"/>
     <g class="sb sb3" data-n="4"><ellipse cx="196" cy="40" rx="26" ry="33" fill="#fff1a6"/><path d="M192,72 h8 l-4,6z" fill="#f2df7e"/><ellipse cx="186" cy="28" rx="6" ry="11" fill="#fff" opacity=".6" transform="rotate(25 186 28)"/></g>
     <g class="sb sb1" data-n="0"><ellipse cx="236" cy="64" rx="32" ry="40" fill="#ffb3c7"/><path d="M231,103 h10 l-5,7z" fill="#f59ab4"/><ellipse cx="224" cy="48" rx="7" ry="13" fill="#fff" opacity=".55" transform="rotate(25 224 48)"/></g>
     <g class="sb sb2" data-n="2"><ellipse cx="288" cy="92" rx="28" ry="35" fill="#bfe3ff"/><path d="M284,126 h9 l-4.5,7z" fill="#9fd0f5"/><ellipse cx="278" cy="78" rx="6" ry="12" fill="#fff" opacity=".55" transform="rotate(25 278 78)"/></g>
-  </g>
-  <g class="sg-body">
-    <rect x="120" y="286" width="17" height="76" rx="8.5" fill="#ffd8c4"/>
-    <rect x="144" y="286" width="17" height="76" rx="8.5" fill="#ffd8c4"/>
-    ${P.socks}${P.shoes(boy ? '#5b7bd0' : '#ff9fc0')}
-    <g class="sg-arm-r">
-      <rect x="170" y="200" width="18" height="64" rx="9" fill="#ffd8c4" transform="rotate(-120 179 206)"/>
-      <circle cx="231" cy="176" r="11" fill="#ffd8c4"/>
-    </g>
-    <path d="M132,170 h16 v26 h-16z" fill="#ffd8c4"/>
-    ${boy ? P.tee : P.dress}
+  </g>`;
+  // wave: יד שמאל מנופפת. hold: יד ימין מחזיקה את הבלונים. אחרת היד יורדת הצידה, אל היד של החבר או החברה
+  const one = (b, wave, hold) => {
+    const sleeve = b ? '#63c39a' : '#bba6f7';
+    const down = (x, deg) => `<g transform="rotate(${deg} ${x} 206)"><rect x="${x - 9}" y="204" width="18" height="60" rx="9" fill="${SK}"/><circle cx="${x}" cy="264" r="11" fill="${SK}"/></g>`;
+    return `<rect x="120" y="286" width="17" height="76" rx="8.5" fill="${SK}"/>
+    <rect x="144" y="286" width="17" height="76" rx="8.5" fill="${SK}"/>
+    ${P.socks}${P.shoes(b ? '#5b7bd0' : '#ff9fc0')}
+    ${hold ? `<g class="sg-arm-r">
+      <rect x="170" y="200" width="18" height="64" rx="9" fill="${SK}" transform="rotate(-120 179 206)"/>
+      <circle cx="231" cy="176" r="11" fill="${SK}"/>
+    </g>` : down(179, -50)}
+    ${wave ? '' : down(101, 50)}
+    <path d="M132,170 h16 v26 h-16z" fill="${SK}"/>
+    ${b ? P.tee : P.dress}
     <circle cx="170" cy="206" r="14" fill="${sleeve}"/>
-    <g class="sg-arm-l">
-      <rect x="92" y="204" width="18" height="62" rx="9" fill="#ffd8c4"/>
-      <circle cx="101" cy="266" r="11" fill="#ffd8c4"/>
+    ${wave ? `<g class="sg-arm-l">
+      <rect x="92" y="204" width="18" height="62" rx="9" fill="${SK}"/>
+      <circle cx="101" cy="266" r="11" fill="${SK}"/>
       <circle cx="101" cy="208" r="14" fill="${sleeve}"/>
-    </g>
+    </g>` : `<circle cx="110" cy="206" r="14" fill="${sleeve}"/>`}
     <g class="sg-head">
-      ${boy ? P.hairBackBoy : P.hairBackGirl}${P.face}${boy ? P.hairFrontBoy : P.hairFrontGirl}${P.brows}
+      ${b ? P.hairBackBoy : P.hairBackGirl}${P.face}${b ? P.hairFrontBoy : P.hairFrontGirl}${P.brows}
       <g class="sg-eyes">${P.eyes}</g>${P.cheeks}${P.smile}
-    </g>
-  </g>
+    </g>`;
+  };
+  const shadow = '<ellipse cx="140" cy="371" rx="66" ry="9" fill="rgba(40,70,40,.22)"/>';
+  if (boy == null) return Art.shade(`<svg class="sg pair" viewBox="0 0 490 400" aria-hidden="true">
+  ${shadow}<g transform="translate(172 0)">${shadow}${balloons}</g>
+  <g class="sg-body">${one(false, true, false)}<g transform="translate(172 0)">${one(true, false, true)}</g></g>
+</svg>`);
+  return Art.shade(`<svg class="sg" viewBox="0 0 320 400" aria-hidden="true">
+  ${shadow}${balloons}
+  <g class="sg-body">${one(boy, true, true)}</g>
 </svg>`);
 }
 
@@ -258,14 +269,20 @@ function splashKid(boy) {
   $('#title').innerHTML = [...word].map((ch, i) => ch === ' ' ? '<span class="tsp"> </span>' : `<span style="--i:${i};--c:${cs[i % cs.length]}">${ch}</span>`).join('');
 
   splashScene();
+  let going = false;
   $('#go').onclick = e => {
     e.stopPropagation();
+    if (going) return;
     Ambient.stop(0);
-    Sound.init(); Sound.chime(); Voice.say('בואי נשחק!');
-    FX.confetti(innerWidth / 2, innerHeight / 2, 24);
-    const leave = () => { $('#splash').classList.add('out'); setTimeout(startPlay, 650); };
-    // בהפעלה הראשונה שואלים ילדה או ילד מעל מסך הפתיחה, ורק אז נכנסים
-    if (Gender.chosen) leave(); else openWho(leave);
+    Sound.init(); Sound.chime();
+    const leave = () => {
+      going = true;
+      Voice.say('בואי נשחק!'); FX.confetti(innerWidth / 2, innerHeight / 2, 24);
+      $('#splash').classList.add('out'); setTimeout(() => { going = false; startPlay(); }, 650);
+    };
+    // בהפעלה הראשונה שואלים ילדה או ילד מעל מסך הפתיחה. מי שנבחר מופיע רגע לבד במסך הפתיחה, ורק אז נכנסים
+    if (Gender.chosen) leave();
+    else openWho(() => { going = true; splashScene(); $('#spKid').classList.add('hop'); setTimeout(leave, 1100); });
   };
   $$('[data-music]').forEach(b => b.onclick = e => { e.stopPropagation(); Sound.init(); Ambient.toggle(); });
   Ambient.paint();
@@ -335,13 +352,16 @@ function parentGate(onPass, onCancel = () => {}) {
   return () => close();
 }
 
-/* מסך הפתיחה: ילדה מצוירת במרכז, מנופפת ביד אחת ומחזיקה בלונים ביד השנייה.
-   נגיעה בבלון מנגנת תו, נגיעה בילדה – קפיצה קטנה, ונגיעה בכל מקום אחר – פעמון רך */
+/* מסך הפתיחה: הבת או הבן שנבחרו (או שניהם, לפני הבחירה), מנופפים ומחזיקים בלונים.
+   נגיעה בבלון מנגנת תו, נגיעה בדמות – קפיצה קטנה, ונגיעה בכל מקום אחר – פעמון רך */
 function splashScene() {
   const sp = $('#splash'), kid = $('#spKid');
   if (!sp || !kid) return;
   Scenes.set(sp, 'home');
-  kid.innerHTML = splashKid(Gender.boy);
+  // לפני הבחירה מראים בת ובן יחד ופונים לשניהם. אחרי הבחירה: רק מי שנבחר, גם בציור וגם בכתוב
+  kid.classList.toggle('duo', !Gender.chosen);
+  kid.innerHTML = splashKid(Gender.chosen ? Gender.boy : null);
+  $('#go').innerHTML = '<b>▶</b> ' + I18n.t(Gender.chosen || I18n.lang !== 'he' ? 'בואי נשחק!' : 'בואו נשחק!');
   // ברכה: עם שם רק אם מבוגר הזין שם באזור ההורים. בלי שם הברכה כללית.
   const greetEl = $('#spGreeting');
   if (greetEl) {

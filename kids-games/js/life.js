@@ -18,12 +18,12 @@ const KID_PARTS = {
   socks: `<rect x="119" y="334" width="19" height="22" rx="7" fill="#fff"/><rect x="143" y="334" width="19" height="22" rx="7" fill="#fff"/>`,
   shoes: c => `<path d="M108,366 q0,-14 18,-14 q14,0 14,12 v4 h-28 q-4,0 -4,-2z" fill="${c}"/><path d="M142,364 q0,-12 14,-12 q18,0 18,14 q0,2 -4,2 h-28z" fill="${c}"/>`,
   hairBackGirl: `<ellipse cx="72" cy="150" rx="18" ry="30" fill="${KID_HAIR}" transform="rotate(16 72 150)"/><ellipse cx="208" cy="150" rx="18" ry="30" fill="${KID_HAIR}" transform="rotate(-16 208 150)"/><circle cx="140" cy="116" r="66" fill="${KID_HAIR}"/>`,
-  hairBackBoy: `<circle cx="140" cy="112" r="62" fill="${KID_HAIR}"/>`,
+  hairBackBoy: `<path d="M74,118 Q72,56 140,50 Q208,56 206,118 Q207,132 199,140 L190,116 H90 L81,140 Q73,132 74,118Z" fill="${KID_HAIR}"/>`,
   face: `<circle cx="84" cy="130" r="10" fill="#ffd0b8"/><circle cx="196" cy="130" r="10" fill="#ffd0b8"/><circle cx="140" cy="124" r="58" fill="${KID_SKIN}"/>`,
   hairFrontGirl: `<path d="M82,112 Q86,58 140,56 Q196,58 198,112 Q182,86 156,90 Q144,76 124,92 Q102,88 82,112Z" fill="${KID_HAIR}"/>
     <g fill="#ff8fb5"><path d="M74,108 l-14,-12 l2,22z"/><path d="M74,108 l14,-12 l-2,22z"/></g><circle cx="74" cy="108" r="5" fill="#ffd36e"/>
     <g fill="#ff8fb5"><path d="M206,108 l-14,-12 l2,22z"/><path d="M206,108 l14,-12 l-2,22z"/></g><circle cx="206" cy="108" r="5" fill="#ffd36e"/>`,
-  hairFrontBoy: `<path d="M80,116 Q78,54 140,50 Q202,54 200,116 Q196,96 184,88 Q166,100 146,86 Q124,102 98,90 Q86,98 80,116Z" fill="${KID_HAIR}"/><path d="M128,54 Q136,36 154,40 Q148,46 152,56Z" fill="${KID_HAIR}"/>`,
+  hairFrontBoy: `<path d="M75,120 Q66,58 114,48 Q112,39 122,34 Q126,43 138,43 Q146,31 164,34 Q157,40 160,46 Q214,56 205,120 Q200,101 189,89 Q181,99 164,96 Q171,90 171,81 Q152,101 121,96 Q130,90 131,80 Q113,99 91,96 Q80,104 75,120Z" fill="${KID_HAIR}"/>`,
   brows: `<path d="M108,108 q10,-7 20,-1 M152,107 q10,-6 20,1" stroke="#7a4a36" stroke-width="3.5" fill="none" stroke-linecap="round"/>`,
   eyes: `<ellipse cx="118" cy="128" rx="9" ry="11" fill="#3b2f4a"/><ellipse cx="162" cy="128" rx="9" ry="11" fill="#3b2f4a"/>
     <circle cx="121" cy="123" r="3.4" fill="#fff"/><circle cx="165" cy="123" r="3.4" fill="#fff"/><circle cx="115" cy="132" r="1.6" fill="#fff"/><circle cx="159" cy="132" r="1.6" fill="#fff"/>`,

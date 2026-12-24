@@ -81,9 +81,12 @@ svg{display:block}
 .sp-stage{position:relative;z-index:2;display:flex;align-items:flex-end;justify-content:center;height:clamp(220px,46vh,500px);
   animation:spFade 1s .5s ease-out both}
 @keyframes spFade{from{opacity:0;transform:translateY(3vh)}}
-/* הילדה במרכז: מתנדנדת לאט, מנופפת ביד אחת ומחזיקה בלונים ביד השנייה */
+/* הדמות במרכז: מתנדנדת לאט, מנופפת ביד אחת ומחזיקה בלונים ביד השנייה */
 .sp-kid{height:100%;aspect-ratio:320/400;cursor:pointer;translate:6% 0}
 .sp-kid .sg{width:100%;height:100%;overflow:visible}
+/* לפני הבחירה: בת ובן יחד, ברוחב של המסך */
+.sp-kid.duo{height:auto;max-height:100%;width:min(96vw,56vh,612px);aspect-ratio:490/400;translate:0 0}
+.sp-kid.duo .sg-body{transform-origin:226px 380px}
 .sg-body{transform-box:view-box;transform-origin:140px 380px;animation:sgSway 6s ease-in-out infinite}
 .sg-head{transform-box:view-box;transform-origin:140px 180px;animation:sgTilt 7s ease-in-out infinite}
 .sg-arm-l{transform-box:view-box;transform-origin:101px 208px;transform:rotate(150deg);animation:sgWave 2.4s ease-in-out infinite}

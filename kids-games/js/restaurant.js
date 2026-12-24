@@ -10,7 +10,7 @@ registerGame({
     { name: 'שתיים', emoji: '🍔' },
     { name: 'שלוש', emoji: '🍟' },
     { name: 'ארבע', emoji: '🥤' },
-    { name: 'חמש', emoji: '👩‍🍳' }
+    { name: 'חמש', get emoji() { return Gender.boy ? '👨‍🍳' : '👩‍🍳'; } }
   ],
   mount(root, s) {
     const ANIMALS = ['🐻', '🐰', '🐼', '🦊', '🐸', '🐷', '🐨', '🐯', '🐵', '🐮', '🦁', '🐱', '🐹', '🐧'];
@@ -134,7 +134,7 @@ registerGame({
       s.later(() => { bubble.classList.add('hide'); cust.classList.add('walk', 'away'); }, 3100);
       s.later(() => {
         if (served % PER_ROUND === 0) {
-          celebrate({ emoji: '👩‍🍳', title: 'כל הכבוד, שפית!', again: () => App.restart() });
+          celebrate({ emoji: Gender.boy ? '👨‍🍳' : '👩‍🍳', title: 'כל הכבוד, שפית!', again: () => App.restart() });
         } else nextCustomer();
       }, 3900);
     }

@@ -260,9 +260,11 @@ if ('speechSynthesis' in window) { Voice.find(); speechSynthesis.onvoiceschanged
 
 
 /* ===== בן או בת: כל הטקסטים והקריינות נכתבים בלשון נקבה, ובמצב "בן" מומרים ללשון זכר ===== */
+/* ?first=1 בכתובת: מראה את מסך הפתיחה כמו בהפעלה הראשונה, לפני שבחרו. לבדיקה בלבד, הבחירה השמורה לא נמחקת */
+const savedGender = typeof location !== 'undefined' && /[?&]first=1\b/.test(location.search || '') ? '' : Store.get('gender', '');
 const Gender = {
-  boy: Store.get('gender', '') === 'boy',
-  chosen: Store.get('gender', '') === 'boy' || Store.get('gender', '') === 'girl',
+  boy: savedGender === 'boy',
+  chosen: savedGender === 'boy' || savedGender === 'girl',
   // צירופים שלמים קודם (כי "את" יכולה להיות גם מילת יחס), ואחר כך מילים בודדות
   PHRASES: [
     ['עכשיו את', 'עכשיו אתה'], ['את אלופה של', 'אתה אלוף של'], ['את אלופה', 'אתה אלוף'], ['את גאונה', 'אתה גאון'], ['את יכולה', 'אתה יכול'],
