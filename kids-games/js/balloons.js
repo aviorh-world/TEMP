@@ -90,11 +90,13 @@ registerGame({
       if (bar) { bar.style.width = count / goal * 100 + '%'; big0.textContent = `${count} / ${goal}`; }
       const big = el('div', 'bignum', count); big.style.setProperty('--c', col.c); area.appendChild(big);
       s.later(() => big.remove(), 1000);
-      Voice.say(he(count));
       if (count === goal) {
         paused = true;
-        s.later(() => celebrate({ emoji: '🎈', title: 'כל הכבוד!', say: BALLOONS.he(goal), stars: 3, again: () => App.restart() }), 1100);
-      } else if (count % 10 === 0) {   // כל עשרה – חגיגה קטנה
+        Voice.say(he(count), () => celebrate({ emoji: '🎈', title: 'כל הכבוד!', say: BALLOONS.he(goal), stars: 3, again: () => App.restart() }));
+      } else {
+        Voice.say(he(count));
+      }
+      if (count % 10 === 0 && count < goal) {   // כל עשרה – חגיגה קטנה
         FX.confetti(x, y, 40); Sound.chime(); Stars.add(x, y, 1);
       }
     }

@@ -110,7 +110,7 @@ registerGame({
       if (at >= steps.length) {
         tray.innerHTML = '';
         dots.innerHTML = steps.map(() => '<i class="on"></i>').join('');
-        s.later(() => celebrate({ emoji: '🌅', title: 'בוקר טוב!', stars: 3, again: () => App.restart() }), 1300);
+        Voice.say('בוקר טוב!', () => celebrate({ emoji: '🌅', title: 'בוקר טוב!', stars: 3, again: () => App.restart() }));
         return;
       }
       Voice.say(steps[at].name);

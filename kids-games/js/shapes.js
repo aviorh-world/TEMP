@@ -63,7 +63,7 @@ registerGame({
         praise(c.x, c.y);  // שבחים מגוונים מכל הרשימה, בלי לחזור על אותו שבח פעמיים
         Stars.add(c.x, c.y, 1);
       }, 500);
-      s.later(() => { r++; if (r < ROUNDS.length) start(); else celebrate({ emoji: '🌈', title: 'את אלופה של צורות וצבעים!', again: () => { r = 0; $$('.sh-dots i', root).forEach(i => i.classList.remove('on')); start(); } }); }, 2000);
+      s.later(() => { r++; if (r < ROUNDS.length) start(); else Voice.say('את אלופה של צורות וצבעים!', () => celebrate({ emoji: '🌈', title: 'את אלופה של צורות וצבעים!', again: () => { r = 0; $$('.sh-dots i', root).forEach(i => i.classList.remove('on')); start(); } })); }, 2000);
     }
 
     function shapeRound(n) {

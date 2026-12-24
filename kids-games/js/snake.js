@@ -114,8 +114,7 @@ registerGame({
     function win(px, py) {
       done = true; fruit = null; target = null;
       Sound.tada(); FX.confetti(px, py, 50);
-      Voice.say('הנחש גדול מספיק! ניצחת!');
-      s.later(() => celebrate({ emoji: '🐍', title: 'הנחש גדול מספיק! ניצחת!', stars: 3, again: () => App.restart() }), 2600);
+      Voice.say('הנחש גדול מספיק! ניצחת!', () => celebrate({ emoji: '🐍', title: 'הנחש גדול מספיק! ניצחת!', stars: 3, again: () => App.restart() }));
     }
 
     function step(dt) {

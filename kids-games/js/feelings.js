@@ -82,8 +82,7 @@ registerGame({
       if (window.Life) Life.setPose({ happy: 'cheer', sad: 'sad', angry: 'angry', surprised: 'oh', scared: 'sad' }[b.dataset.k] || 'cheer');
       const c = center(b); FX.burst(c.x, c.y, ['💖', '✨'], 10, 32);
       tip.textContent = f[1] + ' ' + f[4]; tip.classList.add('on');
-      Voice.say([pick(PRAISE), fem ? f[3] : f[2], f[4]]);
-      s.later(() => { round++; if (round < ROUNDS) start(); else celebrate({ emoji: '🤗', title: 'את חברה אמיתית!', stars: 3, again: () => App.restart() }); }, 3200);
+      Voice.say([pick(PRAISE), fem ? f[3] : f[2], f[4]], () => { round++; if (round < ROUNDS) start(); else celebrate({ emoji: '🤗', title: 'את חברה אמיתית!', stars: 3, again: () => App.restart() }); });
     }
     start();
   }

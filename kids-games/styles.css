@@ -531,18 +531,12 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .feed .plate::before{content:'';position:absolute;left:-14%;right:-14%;bottom:-2vh;height:5vh;border-radius:50%;background:radial-gradient(ellipse,#fff 0 55%,#e9edf5 56% 70%,#fff 71%);box-shadow:0 .6vh 0 rgba(0,0,0,.1)}
 .feed .tr-food{position:relative;transform-origin:50% 100%}
 .feed .tapme{position:absolute;top:-6vh;left:50%;transform:translateX(-50%);font-size:44px;animation:hop 1s infinite}
-.burp{position:absolute;z-index:20;left:50%;top:22%;transform:translate(-50%,-50%);padding:3vmin 6vmin;font-size:clamp(40px,11vmin,100px);color:#7b2cbf;
-  background:#ffe66d;clip-path:polygon(50% 0,61% 18%,82% 6%,79% 29%,100% 32%,85% 50%,100% 68%,79% 71%,82% 94%,61% 82%,50% 100%,39% 82%,18% 94%,21% 71%,0 68%,15% 50%,0 32%,21% 29%,18% 6%,39% 18%);
-  animation:burp 1.6s ease-out forwards;white-space:nowrap}
-@keyframes burp{0%{transform:translate(-50%,-50%) scale(0) rotate(-20deg)}15%{transform:translate(-50%,-50%) scale(1.25) rotate(6deg)}25%{transform:translate(-50%,-50%) scale(1) rotate(-3deg)}85%{opacity:1}100%{transform:translate(-50%,-80%) scale(1.1);opacity:0}}
 .animal .belly{transform-box:fill-box;transform-origin:50% 60%;transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
 .animal.full .belly{transform:scale(1.18,1.12)}
 .animal .mo{display:none}.animal.open .mo{display:inline}.animal.open .mc{display:none}
 .animal .eh{display:none}.animal.happy .eh{display:inline}.animal.happy .eo{display:none}
 .animal.chomp svg{animation:chomp .25s}
 @keyframes chomp{50%{transform:scale(1.04,.96)}}
-.animal.burping svg{animation:burpshake .6s}
-@keyframes burpshake{20%{transform:scale(1.08,.92) translateY(2%)}40%{transform:scale(.95,1.06) translateY(-3%)}70%{transform:scale(1.02,.98)}}
 
 /* ================= DOG ================= */
 .dg{position:absolute;inset:0;display:flex;flex-direction:column;background:linear-gradient(#c9ecff,#eaf8ff 55%,#a7e08e 55%,#8fd176)}

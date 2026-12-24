@@ -76,13 +76,11 @@ registerGame({
         if (!likes) {
           dog.classList.remove('open'); dog.classList.add('yuck'); Sound.wrong();
           const c = center(head()); FX.text(c.x, c.y - 80, 'איכס! 😝', '#2ec27e');
-          Voice.say(pick(DOG_YUCK));
-          s.later(() => { dog.classList.remove('yuck'); busy = false; }, 900);
+          Voice.say(pick(DOG_YUCK), () => { dog.classList.remove('yuck'); busy = false; });
         } else if (!isWanted) {
           dog.classList.remove('open'); Sound.boing();
           const c = center(head()); FX.text(c.x, c.y - 80, `לא, אני רוצה ${wanted[2]}!`, '#ff9f1c');
-          Voice.say(`לא, אני רוצה ${wanted[2]}!`);
-          s.later(() => { busy = false; }, 900);
+          Voice.say(`לא, אני רוצה ${wanted[2]}!`, () => { busy = false; });
         } else {
           Sound.munch(); dog.classList.remove('open');
           s.later(() => { dog.classList.add('open'); Sound.munch(); }, 250);
@@ -90,8 +88,7 @@ registerGame({
             dog.classList.remove('open'); dog.classList.add('happy', 'wag');
             setFull(full + 1); Sound.ding(full * 2);
             const c = center(head()); FX.burst(c.x, c.y, ['💖', '✨'], 7, 30);
-            Voice.say(pick(DOG_YUM));
-            s.later(() => { dog.classList.remove('happy', 'wag'); busy = false; if (full >= FULL) fullDog(); else pickWant(); }, 550);
+            Voice.say(pick(DOG_YUM), () => { dog.classList.remove('happy', 'wag'); busy = false; if (full >= FULL) fullDog(); else pickWant(); });
           }, 450);
         }
       }, 650);
@@ -116,17 +113,19 @@ registerGame({
 
     function fullDog() {
       mode = 'full'; busy = true;
-      Voice.say('הכלב שבע! תודה!'); Sound.chime();
-      dog.classList.add('happy', 'wag', 'jump');
-      const c = center(dog); FX.confetti(c.x, c.y, 40); Stars.add(c.x, c.y, 1);
-      s.later(() => { Sound.burp(); FX.text(c.x, c.y - 120, 'בורפ! 😅', '#9b5de5'); }, 1500);
-      s.later(() => {
-        dog.classList.remove('jump', 'happy', 'wag');
-        mode = 'fetch'; busy = false;
-        const ball = el('button', 'ballbtn', '🎾'); stageEl.appendChild(ball);
-        Voice.say('הוא רוצה לשחק! תזרקי לו את הכדור');
-        ball.onclick = () => throwBall(ball);
-      }, 2800);
+      Voice.say('הכלב שבע! תודה!', () => {
+        Sound.chime();
+        dog.classList.add('happy', 'wag', 'jump');
+        const c = center(dog); FX.confetti(c.x, c.y, 40); Stars.add(c.x, c.y, 1);
+        s.later(() => { FX.burst(c.x, c.y - 60, ['💖', '😊', '⭐'], 10, 36); }, 800);
+        s.later(() => {
+          dog.classList.remove('jump', 'happy', 'wag');
+          mode = 'fetch'; busy = false;
+          const ball = el('button', 'ballbtn', '🎾'); stageEl.appendChild(ball);
+          Voice.say('הוא רוצה לשחק! תזרקי לו את הכדור');
+          ball.onclick = () => throwBall(ball);
+        }, 1800);
+      });
     }
 
     function throwBall(ball) {
@@ -145,12 +144,13 @@ registerGame({
       s.later(() => {
         Sound.bark(); dog.classList.add('happy', 'wag');
         const c = center(dog); FX.burst(c.x, c.y, ['💖', '⭐', '🎾'], 12, 36);
-        Voice.say('הב הב! הבאתי את הכדור!');
+        Voice.say('הב הב! הבאתי את הכדור!', () => {
+          celebrate({ emoji: '🐶', title: 'הכלב מאושר!', stars: 2, again: () => {
+            $$('.mouthball', dog).forEach(e => e.remove()); dog.style.transform = ''; dog.classList.remove('happy', 'wag');
+            setFull(0); mode = 'eat'; busy = false; Voice.say('הכלב שוב רעב!');
+          } });
+        });
       }, 2500);
-      s.later(() => celebrate({ emoji: '🐶', title: 'הכלב מאושר!', stars: 2, again: () => {
-        $$('.mouthball', dog).forEach(e => e.remove()); dog.style.transform = ''; dog.classList.remove('happy', 'wag');
-        setFull(0); mode = 'eat'; busy = false; Voice.say('הכלב שוב רעב!');
-      } }), 3900);
     }
   }
 });

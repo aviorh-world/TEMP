@@ -187,8 +187,8 @@ registerGame({
             else if (left > 0) Voice.say('מתאים!');
             if (left === 0) {
               board.classList.add('done'); Sound.tada();
-              const c = center(board); FX.confetti(c.x, c.y, 70); Voice.say(['הפאזל מוכן!', pick(PRAISE)]);
-              s.later(() => celebrate({ emoji: '🧩', title: 'איזה יופי של פאזל!', stars: Math.max(1, 3 - peekStars), again: () => App.restart() }), 2200);
+              const c = center(board); FX.confetti(c.x, c.y, 70);
+              Voice.say(['הפאזל מוכן!', pick(PRAISE)], () => celebrate({ emoji: '🧩', title: 'איזה יופי של פאזל!', stars: Math.max(1, 3 - peekStars), again: () => App.restart() }));
             }
             return true;
           }

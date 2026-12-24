@@ -126,7 +126,7 @@ registerGame({
       });
       s.later(() => { bk.classList.remove('bump'); void bk.offsetWidth; bk.classList.add('bump'); FX.burst(to.x, to.y - 20, ['✨', '⭐'], 8, 30); Stars.add(to.x, to.y, 1); }, 620);
       paint();
-      if (found === goal) s.later(() => celebrate({ emoji: '🧺', title: 'כל הגרביים בזוגות!', stars: 3, again: () => App.restart() }), 1500);
+      if (found === goal) Voice.say('כל הגרביים בזוגות!', () => celebrate({ emoji: '🧺', title: 'כל הגרביים בזוגות!', stars: 3, again: () => App.restart() }));
       return true;
     }
     paint();

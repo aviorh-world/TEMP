@@ -70,7 +70,7 @@ registerGame({
         b.classList.add('win');
         s.later(() => {
           round++; Stars.add(c.x, c.y, 1);
-          if (round < ROUNDS) { Voice.say('עוד פעם!'); s.later(hideAll, 900); }
+          if (round < ROUNDS) { Voice.say('עוד פעם!', hideAll); }
           else celebrate({ emoji: '🙈', title: 'מצאת את כולם!', stars: 3, again: () => { round = 0; hideAll(); } });
         }, 2600);
       } else if (a) {
@@ -89,11 +89,9 @@ registerGame({
           if (misses >= 2) { $$('.lv-hint', scene).forEach(x => x.classList.remove('lv-hint')); const btn = $$('.hd-spot', scene).find(x => hid[+x.dataset.i] === target); if (btn) btn.classList.add('lv-hint'); }
         }, 2400);
       } else {
-        Voice.say('אין כאן אף אחד');
-        s.later(() => b.classList.remove('open'), 1300);
+        Voice.say('אין כאן אף אחד', () => b.classList.remove('open'));
       }
     }
-    Voice.say(['מחבואים! החיות מתחבאות...', 'אחת, שתיים, שלוש, מוכנה או לא, הנה אני באה!']);
-    s.later(hideAll, 1400);
+    Voice.say(['מחבואים! החיות מתחבאות...', 'אחת, שתיים, שלוש, מוכנה או לא, הנה אני באה!'], hideAll);
   }
 });

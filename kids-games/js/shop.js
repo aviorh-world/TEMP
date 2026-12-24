@@ -102,13 +102,14 @@ registerGame({
           FX.layer.appendChild(f); setTimeout(() => f.remove(), 700);
           setTimeout(() => { coins++; coinsEl.textContent = coins; Sound.coin(); coinsEl.parentNode.classList.remove('bump'); void coinsEl.offsetWidth; coinsEl.parentNode.classList.add('bump'); }, 650);
         }, k * 220);
-        Voice.say('תודה רבה! להתראות!');
+        Voice.say('תודה רבה! להתראות!', () => {
+          an.parentNode.classList.remove('enter'); an.parentNode.classList.add('bye'); served++; const c = center(an); Stars.add(c.x, c.y, 1);
+          s.later(() => {
+            if (served % PER === 0) celebrate({ emoji: '🛒', title: 'את מוכרת מצוינת!', stars: 3, again: () => App.restart() });
+            else { Voice.say('הלקוח הבא!', nextCustomer); }
+          }, 1000);
+        });
       }, 1500);
-      s.later(() => { an.parentNode.classList.remove('enter'); an.parentNode.classList.add('bye'); served++; const c = center(an); Stars.add(c.x, c.y, 1); }, 3300);
-      s.later(() => {
-        if (served % PER === 0) celebrate({ emoji: '🛒', title: 'את מוכרת מצוינת!', stars: 3, again: () => App.restart() });
-        else { Voice.say('הלקוח הבא!'); s.later(nextCustomer, 900); }
-      }, 4300);
     }
     function paintShelf() {
       $('.sp-shelf', root).innerHTML = ITEMS.map(([e], i) => `<div class="food sp-item" data-i="${i}">${e}</div>`).join('');
@@ -129,7 +130,6 @@ registerGame({
       $$('button', bar).forEach(x => x.classList.toggle('on', x === b));
       served = 0; nextCustomer();
     });
-    Voice.say('החנות פתוחה!');
-    s.later(nextCustomer, 1300);
+    Voice.say('החנות פתוחה!', nextCustomer);
   }
 });

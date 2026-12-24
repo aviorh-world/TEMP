@@ -354,8 +354,8 @@ registerGame({
       const medal = ['🥇', '🥈', '🥉'][myPlace - 1] || '🏁';
       const line = L.places[Math.min(myPlace, 4) - 1];
       Sound.tada(); const c = center(wrap); FX.confetti(c.x, c.y * .6, 70);
-      msg(`${medal} ${line}`, 3000); Voice.say(line);
-      s.later(() => celebrate({ emoji: medal, title: line, stars: myPlace <= 2 ? 3 : 2, again: carPicker }), 2600);
+      msg(`${medal} ${line}`, 3000);
+      Voice.say(line, () => celebrate({ emoji: medal, title: line, stars: myPlace <= 2 ? 3 : 2, again: carPicker }));
     }
 
     // ===== ציור =====
