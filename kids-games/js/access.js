@@ -1,7 +1,7 @@
 'use strict';
 /* משחקים פתוחים בלי רכישה. השאר נפתחים במוצר full_unlock.
    באתר (לא אפליקציה) הכול פתוח, אלא אם ההורה הדליק "תצוגת חנות" בהגדרות. */
-const FREE_GAMES = ['shapes', 'memory', 'coloring', 'dog', 'music', 'story', 'cars', 'restaurant'];
+const FREE_GAMES = ['shapes', 'memory', 'coloring', 'dog', 'story', 'cars', 'restaurant', 'letters', 'dots', 'snake'];
 /* משחק חינמי שרק חלק מהשלבים שלו פתוחים בלי רכישה: כמה שלבים ראשונים פתוחים.
    שאר השלבים נעולים עד full_unlock, באותו שער להורים כמו משחק נעול. */
 const FREE_LEVELS = { cars: 1 };
