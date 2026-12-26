@@ -169,7 +169,8 @@ registerGame({
         won = true;
         s.later(() => {
           const c = center(svg); FX.confetti(c.x, c.y, 60); Sound.tada();
-          Voice.say('איזה ציור צבעוני!', () => celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 1, slot: COLORING.PAGES.indexOf(pg), again: chooser }));
+          Voice.say('איזה ציור צבעוני!');
+          celebrate({ emoji: pg.emo, title: 'איזה ציור צבעוני!', stars: 1, slot: COLORING.PAGES.indexOf(pg), again: chooser });
         }, 400);
       }
       svg.addEventListener('pointerdown', e => {
