@@ -44,7 +44,7 @@ const Levels = {
       const stars = rec.stars[i] || 0;
       const done = rec.done[i];
       return `<button class="lv-node${paid ? ' paid' : open ? '' : ' lock'}${done ? ' done' : ''}${i === next ? ' next' : ''}" data-i="${i}" style="--i:${i}">
-        <span class="lv-n" aria-hidden="true">${i + 1}</span>${paid ? '<span class="lv-pay" aria-hidden="true">🔒</span>' : ''}
+        <span class="lv-n" aria-hidden="true">${T('שלב')} ${i + 1}</span>${paid ? '<span class="lv-pay" aria-hidden="true">🔒</span>' : ''}
         <span class="lv-em">${lv.emoji}</span>
         <b>${T(lv.name)}</b>
         <span class="lv-st" aria-hidden="true">${[1, 2, 3].map(k => `<i class="${k <= stars ? 'on' : ''}">★</i>`).join('')}</span>
