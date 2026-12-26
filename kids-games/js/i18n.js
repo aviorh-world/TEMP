@@ -931,6 +931,7 @@ const I18n = {
     ['שמלת ים', 'Sea dress', 'Vestido de mar'],
     ['שמלת ממתק', 'Candy dress', 'Vestido de dulce'],
     ['שמלת יער', 'Forest dress', 'Vestido de bosque'],
+    ['שלב', 'Level', 'Nivel'],
     ['בחרי שלב', 'Pick a level', 'Elige un nivel'],
     ['השלב הבא', 'Next level', 'Siguiente nivel'],
     ['קודם השלב הקודם', 'Finish the level before this one', 'Termina el nivel anterior'],
