@@ -421,6 +421,19 @@ function makeScope() {
   };
   s.every = (fn, ms) => { const t = setInterval(() => { if (s.alive && !s.paused) fn(); }, ms); s.timers.add(t); return t; };
   s.wait = ms => new Promise(r => s.later(r, ms));
+  /* משפט סיום: fn רץ פעם אחת כשהמשפט נגמר, וגם אם משפט אחר או הפסקה קטעו אותו.
+     Voice.say לבד לא קורא ל-done אחרי שקטעו אותו, ואז מסך הסיום לא מגיע. */
+  s.sayThen = (parts, fn) => {
+    let ran = false;
+    const go = () => {
+      if (ran || !s.alive) return;
+      if (s.paused) { s.hold.push(go); return; }
+      ran = true; fn();
+    };
+    const len = [].concat(parts).filter(Boolean).reduce((n, p) => n + 2500 + String(p).length * 120, 0);
+    Voice.say(parts, go);
+    s.later(go, Math.min(12000, len));
+  };
   s.onFrame = fn => {
     let last = performance.now();
     const loop = now => {

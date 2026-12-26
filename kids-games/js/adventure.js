@@ -256,7 +256,7 @@ registerGame({
         won = true; Sound.tada(); Store.set('advDone', Math.max(Store.get('advDone', 0), lv + 1));
         const [x, y] = scr(hero.x, hero.y - 1); FX.confetti(x, y, 80); FX.rain(['🎈', '⭐', '🍓', '🍄'], 30, 2.2);
         Stars.add(x, y, lv + 1);
-        Voice.say(['הגעת הביתה! כל הכבוד!', pick(PRAISE)], () => {
+        s.sayThen(['הגעת הביתה! כל הכבוד!', pick(PRAISE)], () => {
           celebrate({ emoji: '🏠', title: 'הגעת הביתה! כל הכבוד!', stars: 3, again: () => App.restart() });
         });
       }
