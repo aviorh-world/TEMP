@@ -1,6 +1,7 @@
 /* ElevenLabs (eleven_v3) recordings for English and Spanish, written by tools/make-voice-lang.mjs. See audio/VOICES.md */
 window.VOICE_LANG_EL = {
  "en": {
+  "Level": "el/en/02d021c607ebdb.ogg",
   "My Games": "el/en/c1141c8fbb8293.ogg",
   "Let's play!": "el/en/49c0277bda67b8.ogg",
   "All games": "el/en/0dc12531059498.ogg",
@@ -1868,6 +1869,7 @@ window.VOICE_LANG_EL = {
   "1 game": "el/en/981511c16009a2.ogg"
  },
  "es": {
+  "Nivel": "el/es/44570c41d706a3.ogg",
   "Mis juegos": "el/es/9c7f97b76afee4.ogg",
   "¡Vamos a jugar!": "el/es/352093c94210ab.ogg",
   "Todos": "el/es/163b76283096e3.ogg",
