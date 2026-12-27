@@ -92,7 +92,7 @@ registerGame({
       s.later(() => big.remove(), 1000);
       if (count === goal) {
         paused = true;
-        Voice.say(he(count), () => celebrate({ emoji: '🎈', title: 'כל הכבוד!', say: BALLOONS.he(goal), stars: 3, again: () => App.restart() }));
+        s.sayThen(he(count), () => celebrate({ emoji: '🎈', title: 'כל הכבוד!', say: BALLOONS.he(goal), stars: 3, again: () => App.restart() }));
       } else {
         Voice.say(he(count));
       }
