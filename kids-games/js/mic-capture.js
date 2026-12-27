@@ -47,10 +47,10 @@ function startRecording(callbacks, canListen = () => true, options = {}) {
   const fixedThreshold = Number.isFinite(options.threshold) ? options.threshold : .07;
   const adaptive = !!options.adaptive;
   let floor = .006, levelAt = 0;
-  let stopped = false, discarding = false, outcome = '', stream = null, raf = 0, permissionTimer = 0, contextTimer = 0, ctx = null, recorder = null;
+  let stopped = false, discarding = false, outcome = '', stream = null, raf = 0, permissionTimer = 0, contextTimer = 0, wallTimer = 0, ctx = null, recorder = null;
   let listening = false, heardSpeech = false, loudMs = 0, quietMs = 0, last = 0, activeMs = 0, speechMs = 0, resumeRequested = false;
   const chunks = [];
-  const clearTimers = () => { clearTimeout(permissionTimer); clearTimeout(contextTimer); };
+  const clearTimers = () => { clearTimeout(permissionTimer); clearTimeout(contextTimer); clearTimeout(wallTimer); };
   const release = () => {
     clearTimers();
     if (raf) cancelAnimationFrame(raf);
