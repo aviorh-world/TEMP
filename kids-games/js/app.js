@@ -408,6 +408,7 @@ function splashScene() {
       ring(e.clientX, e.clientY, b.querySelector('ellipse').getAttribute('fill'));
     } else if (e.target.closest('.sg-body')) {
       Ambient.chime(5); hop();
+      if (Gender.chosen) openWho(() => splashScene());
     } else {
       note = (note + 2) % 7; Ambient.chime(note); ring(e.clientX, e.clientY);
     }
