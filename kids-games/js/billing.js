@@ -81,7 +81,7 @@ const Billing = {
     this._readOwned(C.store);
     return this.owned;
   },
-  VERSION: '1.0.10',
+  VERSION: '1.0.11',
   _reviewTaps: 0,
   _reviewTimer: 0,
   tapVersion() {
