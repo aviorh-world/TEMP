@@ -143,7 +143,8 @@ function startRecording(callbacks, canListen = () => true, options = {}) {
         raf = requestAnimationFrame(loop);
       };
       raf = requestAnimationFrame(loop);
-      const maxWall = Math.max(maxTotalMs, maxSpeechMs) + 5000;
+      // רשת ביטחון כשהמסך ברקע. בלי maxTotalMs הזמן היה אינסוף, ו-setTimeout(Infinity) רץ מיד ועצר כל הקלטה לפני שהתחילה
+      const maxWall = (Number.isFinite(maxTotalMs) ? Math.max(maxTotalMs, maxSpeechMs) : noSoundTimeoutMs + maxSpeechMs) + 5000;
       wallTimer = setTimeout(() => { if (!stopped) endRecording(); }, maxWall);
     }).catch(error => { if (!stopped) notifyUnavailable(error); });
   } catch (error) { notifyUnavailable(error); }
