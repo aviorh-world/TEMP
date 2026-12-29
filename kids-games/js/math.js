@@ -7,7 +7,8 @@ const MATH = (() => {
     { name: 'עד 10', emoji: '🐑', max: 10, showPics: true, showNums: true },
     { name: 'רק ציורים', emoji: '🐔', max: 7, showPics: true, showNums: false },
     { name: 'מספרים', emoji: '🔢', max: 10, showPics: false, showNums: true, helpPics: true },
-    { name: 'חיסור', emoji: '➖', max: 10, showPics: true, showNums: true, sub: true }
+    { name: 'חיסור', emoji: '➖', max: 10, showPics: true, showNums: true, sub: true },
+    { name: 'עד 20', emoji: '🌟', max: 20, showPics: false, showNums: true, helpPics: true }
   ];
   function lines() {
     return [
@@ -15,7 +16,8 @@ const MATH = (() => {
       'ועוד', 'שווה', 'לחצי על החיה כדי לספור', 'ספרי את החיות',
       'מה התשובה?', 'בואי ננסה עוד אחת', 'כמעט! נסי שוב', 'סיימת! את אלופה בחשבון!',
       '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      'פחות', 'כמה נשאר?'
+      '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
+      'פחות', 'כמה נשאר?', 'עד 20'
     ];
   }
   return { ANIMALS, STAGES, lines };
@@ -46,7 +48,7 @@ registerGame({
       while (opts.size < 3) {
         let w = ans + pick([-2, -1, 1, 2]);
         if (w < 1) w = ans + randi(1, 3);
-        if (w > 12) w = ans - randi(1, 3);
+        if (w > stage.max + 2) w = ans - randi(1, 3);
         opts.add(w);
       }
       return shuffle([...opts]);
@@ -69,10 +71,13 @@ registerGame({
       // הצגת הקבוצות
       html += '<div class="mt-groups">';
       if (stage.showPics) {
-        html += `<div class="mt-grp">${animalRow(q.a, 'mt-a')}</div>`;
-        html += `<div class="mt-plus">${q.sub ? '➖' : '➕'}</div>`;
-        if (!q.sub) html += `<div class="mt-grp">${animalRow(q.b, 'mt-b')}</div>`;
-        else html += `<div class="mt-grp mt-sub-hint">${animalRow(q.b, 'mt-b mt-cross')}</div>`;
+        if (q.sub) {
+          html += `<div class="mt-grp">${Array.from({ length: q.a }, (_, i) => `<span class="mt-ani${i >= q.a - q.b ? ' mt-x' : ''}" data-i="${i}">${animal}</span>`).join('')}</div>`;
+        } else {
+          html += `<div class="mt-grp">${animalRow(q.a, 'mt-a')}</div>`;
+          html += `<div class="mt-plus">➕</div>`;
+          html += `<div class="mt-grp">${animalRow(q.b, 'mt-b')}</div>`;
+        }
       }
       if (stage.showNums) {
         html += `<div class="mt-eq">`;
@@ -99,7 +104,7 @@ registerGame({
       html += '<div class="mt-opts">';
       opts.forEach(o => {
         let label = `<b>${o}</b>`;
-        if (stage.showPics) {
+        if (stage.showPics && o <= 6) {
           label = `<span class="mt-opt-pics">${animal.repeat(o)}</span>${label}`;
         }
         html += `<button class="mt-opt" data-v="${o}">${label}</button>`;
@@ -128,7 +133,7 @@ registerGame({
       $$('.mt-ani', root).forEach(a => {
         a.onclick = () => {
           if (a.classList.contains('counted')) return;
-          if (a.closest('.mt-cross')) return;
+          if (a.classList.contains('mt-x')) return;
           counted++;
           a.classList.add('counted');
           Sound.pop();
@@ -170,7 +175,7 @@ registerGame({
             }
             const pics = $('.mt-help-pics', root);
             if (pics) pics.hidden = false;
-            const anis = $$('.mt-ani', root).filter(a => (a.offsetParent !== null || !a.closest('[hidden]')) && (!q.sub || !a.closest('.mt-cross')));
+            const anis = $$('.mt-ani', root).filter(a => (a.offsetParent !== null || !a.closest('[hidden]')) && !a.classList.contains('mt-x'));
             if (!anis.length) {
               const opWord = q.sub ? 'פחות' : 'ועוד';
               Voice.say(['כמעט! נסי שוב', String(q.a), opWord, String(q.b), 'מה התשובה?']);

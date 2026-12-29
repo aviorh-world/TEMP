@@ -24,7 +24,7 @@ const cars = { id: 'cars', levels: [{}, {}, {}, {}] };
 test('free games: balloons and hide out, cars and restaurant in', () => {
   const { run } = load();
   assert.deepEqual([...run('FREE_GAMES')].sort(),
-    ['cars', 'coloring', 'dog', 'dots', 'echo', 'letters', 'memory', 'restaurant', 'shapes', 'snake', 'story']);
+    ['cars', 'coloring', 'dog', 'dots', 'echo', 'letters', 'math', 'memory', 'restaurant', 'shapes', 'snake', 'story']);
   for (const id of ['balloons', 'hide']) assert.equal(run(`Access.canPlay('${id}')`), false, id);
   for (const id of ['cars', 'restaurant', 'memory']) assert.equal(run(`Access.canPlay('${id}')`), true, id);
 });
