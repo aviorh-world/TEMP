@@ -1423,6 +1423,21 @@ html[dir="ltr"] .dog.run{transform:translateX(-120vw)}
 .hd-spot.open .hd-cover{filter:drop-shadow(0 10px 6px rgba(0,0,0,.12))}
 @keyframes hdRustle{0%,82%,100%{transform:rotate(0)}86%{transform:rotate(-4deg) scale(1.02)}90%{transform:rotate(4deg)}94%{transform:rotate(-2deg)}}
 @media (prefers-reduced-motion:reduce){.hd-cover{animation:none !important}}
+.hd-found{display:flex;gap:4px;justify-content:center;flex-wrap:wrap;min-height:28px}
+.hd-found-em{font-size:clamp(20px,4vmin,32px);animation:hdFoundPop .4s ease-out backwards;animation-delay:calc(var(--i) * .08s)}
+@keyframes hdFoundPop{from{transform:scale(0) rotate(-30deg);opacity:0}to{transform:scale(1) rotate(0);opacity:1}}
+.hd-countdown{position:absolute;inset:0;display:grid;place-items:center;z-index:10;background:rgba(0,0,0,.2);border-radius:16px}
+.hd-cd-num{font-size:clamp(60px,20vmin,140px);animation:hdCdPop .5s ease-out}
+@keyframes hdCdPop{from{transform:scale(2.5);opacity:0}to{transform:scale(1);opacity:1}}
+.hd-empty-bounce{animation:hdBounce .35s ease}
+@keyframes hdBounce{0%,100%{transform:translate(-50%,-50%) scale(1)}50%{transform:translate(-50%,-50%) scale(.85)}}
+.hd-shake{animation:hdShake .4s ease}
+@keyframes hdShake{0%,100%{transform:translate(-50%,-50%)}25%{transform:translate(calc(-50% + 4px),-50%)}75%{transform:translate(calc(-50% - 4px),-50%)}}
+.hd-prog{font-size:clamp(16px,3vmin,24px);color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.3);font-weight:bold}
+.hd-spot.hd-wiggle .hd-cover{animation:hdRustle 2.6s ease-in-out infinite;animation-delay:var(--wd)}
+.hd-shuffle .hd-spot{transition:left .5s ease,top .5s ease}
+.hd-spot.peek .hd-cover{transform:translate(30%,-10%) rotate(12deg) scale(.9);transition:.25s}
+.hd-spot.peek .hd-an{opacity:.8;transform:translateY(-30%) scale(.8);transition:.25s}
 
 /* מסדרים את החדר: חדר עם עומק (קיר, חלון, שטיח ורצפת עץ), וחפץ שעף אל המיכל */
 .td{background:
