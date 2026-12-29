@@ -2,9 +2,9 @@
 /* קבוצות בתפריט. משחק חדש: מוסיפים את ה-id שלו לאחת הרשימות. */
 const CATS = [
   { id: 'all', emoji: '✨', label: 'הכול' },
-  { id: 'pretend', emoji: '🧸', label: 'דמיון', ids: ['restaurant', 'shop', 'treats', 'salad', 'dog', 'doctor', 'tidy', 'princess', 'feelings', 'myday', 'echo'] },
-  { id: 'move', emoji: '🏎️', label: 'תנועה', ids: ['cars', 'tower', 'adventure', 'snake', 'maze', 'balloons'] },
-  { id: 'think', emoji: '🧠', label: 'חשיבה', ids: ['memory', 'shapes', 'simon', 'diff', 'hide', 'puzzle', 'dots', 'letters', 'math', 'speak', 'sentence', 'fishing'] },
+  { id: 'pretend', emoji: '🧸', label: 'דמיון', ids: ['restaurant', 'shop', 'treats', 'salad', 'dog', 'doctor', 'tidy', 'princess', 'echo'] },
+  { id: 'move', emoji: '🏎️', label: 'תנועה', ids: ['cars', 'tower', 'adventure', 'snake', 'maze', 'balloons', 'airplane'] },
+  { id: 'think', emoji: '🧠', label: 'חשיבה', ids: ['memory', 'shapes', 'simon', 'diff', 'hide', 'puzzle', 'dots', 'letters', 'math', 'sentence', 'fishing'] },
   { id: 'make', emoji: '🎨', label: 'יצירה', ids: ['coloring', 'music', 'story', 'laundry'] }
 ];
 

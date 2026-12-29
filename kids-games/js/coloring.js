@@ -91,6 +91,325 @@ const COLORING = (() => {
       ${cloud(10, 300, 1.15)}${cloud(268, 300, 1.15)}
       ${heart(200, 360, 1.6)}${heart(60, 80, 1.2)}${heart(130, 40, .9)}
       <path class="r" d="M0,400 V370 Q100,350 200,385 T400,370 V400Z"/>` },
+    { id: 'dinosaur', name: 'דינוזאור', emo: '🦕', svg: `
+      ${sun(60, 60, 28)}${cloud(280, 55, .9)}
+      <path class="r" d="M0,340 Q200,310 400,340 V400 H0Z"/>
+      <ellipse class="r" cx="200" cy="260" rx="80" ry="55"/>
+      <circle class="r" cx="230" cy="190" r="42"/>
+      <path class="r" d="M252,210 L290,195 L275,215 Z"/>
+      ${eye(220, 183, 5)}
+      <path class="ln" d="M262,205 Q268,212 262,218"/>
+      <path class="r" d="M128,250 L105,310 L130,310 L140,260Z"/>
+      <path class="r" d="M240,260 L255,310 L280,310 L260,250Z"/>
+      <path class="r" d="M118,230 L85,210 L90,230Z"/>
+      <path class="r" d="M118,250 L80,250 L85,265Z"/>
+      <path class="r" d="M275,255 Q320,290 310,330 L290,330 Q285,290 260,260Z"/>
+      <path class="r" d="M210,195 Q195,155 215,140 Q230,152 232,172"/>
+      <path class="r" d="M235,185 Q230,145 250,135 Q260,150 255,175"/>
+      <ellipse class="r" cx="200" cy="250" rx="40" ry="20"/>
+      ${heart(340, 120, 1.2)}` },
+    { id: 'rocket', name: 'טיל', emo: '🚀', svg: `
+      <circle class="r" cx="80" cy="80" r="18"/><circle class="r" cx="60" cy="60" r="8"/><circle class="r" cx="45" cy="90" r="6"/>
+      <circle class="r" cx="340" cy="100" r="12"/><circle class="r" cx="370" cy="60" r="7"/>
+      <path class="r" d="M175,70 Q200,30 225,70 L225,280 L175,280Z"/>
+      <circle class="r" cx="200" cy="140" r="22"/>
+      <circle class="r" cx="200" cy="140" r="12"/>
+      <circle class="r" cx="200" cy="200" r="12"/>
+      <path class="r" d="M175,230 L140,300 L175,280Z"/>
+      <path class="r" d="M225,230 L260,300 L225,280Z"/>
+      <path class="r" d="M180,280 L200,340 L220,280Z"/>
+      <path class="r" d="M185,340 Q200,380 215,340 L210,355 Q200,375 190,355Z"/>
+      ${heart(80, 300, 1)}${heart(320, 280, 1.1)}` },
+    { id: 'turtle', name: 'צב', emo: '🐢', svg: `
+      ${sun(340, 65, 30)}${cloud(60, 50, .9)}
+      <path class="r" d="M0,320 Q200,290 400,320 V400 H0Z"/>
+      <path class="r" d="M110,250 Q200,120 290,250 Q200,290 110,250Z"/>
+      <path class="r" d="M145,210 Q200,165 255,210 Q200,230 145,210Z"/>
+      <path class="r" d="M170,240 Q200,220 230,240 Q200,250 170,240Z"/>
+      <circle class="r" cx="200" cy="210" r="18"/>
+      <circle class="r" cx="310" cy="240" r="28"/>
+      ${eye(302, 232, 4)}${eye(318, 232, 4)}
+      <path class="ln" d="M305,250 Q310,256 315,250"/>
+      <path class="r" d="M110,255 L90,290 L115,285Z"/>
+      <path class="r" d="M290,255 L310,290 L285,285Z"/>
+      <path class="r" d="M140,270 L125,310 L150,305Z"/>
+      <path class="r" d="M260,270 L275,310 L250,305Z"/>
+      <path class="r" d="M330,250 Q365,260 350,290 L340,280 Q345,260 325,255Z"/>
+      ${heart(50, 160, 1)}` },
+    { id: 'elephant', name: 'פיל', emo: '🐘', svg: `
+      ${cloud(60, 50, .8)}${cloud(300, 70, .7)}
+      <path class="r" d="M0,340 Q200,315 400,340 V400 H0Z"/>
+      <ellipse class="r" cx="210" cy="240" rx="100" ry="70"/>
+      <circle class="r" cx="280" cy="180" r="55"/>
+      <path class="r" d="M260,160 L240,130 Q250,120 265,125 L260,160Z"/>
+      <path class="r" d="M310,165 L340,138 Q350,130 345,145 L310,165Z"/>
+      ${eye(268, 172, 5)}
+      <path class="r" d="M302,195 Q320,220 310,260 Q300,290 285,310 L275,305 Q290,270 290,250 Q295,220 282,200Z"/>
+      <ellipse class="r" cx="280" cy="175" rx="10" ry="6"/>
+      <path class="r" d="M145,280 L135,340 L155,340 L160,280Z"/>
+      <path class="r" d="M200,285 L195,340 L215,340 L215,285Z"/>
+      <path class="r" d="M250,280 L250,340 L270,340 L265,280Z"/>
+      <path class="r" d="M110,230 Q90,240 100,260 L115,250Z"/>
+      ${heart(60, 150, 1.3)}${heart(350, 300, 1)}` },
+    { id: 'owl', name: 'ינשוף', emo: '🦉', svg: `
+      <circle class="r" cx="80" cy="60" r="14"/><circle class="r" cx="55" cy="40" r="6"/><circle class="r" cx="340" cy="50" r="10"/>
+      <path class="r" d="M180,350 L180,250 L195,250 L195,350Z"/>
+      <path class="r" d="M205,350 L205,250 L220,250 L220,350Z"/>
+      <circle class="r" cx="200" cy="350" r="30"/>
+      <path class="r" d="M160,360 L200,350 L200,380Z"/>
+      <path class="r" d="M240,360 L200,350 L200,380Z"/>
+      <ellipse class="r" cx="200" cy="195" rx="68" ry="80"/>
+      <ellipse class="r" cx="200" cy="210" rx="40" ry="30"/>
+      <circle class="r" cx="175" cy="175" r="25"/>
+      <circle class="r" cx="225" cy="175" r="25"/>
+      <circle class="r" cx="175" cy="175" r="13"/>
+      <circle class="r" cx="225" cy="175" r="13"/>
+      ${eye(175, 175, 6)}${eye(225, 175, 6)}
+      <path class="r" d="M193,200 L200,215 L207,200Z"/>
+      <path class="r" d="M200,118 L185,135 Q200,128 215,135Z"/>
+      <path class="r" d="M136,170 L110,160 L130,180Z"/>
+      <path class="r" d="M264,170 L290,160 L270,180Z"/>
+      ${heart(80, 300, 1)}${heart(330, 280, .9)}` },
+    { id: 'teddy', name: 'דובי', emo: '🧸', svg: `
+      ${heart(50, 60, 1.3)}${heart(340, 80, 1)}
+      <circle class="r" cx="155" cy="115" r="28"/>
+      <circle class="r" cx="245" cy="115" r="28"/>
+      <circle class="r" cx="155" cy="115" r="14"/>
+      <circle class="r" cx="245" cy="115" r="14"/>
+      <circle class="r" cx="200" cy="155" r="55"/>
+      <ellipse class="r" cx="200" cy="170" rx="30" ry="20"/>
+      ${eye(180, 145, 5)}${eye(220, 145, 5)}
+      <ellipse class="fix" cx="200" cy="162" rx="8" ry="6"/>
+      <path class="ln" d="M192,175 Q200,183 208,175"/>
+      <ellipse class="r" cx="200" cy="280" rx="70" ry="68"/>
+      <ellipse class="r" cx="200" cy="290" rx="40" ry="25"/>
+      <path class="r" d="M133,250 L100,220 Q90,240 108,265Z"/>
+      <path class="r" d="M267,250 L300,220 Q310,240 292,265Z"/>
+      <path class="r" d="M155,330 L140,370 L170,370Z"/>
+      <path class="r" d="M245,330 L230,370 L260,370Z"/>
+      <path class="r" d="M175,250 L200,230 L225,250 L200,270Z"/>` },
+    { id: 'cupcake', name: 'קאפקייק', emo: '🧁', svg: `
+      ${heart(50, 60, 1.2)}${heart(340, 50, 1)}${heart(60, 320, .9)}
+      <path class="r" d="M120,220 L140,360 L260,360 L280,220Z"/>
+      <path class="ln" d="M140,250 L258,250 M148,290 L252,290 M156,330 L246,330"/>
+      <path class="r" d="M108,210 Q130,170 160,195 Q180,165 200,190 Q220,165 240,195 Q270,170 292,210Z"/>
+      <circle class="r" cx="200" cy="165" r="18"/>
+      <circle class="r" cx="160" cy="180" r="10"/>
+      <circle class="r" cx="240" cy="180" r="10"/>
+      <circle class="r" cx="130" cy="195" r="8"/>
+      <circle class="r" cx="270" cy="195" r="8"/>
+      <path class="r" d="M195,165 L200,110 L205,165Z"/>
+      <path class="r" d="M195,110 Q200,90 205,110 Q210,100 215,115 Q200,105 185,115 Q190,100 195,110Z"/>
+      <circle class="r" cx="175" cy="230" r="6"/>
+      <circle class="r" cx="225" cy="250" r="6"/>
+      <circle class="r" cx="195" cy="270" r="6"/>
+      <circle class="r" cx="215" cy="310" r="6"/>` },
+    { id: 'ladybug', name: 'חיפושית', emo: '🐞', svg: `
+      ${sun(340, 55, 28)}${cloud(60, 60, .8)}
+      <path class="r" d="M0,320 Q200,290 400,320 V400 H0Z"/>
+      <circle class="r" cx="200" cy="220" r="90"/>
+      <path class="ln" d="M200,130 L200,310"/>
+      <circle class="r" cx="200" cy="135" r="35"/>
+      ${eye(188, 128, 5)}${eye(212, 128, 5)}
+      <path class="ln" d="M192,148 Q200,155 208,148"/>
+      <path class="ln" d="M182,105 Q170,70 160,55"/><circle class="r" cx="158" cy="52" r="8"/>
+      <path class="ln" d="M218,105 Q230,70 240,55"/><circle class="r" cx="242" cy="52" r="8"/>
+      <circle class="r" cx="160" cy="190" r="16"/>
+      <circle class="r" cx="240" cy="190" r="16"/>
+      <circle class="r" cx="175" cy="250" r="14"/>
+      <circle class="r" cx="225" cy="250" r="14"/>
+      <circle class="r" cx="200" cy="280" r="12"/>
+      <ellipse class="r" cx="140" cy="295" rx="12" ry="6" transform="rotate(20 140 295)"/>
+      <ellipse class="r" cx="260" cy="295" rx="12" ry="6" transform="rotate(-20 260 295)"/>
+      <ellipse class="r" cx="130" cy="260" rx="12" ry="6" transform="rotate(40 130 260)"/>
+      <ellipse class="r" cx="270" cy="260" rx="12" ry="6" transform="rotate(-40 270 260)"/>
+      ${heart(60, 350, 1)}` },
+    { id: 'lion', name: 'אריה', emo: '🦁', svg: `
+      ${sun(55, 55, 25)}
+      <path class="r" d="M0,330 Q200,300 400,330 V400 H0Z"/>
+      <circle class="r" cx="200" cy="200" r="90"/>
+      <circle class="r" cx="200" cy="200" r="60"/>
+      ${eye(182, 185, 5)}${eye(218, 185, 5)}
+      <path class="r" d="M193,200 L200,210 L207,200Z"/>
+      <path class="ln" d="M192,218 Q200,226 208,218"/>
+      <path class="ln" d="M170,202 L135,195 M170,210 L136,215 M230,202 L265,195 M230,210 L264,215"/>
+      <path class="r" d="M200,118 L190,100 L210,100Z"/>
+      <path class="r" d="M148,145 L130,130 L145,155Z"/>
+      <path class="r" d="M252,145 L270,130 L255,155Z"/>
+      <ellipse class="r" cx="200" cy="310" rx="55" ry="40"/>
+      <path class="r" d="M160,330 L150,370 L175,365Z"/>
+      <path class="r" d="M240,330 L250,370 L225,365Z"/>
+      <path class="r" d="M250,300 Q300,310 290,340 L270,330 Q275,310 250,308Z"/>
+      ${heart(330, 110, 1.2)}${heart(60, 320, .9)}` },
+    { id: 'airplane2', name: 'מטוס', emo: '✈️', svg: `
+      ${sun(55, 55, 28)}${cloud(300, 50, 1)}${cloud(50, 120, .7)}
+      <path class="r" d="M60,220 Q180,200 300,195 L340,195 Q370,195 370,210 Q370,225 340,225 L300,225 Q180,235 60,250Z"/>
+      <path class="r" d="M290,195 Q300,160 310,180 L310,195Z"/>
+      <circle class="r" cx="130" cy="218" r="16"/>
+      <circle class="r" cx="170" cy="216" r="12"/>
+      <circle class="r" cx="210" cy="213" r="12"/>
+      <circle class="r" cx="250" cy="211" r="10"/>
+      ${eye(342, 208, 4)}
+      <path class="r" d="M180,200 L140,135 L200,195Z"/>
+      <path class="r" d="M180,235 L140,300 L200,228Z"/>
+      <path class="r" d="M60,220 L35,195 L40,215Z"/>
+      <path class="r" d="M60,250 L35,275 L40,255Z"/>
+      <path class="r" d="M60,232 L25,232 L60,240Z"/>
+      ${heart(340, 300, 1.2)}` },
+    { id: 'whale', name: 'לווייתן', emo: '🐋', svg: `
+      ${cloud(60, 50, .9)}${cloud(300, 40, .7)}
+      <path class="r" d="M50,210 Q70,120 200,120 Q350,120 360,210 Q350,300 200,300 Q70,300 50,210Z"/>
+      <ellipse class="r" cx="200" cy="230" rx="80" ry="30"/>
+      ${eye(130, 190, 7)}
+      <path class="ln" d="M170,230 Q185,245 200,230"/>
+      <path class="r" d="M50,210 L10,170 L10,250Z"/>
+      <path class="r" d="M200,120 Q200,80 220,70 Q230,100 215,120"/>
+      <path class="r" d="M180,120 Q175,85 160,78 Q155,105 170,120"/>
+      <circle class="r" cx="150" cy="85" r="12"/><circle class="r" cx="175" cy="65" r="8"/><circle class="r" cx="130" cy="70" r="6"/>
+      <path class="r" d="M0,320 Q200,290 400,320 V400 H0Z"/>
+      ${heart(340, 150, 1.1)}${heart(60, 320, 1)}` },
+    { id: 'unicorn', name: 'חד קרן', emo: '🦄', svg: `
+      ${cloud(300, 40, .9)}
+      <circle class="r" cx="80" cy="60" r="14"/><circle class="r" cx="55" cy="40" r="7"/><circle class="r" cx="340" cy="80" r="10"/>
+      <path class="r" d="M0,340 Q200,310 400,340 V400 H0Z"/>
+      <ellipse class="r" cx="200" cy="250" rx="80" ry="55"/>
+      <circle class="r" cx="265" cy="185" r="45"/>
+      ${eye(255, 180, 5)}
+      <path class="ln" d="M272,200 Q280,206 285,200"/>
+      <path class="r" d="M260,145 L270,90 L280,145Z"/>
+      <path class="r" d="M290,160 L320,145 L310,165 L340,155 L315,172Z"/>
+      <path class="r" d="M235,170 Q220,152 230,138 L245,160Z"/>
+      <path class="r" d="M133,235 L118,320 L142,315 L148,240Z"/>
+      <path class="r" d="M228,270 L222,320 L248,320 L245,265Z"/>
+      <path class="r" d="M260,265 L262,320 L285,320 L278,260Z"/>
+      <path class="r" d="M118,230 Q95,240 100,260 L115,248Z"/>
+      ${heart(50, 150, 1.3)}${heart(340, 300, 1)}` },
+    { id: 'snail', name: 'חילזון', emo: '🐌', svg: `
+      ${sun(340, 55, 28)}
+      <path class="r" d="M0,310 Q200,280 400,310 V400 H0Z"/>
+      <path class="r" d="M60,290 Q120,275 220,280 L220,310 Q120,305 60,315Z"/>
+      <circle class="r" cx="230" cy="240" r="60"/>
+      <circle class="r" cx="230" cy="240" r="38"/>
+      <circle class="r" cx="230" cy="240" r="18"/>
+      <circle class="r" cx="80" cy="275" r="22"/>
+      ${eye(72, 268, 4)}${eye(88, 268, 4)}
+      <path class="ln" d="M76,284 Q80,290 84,284"/>
+      <path class="ln" d="M70,255 Q62,220 55,210"/><circle class="r" cx="53" cy="207" r="7"/>
+      <path class="ln" d="M90,255 Q98,225 105,215"/><circle class="r" cx="107" cy="212" r="7"/>
+      ${heart(60, 100, 1.2)}${heart(330, 300, 1)}
+      <circle class="r" cx="100" cy="345" r="8"/><circle class="r" cx="300" cy="350" r="8"/><circle class="r" cx="350" cy="370" r="6"/>` },
+    { id: 'penguin', name: 'פינגווין', emo: '🐧', svg: `
+      ${cloud(60, 50, .8)}${cloud(290, 60, .7)}
+      <rect class="r" x="0" y="310" width="400" height="90"/>
+      <ellipse class="r" cx="200" cy="230" rx="70" ry="90"/>
+      <ellipse class="r" cx="200" cy="250" rx="42" ry="55"/>
+      <circle class="r" cx="200" cy="150" r="45"/>
+      ${eye(185, 142, 5)}${eye(215, 142, 5)}
+      <path class="r" d="M193,160 L200,175 L207,160Z"/>
+      <path class="r" d="M130,210 L105,270 L135,255Z"/>
+      <path class="r" d="M270,210 L295,270 L265,255Z"/>
+      <path class="r" d="M170,312 L155,340 L190,340Z"/>
+      <path class="r" d="M230,312 L215,340 L250,340Z"/>
+      <path class="r" d="M200,110 Q195,95 185,100 L190,112Z"/>
+      <path class="r" d="M200,110 Q205,95 215,100 L210,112Z"/>
+      ${heart(50, 160, 1.1)}${heart(340, 180, 1)}` },
+    { id: 'crown', name: 'כתר', emo: '👑', svg: `
+      <circle class="r" cx="80" cy="60" r="14"/><circle class="r" cx="55" cy="40" r="6"/><circle class="r" cx="340" cy="50" r="10"/><circle class="r" cx="365" cy="75" r="7"/>
+      <path class="r" d="M80,200 L80,320 L320,320 L320,200 L270,260 L200,180 L130,260Z"/>
+      <rect class="r" x="80" y="310" width="240" height="30" rx="5"/>
+      <circle class="r" cx="130" cy="195" r="14"/>
+      <circle class="r" cx="200" cy="175" r="16"/>
+      <circle class="r" cx="270" cy="195" r="14"/>
+      <circle class="r" cx="130" cy="280" r="10"/>
+      <circle class="r" cx="200" cy="280" r="12"/>
+      <circle class="r" cx="270" cy="280" r="10"/>
+      <rect class="r" x="155" y="295" width="12" height="12" rx="2"/>
+      <rect class="r" x="233" y="295" width="12" height="12" rx="2"/>
+      ${heart(50, 350, 1.3)}${heart(340, 340, 1.1)}
+      <path class="r" d="M0,370 Q200,345 400,370 V400 H0Z"/>` },
+    { id: 'robot', name: 'רובוט', emo: '🤖', svg: `
+      <circle class="r" cx="80" cy="55" r="12"/><circle class="r" cx="55" cy="38" r="6"/><circle class="r" cx="340" cy="60" r="10"/>
+      <rect class="r" x="150" y="90" width="100" height="85" rx="12"/>
+      <rect class="r" x="185" y="60" width="30" height="35" rx="8"/>
+      <circle class="r" cx="200" cy="52" r="12"/>
+      <rect class="r" x="168" y="108" width="22" height="22" rx="4"/>
+      <rect class="r" x="210" y="108" width="22" height="22" rx="4"/>
+      ${eye(179, 118, 5)}${eye(221, 118, 5)}
+      <rect class="r" x="182" y="145" width="36" height="12" rx="4"/>
+      <rect class="r" x="155" y="190" width="90" height="100" rx="8"/>
+      <rect class="r" x="175" y="210" width="50" height="30" rx="5"/>
+      <circle class="r" cx="190" cy="260" r="8"/>
+      <circle class="r" cx="210" cy="260" r="8"/>
+      <rect class="r" x="130" y="200" width="25" height="60" rx="6"/>
+      <rect class="r" x="245" y="200" width="25" height="60" rx="6"/>
+      <rect class="r" x="165" y="290" width="28" height="50" rx="6"/>
+      <rect class="r" x="207" y="290" width="28" height="50" rx="6"/>
+      <rect class="r" x="160" y="335" width="38" height="14" rx="4"/>
+      <rect class="r" x="202" y="335" width="38" height="14" rx="4"/>
+      ${heart(60, 320, 1)}` },
+    { id: 'hotair', name: 'כדור פורח', emo: '🎈', svg: `
+      ${sun(55, 55, 25)}${cloud(300, 60, .9)}
+      <path class="r" d="M0,340 Q200,310 400,340 V400 H0Z"/>
+      <path class="r" d="M120,160 Q120,40 200,40 Q280,40 280,160 Q280,220 200,250 Q120,220 120,160Z"/>
+      <path class="r" d="M200,40 Q200,80 160,120 Q120,160 120,160 L200,250 Q120,220 120,160Z"/>
+      <path class="r" d="M200,40 Q200,80 240,120 Q280,160 280,160 L200,250 Q280,220 280,160Z"/>
+      <path class="ln" d="M165,250 L175,285 M235,250 L225,285"/>
+      <rect class="r" x="170" y="280" width="60" height="45" rx="5"/>
+      <path class="ln" d="M175,295 H225"/>
+      ${heart(60, 290, 1)}${heart(340, 280, .9)}` },
+    { id: 'tree2', name: 'עץ', emo: '🌳', svg: `
+      ${sun(340, 55, 28)}${cloud(80, 50, .9)}
+      <path class="r" d="M0,310 Q200,280 400,310 V400 H0Z"/>
+      <rect class="r" x="178" y="230" width="44" height="100" rx="6"/>
+      <circle class="r" cx="200" cy="160" r="65"/>
+      <circle class="r" cx="150" cy="190" r="45"/>
+      <circle class="r" cx="250" cy="190" r="45"/>
+      <circle class="r" cx="175" cy="130" r="40"/>
+      <circle class="r" cx="225" cy="130" r="40"/>
+      <circle class="r" cx="90" cy="340" r="15"/>
+      <circle class="r" cx="80" cy="360" r="10"/>
+      <circle class="r" cx="320" cy="345" r="12"/>
+      <circle class="r" cx="340" cy="365" r="8"/>
+      ${petals(90, 340, 15, 8, 14, 5)}<circle class="r" cx="90" cy="340" r="6"/>
+      ${petals(330, 350, 12, 7, 12, 5)}<circle class="r" cx="330" cy="350" r="5"/>
+      ${heart(55, 100, 1.2)}` },
+    { id: 'train', name: 'רכבת', emo: '🚂', svg: `
+      ${sun(60, 55, 28)}${cloud(280, 50, .9)}
+      <rect class="r" x="0" y="310" width="400" height="30"/>
+      <path class="ln" d="M20,330 H380"/>
+      <rect class="r" x="20" y="210" width="130" height="100" rx="8"/>
+      <rect class="r" x="30" y="160" width="80" height="55" rx="8"/>
+      <rect class="r" x="45" y="175" width="50" height="30" rx="4"/>
+      <circle class="r" cx="40" cy="130" r="30"/>
+      <rect class="r" x="34" y="100" width="12" height="35"/>
+      <circle class="r" cx="55" cy="310" r="22"/>
+      <circle class="r" cx="55" cy="310" r="10"/>
+      <circle class="r" cx="115" cy="310" r="22"/>
+      <circle class="r" cx="115" cy="310" r="10"/>
+      <rect class="r" x="175" y="230" width="90" height="80" rx="6"/>
+      <rect class="r" x="185" y="245" width="30" height="30" rx="4"/>
+      <rect class="r" x="225" y="245" width="30" height="30" rx="4"/>
+      <circle class="r" cx="220" cy="310" r="20"/>
+      <circle class="r" cx="220" cy="310" r="8"/>
+      <rect class="r" x="290" y="230" width="90" height="80" rx="6"/>
+      <rect class="r" x="300" y="245" width="30" height="30" rx="4"/>
+      <rect class="r" x="340" y="245" width="30" height="30" rx="4"/>
+      <circle class="r" cx="335" cy="310" r="20"/>
+      <circle class="r" cx="335" cy="310" r="8"/>
+      <path class="ln" d="M150,260 H175 M265,260 H290"/>` },
+    { id: 'dolphin', name: 'דולפין', emo: '🐬', svg: `
+      ${sun(340, 55, 28)}${cloud(80, 50, .9)}
+      <path class="r" d="M0,280 Q100,260 200,270 Q300,260 400,280 V400 H0Z"/>
+      <path class="r" d="M100,220 Q140,140 220,150 Q300,160 310,220 Q290,260 200,250 Q120,260 100,220Z"/>
+      ${eye(170, 190, 6)}
+      <path class="ln" d="M220,210 Q230,220 240,210"/>
+      <path class="r" d="M290,170 L340,130 L340,170 L310,175Z"/>
+      <path class="r" d="M110,210 L70,180 L90,215Z"/>
+      <path class="r" d="M200,255 L190,280 L210,280Z"/>
+      <path class="r" d="M180,155 Q175,130 190,125 L192,150Z"/>
+      <circle class="r" cx="80" cy="310" r="12"/><circle class="r" cx="60" cy="330" r="8"/>
+      <circle class="r" cx="340" cy="300" r="10"/><circle class="r" cx="360" cy="320" r="7"/>
+      ${heart(60, 100, 1.3)}${heart(330, 260, 1)}` },
     { id: 'snowman', pack: 'album-seasons', name: 'איש שלג', emo: '⛄', svg: `
       ${cloud(30, 70, 1)}${cloud(250, 50, .8)}
       <circle class="r" cx="200" cy="300" r="70"/><circle class="r" cx="200" cy="190" r="52"/><circle class="r" cx="200" cy="112" r="38"/>
@@ -111,8 +430,17 @@ const COLORING = (() => {
   // צבעים טבעיים לכל ציור (לפי סדר האזורים), למשחקים שמציגים את הציור כבר צבוע
   const INK = { r: '#ff4d4d', o: '#ff9f1c', y: '#ffd60a', l: '#9be15d', g: '#2ec27e', t: '#7fd8ff', b: '#3a86ff', p: '#9b5de5', k: '#ff70a6', n: '#a0612f', e: '#ffd6b8' };
   const NATURAL = { butterfly: 'ookkppyyttoonerr', house: 'ytlnertnttngkyp', fish: 'tttegl' + 'rrroyye', flower: 'ygll' + 'kkkkkk' + 'yonr', icecream: 'oktyrbpgrkpk', car: 'yterttynnee',
-    cat: 'ooeeooo' + 'kkllkb', rainbow: 'yroygbpttkrkl', snowman: 'tttttbroyge', spring: 'ytl' + 'kkkkkky' + 'rrrrrry' + 'ppppppy' + 'gggkr' };
-  const SKY = { fish: '#d3f1ff', cat: '#fff0f6', icecream: '#fff0f6', butterfly: '#eafbe4', snowman: '#dcebff' };
+    cat: 'ooeeooo' + 'kkllkb', rainbow: 'yroygbpttkrkl',
+    dinosaur: 'ytlggglllnnnggger', rocket: 'ttttppptbbokrrkk', turtle: 'ytlggglllnnnnek', elephant: 'ttlppppeennnnkk',
+    owl: 'tttnnlleeppbbtnkk', teddy: 'kknnnneeennkkbnrr', cupcake: 'kkknnoookkkklrpppp', ladybug: 'ytlrrrrppppnnnnk',
+    lion: 'ylrrnnyyppoonnnkk', airplane2: 'ytteeeeebbrrrrrk', whale: 'ttbbbbttllkk', unicorn: 'ttttlppeennyrrnnnnkk',
+    snail: 'ytlnrrrppeennkppp', penguin: 'tttbbeeppyyonnkk', crown: 'ttttyyrbbppprrrlk', robot: 'ttteeeppbbrrnneeekk',
+    hotair: 'ytlrrbbonnkk', tree2: 'ytlngggggppkkppk', train: 'yttrrppbbnnnebbnn', dolphin: 'ytbbbeerrttttk',
+    snowman: 'tttttbroyge', spring: 'ytl' + 'kkkkkky' + 'rrrrrry' + 'ppppppy' + 'gggkr' };
+  const SKY = { fish: '#d3f1ff', cat: '#fff0f6', icecream: '#fff0f6', butterfly: '#eafbe4', snowman: '#dcebff',
+    rocket: '#1a1a3a', owl: '#1a1a3a', teddy: '#fff0f6', cupcake: '#fff0f6', airplane2: '#d3f1ff',
+    whale: '#d3f1ff', unicorn: '#eafbe4', penguin: '#dcebff', crown: '#fff8e1', robot: '#e8eaf6',
+    dolphin: '#d3f1ff' };
   const natural = id => [...(NATURAL[id] || '')].map(c => INK[c]);
   const sky = id => SKY[id] || '#e8f6ff';
   return { PAGES, natural, sky };
