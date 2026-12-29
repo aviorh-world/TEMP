@@ -1895,7 +1895,18 @@ window.VOICE_LANG_EL = {
   "The Zoo": "el/en/4aede6302f656d.ogg",
   "The Magic Train": "el/en/0a99ba56034b9c.ogg",
   "Noni's Garden": "el/en/a1ee0e068faae4.ogg",
-  "The Starfish": "el/en/ea7862bed464bf.ogg"
+  "The Starfish": "el/en/ea7862bed464bf.ogg",
+  "The little pilot! Choose a plane": "el/en/741281cb8b21f4.ogg",
+  "Hold the rocket to fly fast!": "el/en/90136dce3411f6.ogg",
+  "Take off!": "el/en/7d749b8bcbfcd5.ogg",
+  "Almost landing!": "el/en/b470f535ab5f54.ogg",
+  "You finished the flight! Great job!": "el/en/af8c9e43b7b70f.ogg",
+  "Wind! Need to stop": "el/en/c1eb11f5cab593.ogg",
+  "Wind passed! Keep flying!": "el/en/1c23a7cdefffc4.ogg",
+  "Great job! You stopped in the wind!": "el/en/7ff2d9fcb1565c.ogg",
+  "Waiting for the wind to pass": "el/en/35bfda209f9a67.ogg",
+  "In strong wind we stop and wait": "el/en/666597c560b7c0.ogg",
+  "Hey! There is a plane ahead": "el/en/4ea5ba42f7ef63.ogg"
  },
  "es": {
   "1": "el/es/d2a9facddd53ca.ogg",
@@ -3839,6 +3850,17 @@ window.VOICE_LANG_EL = {
   "El zoológico": "el/es/5fd25ebc3fea7f.ogg",
   "El tren mágico": "el/es/274a0a555b611d.ogg",
   "El jardín de Noni": "el/es/7331a0765eaeb0.ogg",
-  "La estrella de mar": "el/es/b711a066525956.ogg"
+  "La estrella de mar": "el/es/b711a066525956.ogg",
+  "¡El pequeño piloto! Elige un avión": "el/es/7b0931c0fbfe8c.ogg",
+  "¡Mantén el cohete para volar rápido!": "el/es/ca5500b533c6d3.ogg",
+  "¡Despeguen!": "el/es/f63da79d6729be.ogg",
+  "¡Casi aterrizamos!": "el/es/36dc0f915e8ff7.ogg",
+  "¡Terminaste el vuelo! ¡Buen trabajo!": "el/es/a99d20f9f15dc4.ogg",
+  "¡Viento! Hay que parar": "el/es/63556b5de63836.ogg",
+  "¡El viento pasó! ¡Seguimos volando!": "el/es/a51981e07c0b9a.ogg",
+  "¡Buen trabajo! ¡Paraste en el viento!": "el/es/890a73eb77efb5.ogg",
+  "Esperando que pase el viento": "el/es/6f88663c517578.ogg",
+  "Con viento fuerte paramos y esperamos": "el/es/a9d45d5cb1ea74.ogg",
+  "¡Oye! Hay un avión adelante": "el/es/9f7ceaa68c1d58.ogg"
  }
 };
