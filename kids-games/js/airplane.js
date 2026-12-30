@@ -97,10 +97,10 @@ registerGame({
     }
     resize(); s.on(window, 'resize', resize);
 
-    const SPEED = () => H * [.55, .7, .85, 1.0][lv];
-    const DIST = () => H * [30, 45, 60, 80][lv];
-    const BRATE = () => [1.3, 1.0, .75, .55][lv];
-    const BSPEED = () => H * [.18, .24, .3, .38][lv];
+    const SPEED = () => H * [.5, .8, 1.15, 1.5][lv];
+    const DIST = () => H * [28, 42, 58, 78][lv];
+    const BRATE = () => [1.4, 1.0, .65, .4][lv];
+    const BSPEED = () => H * [.16, .25, .34, .44][lv];
 
     let myColor = PLANE_COLORS[Store.get('planeColorIdx', 0)] || PLANE_COLORS[0];
     let running = false, started = false, done = false;
@@ -121,15 +121,17 @@ registerGame({
     // ===== plane picker =====
     function planePicker() {
       running = false; started = false; done = false;
-      const p = el('div', 'picker carpick', `<h3>בחרי מטוס! 🚀</h3><div class="opts"></div>`);
-      p.style.background = 'rgba(10,10,30,.92)'; p.style.color = '#fff';
+      const p = el('div', 'ap-pick');
+      p.innerHTML = `<h3>🚀 בחרי מטוס!</h3><div class="ap-pick-grid"></div>`;
+      const grid = $('.ap-pick-grid', p);
       PLANE_COLORS.forEach((c, i) => {
-        const b = el('button', 'opt'); b.style.setProperty('--c', c);
-        const m = document.createElement('canvas'); m.width = 200; m.height = 200; const mc = m.getContext('2d');
-        mc.fillStyle = '#0a0a1e'; mc.fillRect(0, 0, 200, 200);
-        drawPlane(mc, 100, 100, 160, 180, c, true, 0);
-        b.appendChild(m); b.onclick = () => { Sound.vroom(); myColor = c; Store.set('planeColorIdx', i); p.remove(); begin(); };
-        $('.opts', p).appendChild(b);
+        const b = el('button', 'ap-pick-btn');
+        const m = document.createElement('canvas'); m.width = 240; m.height = 280;
+        const mc = m.getContext('2d');
+        drawPlane(mc, 120, 150, 180, 210, c, true, 0);
+        b.appendChild(m);
+        b.onclick = () => { Sound.vroom(); myColor = c; Store.set('planeColorIdx', i); p.remove(); begin(); };
+        grid.appendChild(b);
       });
       wrap.appendChild(p);
     }
