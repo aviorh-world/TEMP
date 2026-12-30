@@ -659,12 +659,13 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .ap-pick{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vmin,30px);
   background:radial-gradient(ellipse at 50% 40%,#1a1a4e,#0a0a1e);z-index:10;animation:fadeIn .4s}
 .ap-pick h3{color:#fff;font-size:clamp(28px,6vmin,46px);text-shadow:0 0 20px rgba(100,200,255,.5);margin:0}
-.ap-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2.5vmin,22px);padding:0 clamp(12px,3vw,36px);max-width:420px;width:100%}
-.ap-pick-btn{background:rgba(255,255,255,.06);border:2px solid rgba(100,200,255,.25);border-radius:clamp(16px,3.5vmin,26px);
+.ap-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(14px,3vmin,24px);padding:0 clamp(16px,4vw,40px);max-width:400px;width:100%}
+.ap-pick-btn{background:rgba(255,255,255,.05);
+  border:2px solid var(--pc,rgba(100,200,255,.3));border-radius:clamp(16px,3.5vmin,26px);
   aspect-ratio:1;display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer;
-  box-shadow:0 0 12px rgba(100,200,255,.08)}
-.ap-pick-btn:active{transform:scale(.9);border-color:var(--pc,rgba(100,200,255,.6));background:rgba(100,200,255,.15);box-shadow:0 0 24px var(--pc,rgba(100,200,255,.3))}
-.ap-pick-btn canvas{display:block;max-width:100%;max-height:100%}
+  box-shadow:0 0 18px color-mix(in srgb,var(--pc,#4cc9f0) 40%,transparent)}
+.ap-pick-btn:active{transform:scale(.88);box-shadow:0 0 30px var(--pc,#4cc9f0);background:rgba(255,255,255,.12)}
+.ap-pick-btn canvas{width:80%;height:80%}
 
 /* ================= LETTERS ================= */
 .lt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#f3efff,#fff6fb)}
