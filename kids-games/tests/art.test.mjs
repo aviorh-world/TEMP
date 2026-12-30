@@ -18,7 +18,7 @@ test('the list matches the files', () => {
 });
 
 test('every emoji in the games has a picture', () => {
-  const plain = new Set(['📎', '✔️', '🐾', '🚌', '🚒', '🚑', '🛩️', '🚁', '🚢', '🛸', '🏍️', '🚲', '🛵', '🚜', '🎠', '🦝', '🐺', '🏃', '💃', '🤲', '🌱', '😔', '🦕', '🐋', '🤝', '🟣']);
+  const plain = new Set(['📎', '✔️', '🐾', '🚌', '🚒', '🚑', '🛩️', '🚁', '🚢', '🛸', '🏍️', '🚲', '🛵', '🚜', '🎠', '🦝', '🐺', '🏃', '💃', '🤲', '🌱', '😔', '🦕', '🐋', '🤝', '🟣', '💫']);
   const missing = new Set();
   for (const f of readdirSync(new URL('js/', root)).filter(f => f.endsWith('.js') && !/he-niqqud|emoji-list/.test(f))) {
     for (const [e] of read('js/' + f).matchAll(Art.RE)) {

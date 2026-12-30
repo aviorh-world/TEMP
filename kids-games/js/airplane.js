@@ -1,16 +1,13 @@
 'use strict';
-/* ✈️ הטייס הקטן – מסלול טיסה בשמיים כמו מרוץ מכוניות: 3 נתיבים, יריבים, יהלומים, רוחות ותהילה. */
+/* ✈️ הטייס הקטן – טיסה בחלל חשוך, חופשית, עם ירי שמפוצץ בלונים! */
 function drawPlane(ctx, x, y, w, h, color, face, t) {
   ctx.save(); ctx.translate(x, y);
-  // body
   const bg = ctx.createLinearGradient(-w * .2, -h * .5, w * .2, h * .5);
   bg.addColorStop(0, '#fff'); bg.addColorStop(.4, color); bg.addColorStop(1, color);
   ctx.fillStyle = bg;
   ctx.beginPath(); ctx.ellipse(0, 0, w * .36, h * .45, 0, 0, 7); ctx.fill();
-  // nose cone
   ctx.fillStyle = '#ff9f1c';
   ctx.beginPath(); ctx.ellipse(0, -h * .42, w * .2, h * .12, 0, 0, 7); ctx.fill();
-  // wings
   ctx.fillStyle = color;
   ctx.beginPath();
   ctx.moveTo(-w * .15, -h * .05); ctx.lineTo(-w * .6, h * .05); ctx.lineTo(-w * .6, h * .15); ctx.lineTo(-w * .12, h * .08);
@@ -18,40 +15,33 @@ function drawPlane(ctx, x, y, w, h, color, face, t) {
   ctx.beginPath();
   ctx.moveTo(w * .15, -h * .05); ctx.lineTo(w * .6, h * .05); ctx.lineTo(w * .6, h * .15); ctx.lineTo(w * .12, h * .08);
   ctx.closePath(); ctx.fill();
-  // wing stripe
   ctx.fillStyle = 'rgba(255,255,255,.5)';
   ctx.fillRect(-w * .55, h * .02, w * .4, h * .03);
   ctx.fillRect(w * .15, h * .02, w * .4, h * .03);
-  // tail fin
   ctx.fillStyle = '#ff4d8d';
   ctx.beginPath();
   ctx.moveTo(-w * .08, h * .35); ctx.lineTo(-w * .28, h * .48); ctx.lineTo(0, h * .44); ctx.closePath(); ctx.fill();
   ctx.beginPath();
   ctx.moveTo(w * .08, h * .35); ctx.lineTo(w * .28, h * .48); ctx.lineTo(0, h * .44); ctx.closePath(); ctx.fill();
-  // cockpit
   ctx.fillStyle = 'rgba(255,255,255,.65)';
   ctx.beginPath(); ctx.ellipse(0, -h * .18, w * .18, h * .12, 0, 0, 7); ctx.fill();
-  // propeller
   if (t != null) {
     const pa = (t || 0) * 25;
-    ctx.fillStyle = '#666'; ctx.beginPath(); ctx.arc(0, -h * .48, w * .04, 0, 7); ctx.fill();
+    ctx.fillStyle = '#999'; ctx.beginPath(); ctx.arc(0, -h * .48, w * .04, 0, 7); ctx.fill();
     ctx.save(); ctx.translate(0, -h * .48); ctx.rotate(pa);
-    ctx.fillStyle = 'rgba(90,90,90,.7)';
+    ctx.fillStyle = 'rgba(180,180,220,.7)';
     ctx.beginPath(); ctx.ellipse(-w * .2, 0, w * .18, w * .04, 0, 0, 7); ctx.ellipse(w * .2, 0, w * .18, w * .04, 0, 0, 7); ctx.fill();
     ctx.restore();
   }
   if (face) {
-    // eyes
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-w * .09, -h * .08, w * .08, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(w * .09, -h * .08, w * .08, 0, 7); ctx.fill();
     ctx.fillStyle = '#3b2f4a'; ctx.beginPath(); ctx.arc(-w * .07, -h * .09, w * .045, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(w * .11, -h * .09, w * .045, 0, 7); ctx.fill();
     ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.arc(-w * .06, -h * .1, w * .015, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(w * .12, -h * .1, w * .015, 0, 7); ctx.fill();
-    // smile
     ctx.strokeStyle = '#3b2f4a'; ctx.lineWidth = Math.max(1.5, w * .03); ctx.lineCap = 'round';
     ctx.beginPath(); ctx.arc(0, -h * .02, w * .08, .2 * Math.PI, .8 * Math.PI); ctx.stroke();
-    // blush
     ctx.fillStyle = 'rgba(255,150,180,.4)';
     ctx.beginPath(); ctx.arc(-w * .18, 0, w * .04, 0, 7); ctx.fill();
     ctx.beginPath(); ctx.arc(w * .18, 0, w * .04, 0, 7); ctx.fill();
@@ -60,74 +50,83 @@ function drawPlane(ctx, x, y, w, h, color, face, t) {
 }
 
 const PLANE_LINES = {
-  start: 'החזיקי את הטיל כדי לטוס מהר!', go: 'צאו לטיסה!', count: ['שלוש', 'שתיים', 'אחת'],
-  passed: 'עקפת!', first: 'את במקום הראשון!', half: 'חצי מהדרך!', near: 'עוד קצת לנחיתה!',
-  places: ['ניצחת! מקום ראשון!', 'מקום שני! כל הכבוד!', 'מקום שלישי! כל הכבוד!', 'סיימת את הטיסה! כל הכבוד!'],
-  wind: 'רוח! צריך לעצור', clear: 'הרוח עברה! ממשיכים לטוס!', stoppedWell: 'כל הכבוד! עצרת ברוח!', wait: 'מחכים שהרוח תעבור',
-  redStop: 'ברוח חזקה עוצרים ומחכים', beep: 'היי! יש מטוס מלפנים'
+  intro: 'הטייס הקטן! בחרי מטוס וטוסי בחלל!',
+  go: 'צאו לטיסה!', count: ['שלוש', 'שתיים', 'אחת'],
+  shoot: 'לחצי על הכפתור כדי לירות!',
+  pop: 'פוצצת בלון!', combo: 'רצף פיצוצים!', great: 'מעולה!',
+  hit: 'אאוץ! בלון פגע בך!', careful: 'היזהרי מהבלונים!',
+  gem: 'יהלום!', star: 'כוכב בונוס!',
+  half: 'חצי מהדרך!', near: 'כמעט סיימת!',
+  win: 'כל הכבוד! סיימת את הטיסה!', perfect: 'מושלם! בלי פגיעות!'
 };
 registerGame({
   lines: () => Object.values(PLANE_LINES).flat(),
-  id: 'airplane', name: 'הטייס הקטן', emoji: '✈️', color: '#4cc9f0', say: 'הטייס הקטן! בחרי מטוס',
+  id: 'airplane', name: 'הטייס הקטן', emoji: '✈️', color: '#1a1a2e', say: 'הטייס הקטן! בחרי מטוס וטוסי בחלל!',
   levels: [
-    { name: 'קצר', emoji: '✈️' },
-    { name: 'עוד קצת', emoji: '🛩️' },
-    { name: 'מהר', emoji: '💨' },
+    { name: 'קל', emoji: '✈️' },
+    { name: 'בינוני', emoji: '🛩️' },
+    { name: 'מהיר', emoji: '💨' },
     { name: 'אלוף', emoji: '🏆' }
   ],
   mount(root, s) {
     const PLANE_COLORS = ['#4cc9f0', '#ff70a6', '#ffd60a', '#9b5de5', '#2ec27e', '#ff9f1c'];
-    const RIVALS = [['🐻', '#c08552'], ['🐰', '#cdb4db'], ['🦊', '#ff9f1c'], ['🐸', '#90be6d'], ['🐼', '#bdb2ff']];
+    const BCOLORS = ['#ff4d6d', '#3a86ff', '#ffc300', '#9b5de5', '#ff8c1a', '#2ec27e', '#ff70a6', '#00f5d4'];
     const L = PLANE_LINES;
+    const lv = s.level || 0;
 
-    root.innerHTML = `<div class="cr"><canvas></canvas>
-      <div class="cr-hud"><div class="cr-place"><b>6</b><span>/6</span></div><div class="cr-track"><div class="cr-bar"></div><i class="flag">🏁</i></div>
-        <div class="cr-gems">💎 <b>0</b></div><div class="cr-light"><i></i><i></i><i></i></div></div>
-      <div class="cr-msg"></div><div class="cr-count"></div>
-      <button class="cr-btn cr-left" aria-label="שמאלה">⬅️</button><button class="cr-btn cr-right" aria-label="ימינה">➡️</button>
-      <div class="cr-pedals"><button class="cr-stop">✋<span>עצור</span></button><button class="cr-go">🚀<span>${I18n.lang === 'es' ? '¡Más rápido!' : 'מהר!'}</span></button></div>
+    root.innerHTML = `<div class="ap"><canvas></canvas>
+      <div class="ap-hud">
+        <div class="ap-score">💎 <b>0</b></div>
+        <div class="ap-track"><div class="ap-bar"></div><i>🏁</i></div>
+        <div class="ap-pops">🎈 <b>0</b></div>
+      </div>
+      <div class="ap-msg"></div><div class="cr-count"></div>
+      <button class="ap-fire" aria-label="ירי">💥<span>ירי!</span></button>
     </div>`;
-    const wrap = $('.cr', root), cv = $('canvas', root), ctx = cv.getContext('2d');
-    const gemsEl = $('.cr-gems', root), lightEl = $('.cr-light', root), msgEl = $('.cr-msg', root), countEl = $('.cr-count', root);
-    const placeEl = $('.cr-place', root), barEl = $('.cr-bar', root);
-    const goBtn = $('.cr-go', root), stopBtn = $('.cr-stop', root);
+    const wrap = $('.ap', root), cv = $('canvas', root), ctx = cv.getContext('2d');
+    const scoreEl = $('.ap-score', root), popsEl = $('.ap-pops', root);
+    const msgEl = $('.ap-msg', root), countEl = $('.cr-count', root);
+    const barEl = $('.ap-bar', root), fireBtn = $('.ap-fire', root);
 
-    let W, H, pathW, pathX, laneW, planeY, pw, ph, DPR;
+    let W, H, pw, ph, DPR;
     function resize() {
       DPR = Math.min(2, window.devicePixelRatio || 1);
       W = wrap.clientWidth; H = wrap.clientHeight;
       cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-      pathW = Math.min(W * .62, 480); laneW = pathW / 3; pathX = (W - pathW) / 2;
-      pw = Math.min(laneW * .56, 64, H * .13); ph = pw * 1.7;
-      planeY = Math.max(H * .45, Math.min(H * .66, H - 140 - ph / 2));
+      pw = Math.min(60, W * .12, H * .1); ph = pw * 1.7;
     }
     resize(); s.on(window, 'resize', resize);
-    const laneX = l => pathX + laneW * (l + .5);
 
-    const CRUISE = () => H * .68, FAST = () => H * 1.0, ACC = () => H * .5, BR = () => H * 1.5, BOOST = () => H * .22;
-    const raceLv = s.level || 0;
-    const TRACK = () => H * [48, 70, 88, 104][raceLv];
+    const SPEED = () => H * [.55, .7, .85, 1.0][lv];
+    const DIST = () => H * [30, 45, 60, 80][lv];
+    const BRATE = () => [1.3, 1.0, .75, .55][lv];
+    const BSPEED = () => H * [.18, .24, .3, .38][lv];
 
-    let myColor = PLANE_COLORS[Store.get('planeColorIdx', 0)] || PLANE_COLORS[0], running = false, started = false;
-    let dist = 0, speed = 0, lane = 1, px = 0, stopped = false, turbo = false, boostT = 0;
-    let winds = [], rivals = [], gems = [], parts = [], finished = 0, place = 6, lastPassMsg = 0;
-    let gemCount = 0, streak = 0, lastHonk = 0, t = 0, done = false, saidHalf = false, saidNear = false, nextGem = 0;
-    let msgT = 0;
-    // rings to fly through for sparkle bonus
-    let rings = [];
+    let myColor = PLANE_COLORS[Store.get('planeColorIdx', 0)] || PLANE_COLORS[0];
+    let running = false, started = false, done = false;
+    let px, py, dist = 0, t = 0;
+    let bullets = [], balloons = [], gems = [], parts = [], stars = [];
+    let gemCount = 0, popCount = 0, hits = 0, popStreak = 0;
+    let nextBalloon = 0, nextGem = 0, shakeT = 0, slowT = 0;
+    let msgTimer = 0, saidHalf = false, saidNear = false;
+
+    // star field (parallax layers)
+    for (let i = 0; i < 120; i++) stars.push({ x: Math.random() * 2000, y: Math.random() * 2000, r: .5 + Math.random() * 2, s: .2 + Math.random() * .8, b: .3 + Math.random() * .7 });
 
     function msg(text, ms = 1800) {
-      msgEl.textContent = text; msgEl.classList.add('on'); clearTimeout(msgT);
-      msgT = s.later(() => msgEl.classList.remove('on'), ms);
+      msgEl.textContent = text; msgEl.classList.add('on'); clearTimeout(msgTimer);
+      msgTimer = s.later(() => msgEl.classList.remove('on'), ms);
     }
 
     // ===== plane picker =====
     function planePicker() {
-      running = false; started = false;
-      const p = el('div', 'picker carpick', `<h3>איזה מטוס? ✈️</h3><div class="opts"></div>`);
+      running = false; started = false; done = false;
+      const p = el('div', 'picker carpick', `<h3>בחרי מטוס! 🚀</h3><div class="opts"></div>`);
+      p.style.background = 'rgba(10,10,30,.92)'; p.style.color = '#fff';
       PLANE_COLORS.forEach((c, i) => {
-        const b = el('button', 'opt'); b.style.setProperty('--c', c); b.style.setProperty('--i', i);
+        const b = el('button', 'opt'); b.style.setProperty('--c', c);
         const m = document.createElement('canvas'); m.width = 200; m.height = 200; const mc = m.getContext('2d');
+        mc.fillStyle = '#0a0a1e'; mc.fillRect(0, 0, 200, 200);
         drawPlane(mc, 100, 100, 160, 180, c, true, 0);
         b.appendChild(m); b.onclick = () => { Sound.vroom(); myColor = c; Store.set('planeColorIdx', i); p.remove(); begin(); };
         $('.opts', p).appendChild(b);
@@ -135,430 +134,350 @@ registerGame({
       wrap.appendChild(p);
     }
 
-    let raceGen = 0;
+    let gen = 0;
     function begin() {
-      const gen = ++raceGen;
-      dist = 0; speed = 0; lane = 1; px = laneX(1); stopped = false; turbo = false; boostT = 0;
-      winds = [.34, .68].map(f => ({ d: TRACK() * f, state: 'green', t: 0, wait: 0, triggered: false }));
-      const grid = [[0, 1.5], [2, 1.5], [1, 3], [0, 4.5], [2, 4.5]];
-      const bases = shuffle([.62, .7, .78, .86, .92]);
-      const rivalSlow = [0.72, 0.84, 0.93, 1][raceLv];
-      rivals = RIVALS.map(([e, c], i) => ({ e, c, lane: grid[i][0], x: laneX(grid[i][0]), d: grid[i][1] * ph * 1.2, speed: 0, base: bases[i] * rivalSlow, cool: 0, fin: 0, far: 1.8 + i * .7, slow: .5 + i * .03 }));
-      gems = []; parts = []; finished = 0; place = 6; done = false; saidHalf = saidNear = false;
-      gemCount = 0; streak = 0; gemsEl.querySelector('b').textContent = 0; nextGem = H * 1.2;
-      // rainbow rings
-      rings = [];
-      const TR = TRACK();
-      for (let i = 0; i < Math.floor(TR / (H * 8)); i++) {
-        rings.push({ d: H * 4 + i * H * randi(6, 10), lane: randi(0, 2), collected: false });
-      }
+      const g = ++gen;
+      dist = 0; t = 0; gemCount = 0; popCount = 0; hits = 0; popStreak = 0;
+      px = W / 2; py = H * .72;
+      bullets = []; balloons = []; gems = []; parts = [];
+      nextBalloon = 1; nextGem = 2; shakeT = 0; slowT = 0;
+      saidHalf = saidNear = false; done = false;
+      scoreEl.querySelector('b').textContent = 0;
+      popsEl.querySelector('b').textContent = 0;
       running = true; started = false;
-      countdown(gen, 0);
+      countdown(g, 0);
     }
 
-    function countdown(gen, i) {
-      if (gen !== raceGen) return;
-      const steps = ['3', '2', '1', 'צאו לטיסה! ✈️'];
+    function countdown(g, i) {
+      if (g !== gen) return;
+      const steps = ['3', '2', '1', 'צאו לטיסה! 🚀'];
       if (i >= steps.length) {
         s.later(() => {
-          if (gen !== raceGen) return;
-          countEl.classList.remove('on'); msg('החזיקי 🚀 כדי לטוס מהר!', 2600);
-          if (running && !done) Voice.say(L.start);
+          if (g !== gen) return;
+          countEl.classList.remove('on');
+          msg('💥 לחצי על כפתור הירי!', 2600);
+          if (running && !done) Voice.say(L.shoot);
         }, 400);
         return;
       }
       countEl.textContent = steps[i]; countEl.classList.remove('on'); void countEl.offsetWidth; countEl.classList.add('on');
       if (i < 3) { Voice.say(L.count[i]); Sound.tone(520, .2, { type: 'square', vol: .08 }); }
-      else { Voice.say(L.go); Sound.tone(1040, .4, { type: 'square', vol: .1 }); Sound.vroom(); started = true; goBtn.classList.add('hint'); }
-      s.later(() => countdown(gen, i + 1), 1000);
+      else { Voice.say(L.go); Sound.tone(1040, .4, { type: 'square', vol: .1 }); Sound.vroom(); started = true; }
+      s.later(() => countdown(g, i + 1), 1000);
     }
 
-    // ===== controls =====
-    function press(btn, down, up) {
-      btn.addEventListener('pointerdown', e => { e.preventDefault(); Sound.init(); btn.classList.add('down'); try { btn.setPointerCapture(e.pointerId); } catch (_) {} down(); });
-      const u = () => { btn.classList.remove('down'); up && up(); };
-      btn.addEventListener('pointerup', u); btn.addEventListener('pointercancel', u);
-    }
-    press(goBtn, go, () => turbo = false);
-    press(stopBtn, brake);
-    press($('.cr-left', root), () => changeLane(-1));
-    press($('.cr-right', root), () => changeLane(1));
-    s.on(window, 'keydown', e => {
-      if (e.repeat && e.key !== 'ArrowUp') return;
-      if (e.key === 'ArrowLeft') changeLane(-1); else if (e.key === 'ArrowRight') changeLane(1);
-      else if (e.key === 'ArrowUp') go(); else if (e.key === 'ArrowDown' || e.key === ' ') brake();
-    });
-    s.on(window, 'keyup', e => { if (e.key === 'ArrowUp') turbo = false; });
-    let cvp = null;
+    // ===== controls: drag to move =====
+    let dragging = null;
     cv.addEventListener('pointerdown', e => {
-      if (!running) return; e.preventDefault(); Sound.init(); try { cv.setPointerCapture(e.pointerId); } catch (_) {}
-      const q = cvp = { id: e.pointerId, sx: e.clientX, x: e.clientX, t: performance.now(), swiped: false, held: false };
-      s.later(() => { if (cvp === q && !q.swiped && Math.abs(q.x - q.sx) < 25) { q.held = true; go(); } }, 260);
+      if (!running || !started) return;
+      e.preventDefault(); Sound.init();
+      try { cv.setPointerCapture(e.pointerId); } catch (_) {}
+      const r = cv.getBoundingClientRect();
+      dragging = { id: e.pointerId, ox: e.clientX - r.left - px, oy: e.clientY - r.top - py };
     });
     cv.addEventListener('pointermove', e => {
-      const q = cvp; if (!q || q.id !== e.pointerId) return; q.x = e.clientX;
-      if (Math.abs(e.clientX - q.sx) > 40) { changeLane(Math.sign(e.clientX - q.sx)); q.swiped = true; q.sx = e.clientX; }
+      if (!dragging || dragging.id !== e.pointerId) return;
+      const r = cv.getBoundingClientRect();
+      px = Math.max(pw, Math.min(W - pw, e.clientX - r.left - dragging.ox));
+      py = Math.max(ph, Math.min(H - ph * .6, e.clientY - r.top - dragging.oy));
     });
     ['pointerup', 'pointercancel'].forEach(ev => cv.addEventListener(ev, e => {
-      const q = cvp; if (!q || q.id !== e.pointerId) return; cvp = null;
-      if (q.held) turbo = false;
-      else if (!q.swiped && performance.now() - q.t < 260) { const r = cv.getBoundingClientRect(); changeLane(e.clientX - r.left < r.width / 2 ? -1 : 1); }
+      if (dragging && dragging.id === e.pointerId) dragging = null;
     }));
 
-    function go() {
-      if (!running || !started) return;
-      goBtn.classList.remove('hint');
-      if (stopped) { stopped = false; Sound.vroom(); }
-      turbo = true;
-      const AW = winds.find(w => w.triggered && w.state === 'red' && w.d > dist);
-      if (AW) { msg('מחכים שהרוח תעבור 🙂'); Voice.say(L.wait); }
-    }
-    let stopSeq = 0;
-    function brake() {
-      if (!running || !started) return;
-      stopped = true; turbo = false; stopBtn.classList.remove('hint');
-      const windAhead = () => winds.some(x => x.triggered && x.state !== 'green' && x.d - dist > -ph && x.d - dist < H * 1.3);
-      const myStop = ++stopSeq;
-      s.later(() => { if (stopped && myStop === stopSeq && !windAhead() && running && !done) { stopped = false; Sound.vroom(); } }, 2500);
-      const WW = winds.find(x => x.triggered && x.state !== 'green' && !x.rewarded && x.d - dist > 0 && x.d - dist < H * 1.3);
-      if (WW) {
-        WW.rewarded = true; msg('כל הכבוד! עצרת ברוח ⭐'); Voice.say(L.stoppedWell);
-        const c = center(lightEl); Stars.add(c.x, c.y, 1); Sound.chime();
-      }
-    }
-    function changeLane(dir) {
+    // keyboard
+    const keys = {};
+    s.on(window, 'keydown', e => {
+      keys[e.key] = true;
+      if (e.key === ' ' || e.key === 'ArrowUp') shoot();
+    });
+    s.on(window, 'keyup', e => keys[e.key] = false);
+
+    // fire button
+    fireBtn.addEventListener('pointerdown', e => {
+      e.preventDefault(); e.stopPropagation(); Sound.init();
+      fireBtn.classList.add('down');
+      shoot();
+    });
+    fireBtn.addEventListener('pointerup', () => fireBtn.classList.remove('down'));
+    fireBtn.addEventListener('pointercancel', () => fireBtn.classList.remove('down'));
+
+    let lastShot = 0;
+    function shoot() {
       if (!running || !started || done) return;
-      const nl = lane + dir; if (nl < 0 || nl > 2) { Sound.boing(); return; }
-      if (rivals.some(r => r.lane === nl && Math.abs(r.d - dist) < ph * 1.15)) { Sound.honk(); msg('היי! יש שם מטוס 🛩️'); return; }
-      lane = nl; Sound.tone(500 + dir * 80, .1, { type: 'triangle', vol: .1 });
-    }
-
-    // ===== helpers =====
-    const windCap = (front) => {
-      let cap = Infinity;
-      winds.forEach(w => { if (w.state === 'green') return; const gap = w.d - front - 8; if (gap > -4) cap = Math.min(cap, Math.sqrt(2 * BR() * Math.max(0, gap))); });
-      return cap;
-    };
-    const follow = (aheadSpeed, gap) => aheadSpeed + Math.sqrt(2 * BR() * Math.max(0, gap));
-
-    function spawnGems() {
-      while (dist + H * 1.3 > nextGem && nextGem < TRACK() - H) {
-        const l = randi(0, 2), n = randi(3, 5);
-        if (!winds.some(w => Math.abs(w.d - nextGem) < H * .6))
-          for (let i = 0; i < n; i++) gems.push({ lane: l, d: nextGem + i * ph * .9, c: pick(['#4cc9f0', '#ff70a6', '#b388ff', '#2ee8b6']) });
-        nextGem += H * rand(1.4, 2.2);
-      }
+      if (t - lastShot < .15) return;
+      lastShot = t;
+      Sound.tone(800 + Math.random() * 200, .08, { type: 'square', vol: .06 });
+      bullets.push({ x: px - 6, y: py - ph * .5 });
+      bullets.push({ x: px + 6, y: py - ph * .5 });
     }
 
     // ===== update =====
     function update(dt) {
       t += dt;
       if (!started) return;
-      spawnGems();
-      const front = dist + ph / 2, TR = TRACK();
 
-      // wind gusts (like traffic lights)
-      winds.forEach(w => {
-        const ahead = w.d - front;
-        if (!w.triggered && ahead < H * .95 && ahead > 0) {
-          w.triggered = true; w.state = 'yellow'; w.t = 0; Sound.tone(880, .15, { type: 'square', vol: .06 });
-          msg('💨 רוח חזקה! צריך לעצור', 2000); Voice.say(L.wind); stopBtn.classList.add('hint');
-        }
-        if (!w.triggered) return;
-        w.t += dt;
-        if (w.state === 'yellow' && w.t > .8) { w.state = 'red'; w.t = 0; }
-        if (w.state === 'red') {
-          if (speed < 6) w.wait += dt;
-          if (w.wait > 2.2 || w.t > 8) {
-            w.state = 'green'; stopBtn.classList.remove('hint'); Sound.chime();
-            msg('🌤️ הרוח עברה! ממשיכים לטוס!', 2000); Voice.say(L.clear);
-            if (stopped) { stopped = false; Sound.vroom(); }
-          }
-          if (speed < 4 && !w.rewarded && !w.told && ahead < ph) { w.told = true; msg('💨 ברוח חזקה עוצרים ומחכים'); Voice.say(L.redStop); }
-        }
-      });
-      const AW = winds.find(w => w.triggered && w.d - dist > -ph * .5 && w.d - dist < H * 1.2);
-      if (AW) { lightEl.classList.add('on'); lightEl.dataset.s = AW.state; } else lightEl.classList.remove('on');
+      // keyboard movement
+      const ms = H * .8 * dt;
+      if (keys.ArrowLeft) px = Math.max(pw, px - ms);
+      if (keys.ArrowRight) px = Math.min(W - pw, px + ms);
 
-      // player
-      boostT = Math.max(0, boostT - dt);
-      let target = done ? CRUISE() * .5 : stopped ? 0 : (turbo ? FAST() : CRUISE()) + (boostT > 0 ? BOOST() : 0);
-      let cap = done ? Infinity : windCap(front);
-      rivals.forEach(r => {
-        if (Math.abs(r.x - px) > laneW * .6) return;
-        const gap = (r.d - ph / 2) - front - ph * .25;
-        if (gap > -ph) {
-          cap = Math.min(cap, follow(r.speed, gap));
-          if (gap < ph * 1.2 && speed > r.speed + 10 && t - lastHonk > 3.5) { lastHonk = t; Sound.honk(); msg('היי! יש מטוס מלפנים ⬅️➡️'); Voice.say(L.beep); }
-        }
-      });
-      target = Math.min(target, cap);
-      if (speed < target) speed = Math.min(target, speed + ACC() * dt);
-      else speed = Math.max(target, speed - BR() * 1.6 * dt);
-      speed = Math.min(speed, cap);
-      dist += speed * dt;
-      const tx = laneX(lane), step = laneW * 5 * dt;
-      px = Math.abs(tx - px) < step ? tx : px + Math.sign(tx - px) * step;
+      // distance
+      const spd = slowT > 0 ? SPEED() * .4 : SPEED();
+      dist += spd * dt;
+      slowT = Math.max(0, slowT - dt);
+      shakeT = Math.max(0, shakeT - dt);
 
-      // rivals
-      const near = dist > TR * .75;
-      rivals.forEach(r => {
-        const gapToMe = r.d - dist;
-        let tg = r.base * H;
-        if (gapToMe > H * r.far) tg = Math.min(tg, H * (near ? r.slow - .08 : r.slow));
-        else if (near && gapToMe > 0) tg = Math.min(tg, H * r.slow);
-        else if (near) tg = Math.min(tg, Math.max(speed * .95, H * .3));
-        else if (gapToMe < 0 && gapToMe > -H * 2.5) tg = Math.min(Math.max(tg, speed * 1.04), r.base * H * 1.15);
-        else if (gapToMe < -H * 3) tg *= 1.12;
-        if (r.fin) tg = Math.max(0, H * .3 * (1 - (r.d - TR) / (H * 1.5)));
-        let rc = r.fin ? Infinity : windCap(r.d + ph / 2);
-        const others = rivals.filter(o => o !== r).map(o => ({ x: o.x, lane: o.lane, d: o.d, speed: o.speed }))
-          .concat([{ x: px, lane, d: dist, speed }]);
-        let blocked = null;
-        others.forEach(o => {
-          if (Math.abs(o.x - r.x) > laneW * .6 || o.d <= r.d) return;
-          const gap = o.d - r.d - ph * 1.3;
-          rc = Math.min(rc, follow(o.speed, gap));
-          if (gap < ph * 1.5 && o.speed < tg - 5) blocked = o;
+      // spawn balloons
+      nextBalloon -= dt;
+      if (nextBalloon <= 0 && !done) {
+        nextBalloon = BRATE() * (.5 + Math.random());
+        const sz = 20 + Math.random() * 25;
+        balloons.push({
+          x: pw + Math.random() * (W - pw * 2), y: -sz,
+          r: sz, c: pick(BCOLORS),
+          vy: BSPEED() * (.7 + Math.random() * .6),
+          vx: (Math.random() - .5) * H * .08,
+          wobble: Math.random() * 7, wobbleAmp: 10 + Math.random() * 20
         });
-        r.cool -= dt;
-        const meBehind = Math.abs(px - r.x) < laneW * .6 && r.d - dist > 0 && r.d - dist < ph * 2.2 && speed > 5;
-        if ((blocked || meBehind) && r.cool <= 0 && !r.fin) {
-          const opts = shuffle([r.lane - 1, r.lane + 1].filter(l => l >= 0 && l <= 2));
-          for (const nl of opts) {
-            if (others.every(o => o.lane !== nl || Math.abs(o.d - r.d) > ph * 1.8) && Math.abs(laneX(nl) - px) + Math.abs(dist - r.d) > ph) { r.lane = nl; break; }
+      }
+
+      // spawn gems
+      nextGem -= dt;
+      if (nextGem <= 0 && !done) {
+        nextGem = 2.5 + Math.random() * 3;
+        gems.push({
+          x: pw + Math.random() * (W - pw * 2), y: -20,
+          vy: BSPEED() * .5,
+          c: pick(['#4cc9f0', '#ff70a6', '#b388ff', '#2ee8b6', '#ffd60a']),
+          star: Math.random() < .15
+        });
+      }
+
+      // move bullets
+      bullets.forEach(b => b.y -= H * 1.6 * dt);
+      bullets = bullets.filter(b => b.y > -20);
+
+      // move balloons
+      balloons.forEach(b => {
+        b.y += b.vy * dt;
+        b.x += b.vx * dt + Math.sin(t * 3 + b.wobble) * b.wobbleAmp * dt;
+        b.x = Math.max(b.r, Math.min(W - b.r, b.x));
+      });
+
+      // bullet-balloon collision
+      balloons = balloons.filter(b => {
+        for (let i = bullets.length - 1; i >= 0; i--) {
+          const dx = bullets[i].x - b.x, dy = bullets[i].y - b.y;
+          if (dx * dx + dy * dy < (b.r + 8) * (b.r + 8)) {
+            bullets.splice(i, 1);
+            popBalloon(b);
+            return false;
           }
-          r.cool = 1.4;
         }
-        tg = Math.min(tg, rc);
-        r.speed += Math.max(-BR() * 1.6 * dt, Math.min(ACC() * .9 * dt, tg - r.speed));
-        r.speed = Math.max(0, Math.min(r.speed, rc));
-        r.d += r.speed * dt;
-        const rx = laneX(r.lane), rs = laneW * 3 * dt;
-        r.x = Math.abs(rx - r.x) < rs ? rx : r.x + Math.sign(rx - r.x) * rs;
-        if (!r.fin && r.d >= TR) r.fin = ++finished;
+        // balloon hits plane
+        const dx = b.x - px, dy = b.y - py;
+        if (dx * dx + dy * dy < (b.r + pw * .3) * (b.r + pw * .3)) {
+          hitByBalloon(b);
+          return false;
+        }
+        return b.y < H + b.r + 20;
       });
 
       // gems
       gems = gems.filter(g => {
-        if (g.d < dist - H * .5) { streak = 0; return false; }
-        if (Math.abs(g.d - dist) < ph * .55 && Math.abs(laneX(g.lane) - px) < laneW * .45) {
-          gemCount++; streak++; boostT = 1.3;
-          Sound.ding(Math.min(streak, 12));
-          for (let i = 0; i < 8; i++) parts.push({ x: laneX(g.lane), y: planeY - (g.d - dist), vx: rand(-160, 160), vy: rand(-220, -40), life: .6, c: g.c });
-          gemsEl.querySelector('b').textContent = gemCount;
-          gemsEl.classList.remove('bump'); void gemsEl.offsetWidth; gemsEl.classList.add('bump');
+        g.y += g.vy * dt;
+        const dx = g.x - px, dy = g.y - py;
+        if (dx * dx + dy * dy < (pw * .5 + 18) * (pw * .5 + 18)) {
+          collectGem(g);
           return false;
         }
-        return true;
+        return g.y < H + 30;
       });
 
-      // rainbow rings
-      rings.forEach(r => {
-        if (r.collected) return;
-        if (Math.abs(r.d - dist) < ph * .6 && Math.abs(laneX(r.lane) - px) < laneW * .5) {
-          r.collected = true; boostT = 2.5;
-          Sound.sparkle(.15); Sound.chime();
-          msg('🌈 בונוס! טיסה מהירה!', 1800);
-          const c = center(wrap); FX.burst(c.x, c.y * .6, ['🌈', '⭐', '✨'], 10, 36);
-        }
-      });
-
+      // particles
       parts = parts.filter(p => (p.life -= dt) > 0);
-      parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; });
+      parts.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 300 * dt; });
 
-      // place and distance
+      // progress
+      const D = DIST();
       if (!done) {
-        const np = 1 + rivals.filter(r => r.d > dist).length;
-        if (np < place && t - lastPassMsg > 2.5) {
-          lastPassMsg = t;
-          if (np === 1) { msg('🥇 את במקום הראשון!', 2200); Voice.say(L.first); } else { msg('עקפת! 🎉', 1400); Voice.say(L.passed); }
-          Sound.sparkle();
-        }
-        if (np !== place) { place = np; placeEl.querySelector('b').textContent = place; placeEl.classList.remove('bump'); void placeEl.offsetWidth; placeEl.classList.add('bump'); }
-        if (!saidHalf && dist > TR * .5) { saidHalf = true; msg('חצי מהדרך! 💪'); Voice.say(L.half); }
-        if (!saidNear && dist > TR * .88) { saidNear = true; msg('🏁 עוד קצת לנחיתה!'); Voice.say(L.near); }
-        if (dist >= TR) finishRace();
+        if (!saidHalf && dist > D * .5) { saidHalf = true; msg('חצי מהדרך! 💪', 2000); Voice.say(L.half); }
+        if (!saidNear && dist > D * .88) { saidNear = true; msg('🏁 כמעט סיימת!', 2000); Voice.say(L.near); }
+        barEl.style.width = Math.min(100, dist / D * 100) + '%';
+        if (dist >= D) finish();
       }
-      renderTrack();
     }
 
-    function renderTrack() {
-      const TR = TRACK();
-      let html = rivals.map(r => `<i style="left:${Math.min(100, r.d / TR * 100)}%">${r.e}</i>`).join('');
-      html += `<i class="me" style="left:${Math.min(100, dist / TR * 100)}%;--c:${myColor}"></i>`;
-      barEl.innerHTML = html;
+    function popBalloon(b) {
+      popCount++; popStreak++;
+      popsEl.querySelector('b').textContent = popCount;
+      popsEl.classList.remove('bump'); void popsEl.offsetWidth; popsEl.classList.add('bump');
+      Sound.tone(600 + popCount * 15, .12, { type: 'triangle', vol: .08 });
+      for (let i = 0; i < 10; i++) parts.push({
+        x: b.x, y: b.y, vx: rand(-200, 200), vy: rand(-250, -50),
+        life: .5, c: b.c, sz: 3 + Math.random() * 4
+      });
+      if (popStreak === 3) { msg('רצף! 🔥', 1200); Voice.say(L.combo); }
+      else if (popStreak === 5) { msg('מעולה! 🌟', 1200); Voice.say(L.great); }
+      else if (popStreak % 5 === 0 && popStreak > 5) { Sound.chime(); msg('💥 ' + popStreak + ' ברצף!', 1200); }
     }
 
-    function finishRace() {
-      done = true; turbo = false;
-      const myPlace = finished + 1;
-      place = myPlace; placeEl.querySelector('b').textContent = place;
-      const medal = ['🥇', '🥈', '🥉'][myPlace - 1] || '🏁';
-      const line = L.places[Math.min(myPlace, 4) - 1];
+    function hitByBalloon(b) {
+      hits++; popStreak = 0; slowT = 1.5; shakeT = .5;
+      Sound.boing();
+      for (let i = 0; i < 6; i++) parts.push({
+        x: b.x, y: b.y, vx: rand(-120, 120), vy: rand(-150, 50),
+        life: .4, c: b.c, sz: 5
+      });
+      if (hits === 1) { msg('אאוץ! 🎈 בלון פגע בך!', 2000); Voice.say(L.hit); }
+      else if (hits <= 3) { msg('היזהרי מהבלונים! 🎈', 1600); Voice.say(L.careful); }
+      else { msg('אאוץ! 💫', 1200); }
+    }
+
+    function collectGem(g) {
+      gemCount += g.star ? 3 : 1;
+      scoreEl.querySelector('b').textContent = gemCount;
+      scoreEl.classList.remove('bump'); void scoreEl.offsetWidth; scoreEl.classList.add('bump');
+      Sound.ding(Math.min(gemCount, 12));
+      if (g.star) {
+        Sound.sparkle(.1);
+        msg('⭐ כוכב בונוס!', 1200); Voice.say(L.star);
+        for (let i = 0; i < 12; i++) parts.push({ x: g.x, y: g.y, vx: rand(-180, 180), vy: rand(-200, -40), life: .6, c: '#ffd60a', sz: 4 });
+      } else {
+        for (let i = 0; i < 6; i++) parts.push({ x: g.x, y: g.y, vx: rand(-140, 140), vy: rand(-180, -30), life: .5, c: g.c, sz: 3 });
+      }
+    }
+
+    function finish() {
+      done = true;
+      const perfect = hits === 0;
+      const line = perfect ? L.perfect : L.win;
+      const st = perfect ? 3 : hits <= 2 ? 2 : 1;
       Sound.tada(); const c = center(wrap); FX.confetti(c.x, c.y * .6, 70);
-      msg(`${medal} ${line}`, 3000);
-      s.sayThen(line, () => celebrate({ emoji: medal, title: line, stars: myPlace <= 2 ? 3 : 2, again: planePicker }));
+      msg((perfect ? '✨ ' : '🏁 ') + line, 3000);
+      s.sayThen(line, () => celebrate({ emoji: perfect ? '✨' : '🏆', title: line, stars: st, again: planePicker }));
     }
 
     // ===== drawing =====
-    const hash = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x); };
-    const sy = d => planeY - (d - dist);
-
     function draw() {
-      // sky gradient
-      const skyG = ctx.createLinearGradient(0, 0, 0, H);
-      skyG.addColorStop(0, '#5bb5e8'); skyG.addColorStop(.4, '#7ec8e3'); skyG.addColorStop(.7, '#a8dcf0'); skyG.addColorStop(1, '#d4f0ff');
-      ctx.fillStyle = skyG; ctx.fillRect(0, 0, W, H);
+      // dark space background
+      const bg = ctx.createLinearGradient(0, 0, 0, H);
+      bg.addColorStop(0, '#05051a'); bg.addColorStop(.5, '#0a0a2e'); bg.addColorStop(1, '#12123a');
+      ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
 
-      // scrolling background clouds and decorations on sides
-      const TILE = 110;
-      for (let i = Math.floor((dist - (H - planeY) - 100) / TILE); i < (dist + planeY + 100) / TILE; i++) {
-        for (const side of [0, 1]) {
-          const r = hash(i * 2 + side), r2 = hash(i * 7 + side * 3);
-          const room = pathX - 30; if (room < 30) continue;
-          const x = side ? pathX + pathW + 22 + r2 * room : 8 + r2 * room;
-          const y = sy(i * TILE);
-          if (y < -60 || y > H + 60) continue;
-          if (r < .3) {
-            // small cloud puff
-            ctx.fillStyle = 'rgba(255,255,255,.5)';
-            const sz = 18 + r2 * 20;
-            ctx.beginPath(); ctx.arc(x, y, sz, 0, 7); ctx.arc(x + sz * .6, y - sz * .3, sz * .6, 0, 7); ctx.fill();
-          } else if (r < .5) {
-            // bird
-            ctx.strokeStyle = 'rgba(90,120,140,.4)'; ctx.lineWidth = 2; ctx.lineCap = 'round';
-            const flap = Math.sin(t * 5 + i) * 6;
-            ctx.beginPath(); ctx.moveTo(x - 10, y + flap); ctx.quadraticCurveTo(x, y - 5, x + 10, y + flap); ctx.stroke();
-          } else if (r < .65) {
-            // star sparkle
-            ctx.fillStyle = `rgba(255,255,200,${.3 + Math.sin(t * 3 + i) * .2})`;
-            ctx.font = `${14 + r2 * 10}px serif`; ctx.textAlign = 'center'; ctx.fillText('✨', x, y);
-          } else if (r < .78) {
-            // balloon
-            const bc = ['#ff4d6d', '#3a86ff', '#ffc300', '#9b5de5', '#ff8c1a', '#2ec27e'][Math.floor(r2 * 6)];
-            ctx.fillStyle = bc; ctx.beginPath(); ctx.ellipse(x, y, 10, 14, 0, 0, 7); ctx.fill();
-            ctx.strokeStyle = '#888'; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(x, y + 14); ctx.lineTo(x + (r2 - .5) * 8, y + 36); ctx.stroke();
-          }
-        }
+      // parallax stars
+      stars.forEach(st => {
+        const sx = ((st.x + dist * st.s * .02) % (W + 40)) - 20;
+        const sy2 = ((st.y + dist * st.s * .05) % (H + 40)) - 20;
+        const twinkle = .5 + Math.sin(t * (2 + st.s) + st.x) * .5;
+        ctx.globalAlpha = st.b * twinkle;
+        ctx.fillStyle = st.s > .6 ? '#fff' : '#aac';
+        ctx.beginPath(); ctx.arc(sx, sy2, st.r, 0, 7); ctx.fill();
+      });
+      ctx.globalAlpha = 1;
+
+      // occasional nebula glow
+      const nebX = ((dist * .02) % (W * 2)) - W * .5;
+      ctx.fillStyle = 'rgba(100,50,180,.04)';
+      ctx.beginPath(); ctx.arc(W * .3 + nebX * .3, H * .4, H * .35, 0, 7); ctx.fill();
+      ctx.fillStyle = 'rgba(50,100,200,.03)';
+      ctx.beginPath(); ctx.arc(W * .7 - nebX * .2, H * .6, H * .25, 0, 7); ctx.fill();
+
+      // screen shake
+      if (shakeT > 0) {
+        const amp = shakeT * 8;
+        ctx.save(); ctx.translate(rand(-amp, amp), rand(-amp, amp));
       }
 
-      // flight path (the "road" in the sky)
-      ctx.fillStyle = 'rgba(255,255,255,.12)'; ctx.fillRect(pathX - 20, 0, pathW + 40, H);
-      const pg = ctx.createLinearGradient(pathX, 0, pathX + pathW, 0);
-      pg.addColorStop(0, 'rgba(200,230,255,.35)'); pg.addColorStop(.12, 'rgba(220,240,255,.25)');
-      pg.addColorStop(.5, 'rgba(240,250,255,.2)'); pg.addColorStop(.88, 'rgba(220,240,255,.25)');
-      pg.addColorStop(1, 'rgba(200,230,255,.35)');
-      ctx.fillStyle = pg; ctx.fillRect(pathX, 0, pathW, H);
-
-      // path edge markers (cloud puffs along edges instead of road stripes)
-      const seg = 36;
-      for (let i = Math.floor((dist - (H - planeY)) / seg) - 1; i < (dist + planeY) / seg + 1; i++) {
-        const ey = sy(i * seg);
-        if (ey < -20 || ey > H + 20) continue;
-        const pulse = .6 + Math.sin(t * 2 + i * .5) * .15;
-        ctx.fillStyle = `rgba(255,255,255,${i % 2 ? pulse : pulse * .5})`;
-        ctx.beginPath(); ctx.arc(pathX - 6, ey, 8, 0, 7); ctx.fill();
-        ctx.beginPath(); ctx.arc(pathX + pathW + 6, ey, 8, 0, 7); ctx.fill();
-      }
-      // lane dividers (dashed wind streams)
-      ctx.fillStyle = 'rgba(255,255,255,.4)';
-      const dash = 46;
-      for (let l = 1; l < 3; l++) for (let i = Math.floor((dist - (H - planeY)) / (dash * 2)) - 1; i < (dist + planeY) / (dash * 2) + 1; i++) {
-        const dy = sy(i * dash * 2);
-        if (dy < -dash || dy > H + dash) continue;
-        ctx.fillRect(pathX + laneW * l - 2, dy - dash, 4, dash);
-      }
-
-      // start and finish lines
-      [0, TRACK()].forEach((fd, k) => {
-        const y = sy(fd), sq = pathW / 12;
-        if (y < -sq * 3 || y > H + sq * 3) return;
-        // cloud arch for start/finish
-        ctx.fillStyle = k ? 'rgba(255,215,0,.4)' : 'rgba(255,255,255,.5)';
-        for (let c = 0; c < 8; c++) {
-          ctx.beginPath(); ctx.arc(pathX + c * pathW / 7, y, sq * .8, 0, 7); ctx.fill();
-        }
-        if (k) { ctx.font = `${sq * 2}px serif`; ctx.textAlign = 'center'; ctx.fillText('🏁', pathX - 30, y); ctx.fillText('🏁', pathX + pathW + 30, y); }
+      // bullets (laser beams)
+      bullets.forEach(b => {
+        ctx.fillStyle = '#0ff';
+        ctx.shadowColor = '#0ff'; ctx.shadowBlur = 8;
+        ctx.fillRect(b.x - 2, b.y - 10, 4, 10);
+        ctx.shadowBlur = 0;
       });
 
-      // rainbow rings
-      rings.forEach(r => {
-        if (r.collected) return;
-        const y = sy(r.d), x = laneX(r.lane);
-        if (y < -60 || y > H + 60) return;
-        const rr = laneW * .4;
-        const colors = ['#ff4d4d', '#ff9f1c', '#ffd60a', '#2ec27e', '#3a86ff', '#9b5de5'];
-        colors.forEach((c, i) => {
-          ctx.strokeStyle = c; ctx.lineWidth = 3;
-          ctx.beginPath(); ctx.arc(x, y, rr - i * 2.5, 0, 7); ctx.stroke();
-        });
+      // balloons
+      balloons.forEach(b => {
+        ctx.save(); ctx.translate(b.x, b.y);
         // glow
-        ctx.fillStyle = `rgba(255,255,200,${.15 + Math.sin(t * 4) * .1})`;
-        ctx.beginPath(); ctx.arc(x, y, rr + 5, 0, 7); ctx.fill();
-      });
-
-      // wind zones (like traffic lights, but as swirling wind)
-      winds.forEach(w => {
-        const y = sy(w.d);
-        if (y < -60 || y > H + 60) return;
-        // wind line across path
-        if (w.triggered && w.state !== 'green') {
-          ctx.strokeStyle = w.state === 'red' ? 'rgba(255,100,100,.5)' : 'rgba(255,220,100,.5)';
-          ctx.lineWidth = 4;
-          for (let i = 0; i < 5; i++) {
-            const wx = pathX + i * pathW / 4, wobble = Math.sin(t * 8 + i * 2) * 12;
-            ctx.beginPath(); ctx.moveTo(wx, y - 20 + wobble); ctx.quadraticCurveTo(wx + pathW / 8, y + wobble, wx + pathW / 4, y - 20 + wobble); ctx.stroke();
-          }
-        }
-        // wind indicator on the side
-        const bx = pathX + pathW + 16, bw = 34, bh = 50;
-        if (w.triggered && w.state !== 'green') {
-          ctx.fillStyle = 'rgba(100,120,140,.8)'; rrect(ctx, bx, y - bh / 2, bw, bh, 10); ctx.fill();
-          ctx.fillStyle = '#fff'; ctx.font = `${bw * .7}px serif`; ctx.textAlign = 'center'; ctx.fillText('💨', bx + bw / 2, y + 8);
-        }
+        ctx.fillStyle = b.c + '30';
+        ctx.beginPath(); ctx.arc(0, 0, b.r + 8, 0, 7); ctx.fill();
+        // main balloon
+        ctx.fillStyle = b.c;
+        ctx.beginPath(); ctx.ellipse(0, 0, b.r * .85, b.r, 0, 0, 7); ctx.fill();
+        // highlight
+        ctx.fillStyle = 'rgba(255,255,255,.35)';
+        ctx.beginPath(); ctx.ellipse(-b.r * .2, -b.r * .3, b.r * .25, b.r * .35, -.3, 0, 7); ctx.fill();
+        // knot
+        ctx.fillStyle = b.c; ctx.beginPath();
+        ctx.moveTo(-3, b.r); ctx.lineTo(3, b.r); ctx.lineTo(0, b.r + 6); ctx.closePath(); ctx.fill();
+        // string
+        ctx.strokeStyle = 'rgba(255,255,255,.3)'; ctx.lineWidth = 1.5;
+        ctx.beginPath(); ctx.moveTo(0, b.r + 6);
+        ctx.quadraticCurveTo(Math.sin(t * 4 + b.wobble) * 8, b.r + 20, 0, b.r + 30); ctx.stroke();
+        ctx.restore();
       });
 
       // gems
       gems.forEach(g => {
-        const x = laneX(g.lane), y = sy(g.d); if (y < -40 || y > H + 40) return;
-        const k = 1 + Math.sin(t * 6 + g.d) * .08, r = laneW * .17 * k;
-        ctx.save(); ctx.translate(x, y);
-        ctx.fillStyle = 'rgba(0,0,0,.1)'; ctx.beginPath(); ctx.ellipse(4, r + 6, r * .8, r * .2, 0, 0, 7); ctx.fill();
-        // diamond shape
-        ctx.fillStyle = g.c;
-        ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * .7, 0); ctx.lineTo(0, r * .6); ctx.lineTo(-r * .7, 0); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = 'rgba(255,255,255,.5)';
-        ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * .3, -r * .2); ctx.lineTo(0, 0); ctx.lineTo(-r * .3, -r * .2); ctx.closePath(); ctx.fill();
-        if (Math.sin(t * 4 + g.d) > .7) { ctx.fillStyle = '#fff'; ctx.font = `${r}px serif`; ctx.textAlign = 'center'; ctx.fillText('✨', r * .7, -r * .8); }
+        const k = 1 + Math.sin(t * 6 + g.x) * .1;
+        ctx.save(); ctx.translate(g.x, g.y);
+        if (g.star) {
+          ctx.fillStyle = '#ffd60a';
+          ctx.shadowColor = '#ffd60a'; ctx.shadowBlur = 12;
+          ctx.font = `${22 * k}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('⭐', 0, 0);
+          ctx.shadowBlur = 0;
+        } else {
+          const r = 12 * k;
+          ctx.fillStyle = g.c;
+          ctx.shadowColor = g.c; ctx.shadowBlur = 10;
+          ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * .7, 0); ctx.lineTo(0, r * .6); ctx.lineTo(-r * .7, 0); ctx.closePath(); ctx.fill();
+          ctx.fillStyle = 'rgba(255,255,255,.5)';
+          ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(r * .3, -r * .2); ctx.lineTo(0, 0); ctx.lineTo(-r * .3, -r * .2); ctx.closePath(); ctx.fill();
+          ctx.shadowBlur = 0;
+        }
         ctx.restore();
       });
 
-      // rival planes
-      rivals.forEach(r => {
-        const y = sy(r.d); if (y < -ph || y > H + ph) return;
-        drawPlane(ctx, r.x, y, pw, ph, r.c, false, null);
-        ctx.fillStyle = '#000'; ctx.font = `${pw * .66}px serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(r.e, r.x, y + ph * .08); ctx.textBaseline = 'alphabetic';
+      // particles
+      parts.forEach(p => {
+        ctx.globalAlpha = Math.max(0, p.life / .6);
+        ctx.fillStyle = p.c;
+        ctx.beginPath(); ctx.arc(p.x, p.y, p.sz || 4, 0, 7); ctx.fill();
       });
+      ctx.globalAlpha = 1;
+
+      // engine trail
+      if (started && !done) {
+        for (let i = 0; i < 4; i++) {
+          const ex = px + rand(-pw * .12, pw * .12);
+          const ey = py + ph * .5 + rand(0, 16);
+          const er = 2 + Math.random() * 4;
+          ctx.fillStyle = `rgba(${i < 2 ? '0,255,255' : '100,180,255'},${.3 + Math.random() * .3})`;
+          ctx.beginPath(); ctx.arc(ex, ey, er, 0, 7); ctx.fill();
+        }
+      }
 
       // my plane
-      const tilt = (laneX(lane) - px) / laneW * -.12;
-      ctx.save(); ctx.translate(px, planeY); ctx.rotate(tilt);
-      // exhaust trail when boosting
-      if (speed > CRUISE() * 1.2) {
-        ctx.fillStyle = 'rgba(255,255,255,.4)';
-        for (let i = 0; i < 3; i++) ctx.fillRect(-pw * .15 + i * pw * .15, ph * .5 + (t * 500 + i * 25) % 35, 3, 14);
-      }
-      drawPlane(ctx, 0, 0, pw * 1.06, ph * 1.06, myColor, true, t);
+      const tilt = keys.ArrowLeft ? .12 : keys.ArrowRight ? -.12 : 0;
+      ctx.save(); ctx.translate(px, py); ctx.rotate(tilt);
+      drawPlane(ctx, 0, 0, pw * 1.1, ph * 1.1, myColor, true, t);
       ctx.restore();
 
-      // particles
-      parts.forEach(p => { ctx.globalAlpha = Math.max(0, p.life / .6); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 5, 0, 7); ctx.fill(); });
-      ctx.globalAlpha = 1;
+      if (shakeT > 0) ctx.restore();
+
+      // slow overlay
+      if (slowT > 0) {
+        ctx.fillStyle = `rgba(255,0,80,${slowT * .06})`;
+        ctx.fillRect(0, 0, W, H);
+      }
     }
 
     s.onFrame(dt => { if (running) update(dt); draw(); });
-    px = laneX(1);
+    px = W / 2; py = H * .72;
     planePicker();
   }
 });
