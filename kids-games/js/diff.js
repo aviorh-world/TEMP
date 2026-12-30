@@ -26,7 +26,7 @@ registerGame({
     const allPages = shuffle(COLORING.PAGES.filter(p => !p.pack || packOpen(p.pack)));
     const PAGES = allPages.slice(0, nRounds), COUNTS = PAGES.map(() => [3, 4, 4, 5][lv]);
     const shift = lv >= 2 ? 1 : 4;
-    const hintAfter = [20000, 26000, 32000, 40000][lv];
+    const hintAfter = [30000, 38000, 45000, 55000][lv];
     let wrongs = 0;
     const COLS = PALETTE.map(p => p[1]).filter(c => c !== '#3b2f4a');
     let round = 0, diffTries = 0;

@@ -142,7 +142,7 @@ registerGame({
         const q = ptrs.get(e.pointerId); if (!q) return;
         ptrs.delete(e.pointerId);
         const quick = performance.now() - q.t < 230 && Math.hypot(e.clientX - q.sx, e.clientY - q.sy) < 20;
-        if (quick && !q.jumped) doJump();
+        if (quick && !q.jumped) { hero.dir = q.side; doJump(); }
         recomputeDir();
       }));
       onWin('keydown', e => {

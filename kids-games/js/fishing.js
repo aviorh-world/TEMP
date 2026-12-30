@@ -75,7 +75,7 @@ registerGame({
     function spawn(list) {
       fish.forEach(f => f.el.remove()); fish = [];
       const W = pond.clientWidth || 600, H = pond.clientHeight || 400;
-      const sz = Math.max(70, Math.min(130, W / 6));
+      const sz = Math.max(84, Math.min(130, W / 5));
       list.forEach((d, i) => {
         const e = el('button', 'fi-fish', `<span class="fi-body">${fishSVG(d.col.c)}</span>${d.num ? `<b class="fi-n">${d.num}</b>` : ''}`);
         e.style.width = sz + 'px'; e.style.height = sz * .6 + 'px'; e.style.setProperty('--i', i);
@@ -144,6 +144,7 @@ registerGame({
       s.later(() => {
         f.el.classList.add('up'); line.style.height = '0px';
         Sound.tone(300, .25, { to: 900, vol: .12 });
+        busy = false;
       }, 380);
       s.later(() => {
         line.remove(); f.el.remove();
@@ -154,8 +155,7 @@ registerGame({
         misses = 0; fish.forEach(q => q.el.classList.remove('lv-hint'));
         const need = want.n || 1;
         paintAsk();
-        if (got >= need) roundDone();
-        else { busy = false; Voice.say(NUM[got - 1]); }
+        if (got >= need) { busy = true; roundDone(); }
       }, 1000);
     }
 
