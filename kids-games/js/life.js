@@ -97,9 +97,7 @@ const LIFE_WEAR = { restaurant: 'wear-chef', doctor: 'wear-doc', cars: 'wear-cap
 /* המשחקים שבהם הדמות משתתפת במשחק עצמו (מדברת, מקשיבה, מגיבה לרגש), ולכן יש לה מקום מעל המשחק.
    בשאר המשחקים אין פס דמות ואין אימוג'ים מרחפים: הם הסתירו פריטים והסיחו את הדעת. */
 const LIFE_STAGE = {
-  feelings: { pose: 'think' },
-  math: { pose: 'think' },
-  speak: { pose: 'listen' }
+  math: { pose: 'think' }
 };
 
 const Life = {
