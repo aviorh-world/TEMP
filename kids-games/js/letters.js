@@ -78,6 +78,7 @@ registerGame({
       if (kidName) Voice.fix = Object.assign(Voice.fix || {}, { [kidName]: nameSay });
     }
     loadName();
+    if (I18n.lang === 'he') L.forEach(r => { if (r[1] !== r[2]) Voice.fix = Object.assign(Voice.fix || {}, { [r[1]]: r[2] }); });
     // משפט שמוקלט עם השם הזה בדיוק, ואם אין כזה, המשפט הכללי
     const nameVoice = (withName, generic) => (Voice.clip(I18n.t(withName)) ? withName : generic);
     const GUIDES = [1, .5, .22, .06];          // הקווקוו של השם הולך ונעלם
