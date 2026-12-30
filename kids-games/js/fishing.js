@@ -83,7 +83,7 @@ registerGame({
         const lane = (i + .5) / list.length;
         const f = { ...d, el: e, w: sz, x: rand(0, Math.max(1, W - sz)), y: 12 + lane * Math.max(40, H - sz * .6 - 24),
           vx: (Math.random() < .5 ? -1 : 1) * rand(26, 46) * (lv >= 2 ? 1.2 : 1), ph: rand(0, 6), out: false };
-        e.onclick = ev => { ev.stopPropagation(); tapFish(f); };
+        e.onpointerdown = ev => { ev.stopPropagation(); ev.preventDefault(); tapFish(f); };
         pond.appendChild(e); fish.push(f);
       });
     }

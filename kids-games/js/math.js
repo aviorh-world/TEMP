@@ -1,6 +1,9 @@
 'use strict';
 /* ➕ חשבון – 4 שלבים מ-1 עד 10. ציורים, מספרים, ובחירת תשובה מבין שלוש אפשרויות */
 const MATH = (() => {
+  const HE_NUM = ['','אחת','שתיים','שלוש','ארבע','חמש','שש','שבע','שמונה','תשע','עשר',
+    'אחת עשרה','שתים עשרה','שלוש עשרה','ארבע עשרה','חמש עשרה','שש עשרה','שבע עשרה','שמונה עשרה','תשע עשרה','עשרים'];
+  const heNum = n => HE_NUM[n] || String(n);
   const ANIMALS = ['🐄', '🐑', '🐔', '🐷', '🐸', '🐶', '🐱', '🐰', '🐝', '🐢', '🦋', '🐠', '🐘', '🦁', '🐵'];
   const STAGES = [
     { name: 'עד 5', emoji: '🐄', max: 5, showPics: true, showNums: true },
@@ -15,8 +18,9 @@ const MATH = (() => {
       'חשבון! בואי נספור!', 'כמה ביחד?', 'נכון! כל הכבוד!', 'כמעט! בואי נספור ביחד',
       'ועוד', 'שווה', 'לחצי על החיה כדי לספור', 'ספרי את החיות',
       'מה התשובה?', 'בואי ננסה עוד אחת', 'כמעט! נסי שוב', 'סיימת! את אלופה בחשבון!',
-      '1', '2', '3', '4', '5', '6', '7', '8', '9', '10',
-      '11', '12', '13', '14', '15', '16', '17', '18', '19', '20',
+      'אחת', 'שתיים', 'שלוש', 'ארבע', 'חמש', 'שש', 'שבע', 'שמונה', 'תשע', 'עשר',
+      'אחת עשרה', 'שתים עשרה', 'שלוש עשרה', 'ארבע עשרה', 'חמש עשרה',
+      'שש עשרה', 'שבע עשרה', 'שמונה עשרה', 'תשע עשרה', 'עשרים',
       'פחות', 'כמה נשאר?', 'עד 20'
     ];
   }
@@ -139,7 +143,7 @@ registerGame({
           Sound.pop();
           a.style.transform = 'scale(1.4)';
           setTimeout(() => { a.style.transform = ''; }, 300);
-          Voice.say(String(counted));
+          Voice.say(heNum(counted));
           FX.text(a.getBoundingClientRect().left + 20, a.getBoundingClientRect().top - 10, String(counted), '#06b6d4');
         };
       });
@@ -178,7 +182,7 @@ registerGame({
             const anis = $$('.mt-ani', root).filter(a => (a.offsetParent !== null || !a.closest('[hidden]')) && !a.classList.contains('mt-x'));
             if (!anis.length) {
               const opWord = q.sub ? 'פחות' : 'ועוד';
-              Voice.say(['כמעט! נסי שוב', String(q.a), opWord, String(q.b), 'מה התשובה?']);
+              Voice.say(['כמעט! נסי שוב', heNum(q.a), opWord, heNum(q.b), 'מה התשובה?']);
               return;
             }
             const retryBtn = el('button', 'mt-retry', '🔄 לנסות שוב?');
@@ -194,7 +198,7 @@ registerGame({
                 a.style.transform = 'scale(1.4)';
                 setTimeout(() => { a.style.transform = ''; }, 300);
                 Sound.pop();
-                Voice.say(String(cnt));
+                Voice.say(heNum(cnt));
                 FX.text(a.getBoundingClientRect().left + 20, a.getBoundingClientRect().top - 10, String(cnt), '#06b6d4');
               }, 800 + i * 600);
             });
@@ -207,7 +211,7 @@ registerGame({
         Voice.say(q.sub ? 'כמה נשאר?' : 'ספרי את החיות');
       } else if (!stage.showPics) {
         const opWord = q.sub ? 'פחות' : 'ועוד';
-        Voice.say([String(q.a), opWord, String(q.b), 'מה התשובה?']);
+        Voice.say([heNum(q.a), opWord, heNum(q.b), 'מה התשובה?']);
       } else if (round === 1) {
         Voice.say(q.sub ? 'כמה נשאר?' : 'מה התשובה?');
       }

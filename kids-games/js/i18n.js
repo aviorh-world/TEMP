@@ -266,6 +266,7 @@ const I18n = {
     ['בחרי שפה', 'Pick a language', 'Elige un idioma'],
     ['ילדה או ילד?', 'Girl or boy?', '¿Niña o niño?'],
     ['לשלבים', 'Stages', 'Niveles'],
+    ['ראשי', 'Home', 'Inicio'],
     /* מחמאות */
     ['כל הכבוד!', 'Great job!', '¡Muy bien!'],
     ['מעולה!', 'Excellent!', '¡Excelente!'],
