@@ -1906,7 +1906,17 @@ window.VOICE_LANG_EL = {
   "Great job! You stopped in the wind!": "el/en/7ff2d9fcb1565c.ogg",
   "Waiting for the wind to pass": "el/en/35bfda209f9a67.ogg",
   "In strong wind we stop and wait": "el/en/666597c560b7c0.ogg",
-  "Hey! There is a plane ahead": "el/en/4ea5ba42f7ef63.ogg"
+  "Hey! There is a plane ahead": "el/en/4ea5ba42f7ef63.ogg",
+  "The little pilot! Choose a plane and fly in space!": "el/en/92648171941218.ogg",
+  "Press the button to shoot!": "el/en/366e88746b6d48.ogg",
+  "You popped a balloon!": "el/en/6cf686027d3bad.ogg",
+  "Pop combo!": "el/en/a242b3ca17049e.ogg",
+  "Ouch! A balloon hit you!": "el/en/9dd8332a3dcacb.ogg",
+  "Watch out for the balloons!": "el/en/d4e2a9671fc1fc.ogg",
+  "Bonus star!": "el/en/31f8bfdd593539.ogg",
+  "Almost done!": "el/en/b21670818811c1.ogg",
+  "Great job! You finished the flight!": "el/en/984f6707a31310.ogg",
+  "Perfect! No hits!": "el/en/fe6c268353adb6.ogg"
  },
  "es": {
   "1": "el/es/d2a9facddd53ca.ogg",
@@ -3861,6 +3871,16 @@ window.VOICE_LANG_EL = {
   "¡Buen trabajo! ¡Paraste en el viento!": "el/es/890a73eb77efb5.ogg",
   "Esperando que pase el viento": "el/es/6f88663c517578.ogg",
   "Con viento fuerte paramos y esperamos": "el/es/a9d45d5cb1ea74.ogg",
-  "¡Oye! Hay un avión adelante": "el/es/9f7ceaa68c1d58.ogg"
+  "¡Oye! Hay un avión adelante": "el/es/9f7ceaa68c1d58.ogg",
+  "¡El pequeño piloto! ¡Elige un avión y vuela en el espacio!": "el/es/4a21530639f6c7.ogg",
+  "¡Presiona el botón para disparar!": "el/es/99f95cc8f6fa9b.ogg",
+  "¡Reventaste un globo!": "el/es/7336bea21ccdd4.ogg",
+  "¡Combo de explosiones!": "el/es/5e38b3c6be2c11.ogg",
+  "¡Ay! ¡Un globo te golpeó!": "el/es/47a5dd245aa01c.ogg",
+  "¡Cuidado con los globos!": "el/es/75a3c499bb6d7f.ogg",
+  "¡Estrella de bonus!": "el/es/df2b1bf9e4fe79.ogg",
+  "¡Casi terminaste!": "el/es/7a0ca63c195af9.ogg",
+  "¡Buen trabajo! ¡Terminaste el vuelo!": "el/es/93c6455c54d551.ogg",
+  "¡Perfecto! ¡Sin golpes!": "el/es/30cfc020fb1172.ogg"
  }
 };
