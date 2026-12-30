@@ -222,7 +222,8 @@ registerGame({
         emoji: '➕', title: 'סיימת! את אלופה בחשבון!',
         say: ['סיימת!', pick(PRAISE)],
         stars: correct >= 6 ? 3 : correct >= 4 ? 2 : 1,
-        color: '#06b6d4'
+        color: '#06b6d4',
+        again: () => App.restart()
       });
     }
 
