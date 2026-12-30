@@ -97,10 +97,10 @@ registerGame({
     }
     resize(); s.on(window, 'resize', resize);
 
-    const SPEED = () => H * [.5, .8, 1.15, 1.5][lv];
-    const DIST = () => H * [28, 42, 58, 78][lv];
-    const BRATE = () => [1.4, 1.0, .65, .4][lv];
-    const BSPEED = () => H * [.16, .25, .34, .44][lv];
+    const SPEED = () => H * [.35, .7, 1.1, 1.5][lv];
+    const DIST = () => H * [24, 42, 58, 78][lv];
+    const BRATE = () => [1.8, 1.1, .65, .4][lv];
+    const BSPEED = () => H * [.12, .22, .34, .44][lv];
 
     let myColor = PLANE_COLORS[Store.get('planeColorIdx', 0)] || PLANE_COLORS[0];
     let running = false, started = false, done = false;

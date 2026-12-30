@@ -163,7 +163,7 @@ registerGame({
         // זיכרון לחיצה (0.2 שנ׳) וזמן חסד אחרי שיורדים מהקצה (0.15 שנ׳) – פחות נפילות לבורות
         if (jumpQueued) { bufT = .2; jumpQueued = false; }
         bufT = Math.max(0, bufT - dt); coyT = hero.on ? .15 : Math.max(0, coyT - dt);
-        if (bufT > 0 && coyT > 0) { hero.vy = -JV; hero.on = false; coyT = 0; bufT = 0; hero.squash = 1.25; jumping = true; Sound.tone(330, .18, { to: 700, vol: .12 }); }
+        if (bufT > 0 && coyT > 0) { hero.vy = -JV; if (Math.abs(hero.vx) < RUN * .3) hero.vx = (hero.dir || 1) * RUN * .7; hero.on = false; coyT = 0; bufT = 0; hero.squash = 1.25; jumping = true; Sound.tone(330, .18, { to: 700, vol: .12 }); }
         if (hero.vy >= 0) { jumping = false; fullJump = false; }
         if (jumping && !fullJump && !jumpHeld && hero.vy < -4) hero.vy *= .6;     // לחיצה קצרה על הכפתור = קפיצה נמוכה
         hero.vy = Math.min(hero.vy + G * dt, 20);
