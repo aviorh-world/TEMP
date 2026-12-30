@@ -266,8 +266,8 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .celebrate .ce-btn-wide{display:flex;flex-direction:column;align-items:center;gap:4px;
   min-width:clamp(72px,16vmin,100px);padding:clamp(10px,2vmin,16px) clamp(14px,3vmin,22px);
   border-radius:clamp(16px,3vmin,24px);background:#fff;box-shadow:var(--shadow);
-  animation:popIn .5s .8s cubic-bezier(.3,1.7,.5,1) both;border:none;cursor:pointer;transition:transform .15s}
-.celebrate .ce-btn-wide:active{transform:scale(.92)}
+  animation:popIn .5s .8s cubic-bezier(.3,1.7,.5,1) both;border:none;cursor:pointer;transition:scale .15s}
+.celebrate .ce-btn-wide:active{scale:.92}
 .celebrate .ce-ico{font-size:clamp(28px,6vmin,42px);line-height:1}
 .celebrate .ce-lbl{font-size:clamp(13px,2.8vmin,18px);font-weight:700;color:#3b2f4a;line-height:1.1}
 .celebrate .ce-next{background:#3a86ff}.celebrate .ce-next .ce-lbl{color:#fff}
@@ -284,7 +284,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .who-opts button:active{transform:translateY(4px)}
 .who-mini{margin:4px 0 10px}
 .who-mini button{flex:0 0 104px;border-radius:24px;padding:10px}
-.cbtns button:active{transform:translateY(5px)}
+.cbtns button:active{translate:0 5px}
 @keyframes fadeIn{from{opacity:0}}
 .shake{animation:shake .45s}
 @keyframes shake{20%,60%{transform:translateX(-9px) rotate(-3deg)}40%,80%{transform:translateX(9px) rotate(3deg)}}
@@ -795,7 +795,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .mu-songs .opt{min-width:clamp(140px,26vmin,220px);padding:3vmin;border-radius:30px;background:#fff;box-shadow:0 8px 0 var(--c,#f15bb5),0 12px 20px rgba(0,0,0,.08);
   display:flex;flex-direction:column;align-items:center;gap:1vmin;font-size:clamp(20px,4vmin,30px);animation:popIn .5s cubic-bezier(.3,1.7,.5,1) both;animation-delay:calc(var(--i)*.1s)}
 .mu-songs .opt .oe{font-size:clamp(56px,13vmin,100px);line-height:1}
-.mu-songs .opt:active{transform:translateY(5px);box-shadow:0 3px 0 var(--c,#f15bb5)}
+.mu-songs .opt:active{translate:0 5px;box-shadow:0 3px 0 var(--c,#f15bb5)}
 .mu-drums{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,3vmin,26px);width:min(94vw,640px)}
 .mu-drums .pad{aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff8 0 15%,transparent 16%),var(--c);font-size:clamp(44px,11vmin,90px);box-shadow:0 10px 0 color-mix(in srgb,var(--c) 70%,#000);touch-action:none}
 .mu-drums .pad.hit{animation:padhit .25s}
