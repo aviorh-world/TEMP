@@ -644,7 +644,7 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 
 /* ================= AIRPLANE (space) ================= */
 .ap{position:absolute;inset:0;direction:ltr;background:#05051a}
-.ap canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
+.ap>canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}
 .ap-hud{position:absolute;top:10px;left:0;right:0;display:flex;justify-content:center;align-items:flex-start;gap:14px;pointer-events:none}
 .ap-score,.ap-pops{background:rgba(255,255,255,.12);backdrop-filter:blur(6px);border-radius:24px;padding:8px 16px;font-size:clamp(20px,4vmin,30px);color:#fff;box-shadow:0 2px 12px rgba(0,0,0,.4)}
 .ap-score.bump,.ap-pops.bump{animation:bump .3s}

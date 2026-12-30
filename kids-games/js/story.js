@@ -324,12 +324,6 @@ const SD = {
 
 registerGame({
   id: 'story', name: 'סיפורים', emoji: '📖', color: '#9d8df1', say: 'בואי נקרא סיפור!',
-  levels: [
-    { name: 'קצר', emoji: '📖' },
-    { name: 'עוד קצת', emoji: '🌙' },
-    { name: 'בחירה', emoji: '💛' },
-    { name: 'אלוף', emoji: '⭐' }
-  ],
   lines: STORY.lines,
   mount(root, s) {
     const { STORIES } = STORY;
@@ -361,7 +355,7 @@ registerGame({
             drawNoni(c, nx, ny, S * .24, { t, happy });
             if (sc !== 'moonb') items.forEach((e, i) => SD.emo(c, e, W * .64 + i * S * .2, y0 - S * .1 + Math.sin(t * 2.2 + i) * 6, S * .2));
           }
-        } else {
+        } else if (sc.startsWith('kit')) {
           const home = sc === 'kith' || sc === 'kite', dry = home || sc === 'kitu';
           if (home) { SD.sky(c, W, H, '#8fd3ff', '#e6f7ff'); SD.sun(c, W * .84, H * .16, S * .07, t); } else SD.sky(c, W, H, '#8fa3bd', '#d5dfea');
           SD.clouds(c, W, H, t); SD.hills(c, W, H, G, home ? '#9be15d' : '#7fb069', home ? '#7dd87a' : '#6a9f58');
@@ -372,6 +366,12 @@ registerGame({
           if (!home) SD.rain(c, W, H, t);
           if (sc === 'kitq') SD.qmarks(c, W * .32, y0 - S * .32, S, t);
           if (sc === 'kite') SD.hearts(c, W, H, t, W * .6, y0 - S * .2);
+        } else {
+          SD.sky(c, W, H, '#8fd3ff', '#e6f7ff'); SD.sun(c, W * .84, H * .16, S * .07, t);
+          SD.clouds(c, W, H, t); SD.hills(c, W, H, G, '#9be15d', '#7dd87a');
+          SD.tree(c, W * .12, G + H * .05, S * .36, t, 0); SD.flowers(c, W, H, H * .93, t);
+          drawNoni(c, W * .32, y0, S * .22, { t, happy });
+          pics.forEach((e, i) => SD.emo(c, e, W * (.55 + i * .2), y0 - S * .08 + Math.sin(t * 2 + i) * 6, S * .22));
         }
         return;
       }
@@ -478,7 +478,8 @@ registerGame({
       story = null; rerollViz(); covers = [];
       root.innerHTML = `<div class="picker lt-words"><h3>📖 בחרי סיפור</h3><div class="lt-wgrid st-pick"></div></div>`;
       const grid = $('.st-pick', root);
-      const FIRST = { duck: 'park', bday: 'bhome', star: 'snight', moon: 'moon1', kitten: 'kit1' };
+      const FIRST = { duck: 'park', bday: 'bhome', star: 'snight', moon: 'moon1', kitten: 'kit1',
+        zoo: 'zoo1', train: 'tr1', garden: 'gdn1', beach: 'sea1', ant: 'ant1', colors: 'col1', cloud: 'cld1' };
       STORIES.filter(st => !st.pack || packOpen(st.pack)).forEach((st, i) => {
         const b = el('button', 'lt-wc st-card'); b.style.setProperty('--i', i);
         const pc = document.createElement('canvas'); pc.width = 320; pc.height = 220; const x = pc.getContext('2d');
