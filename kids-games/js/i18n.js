@@ -408,7 +408,6 @@ const I18n = {
     ['דיברת!', 'You said the words!', '¡Dijiste las palabras!'],
     ['חיות', 'Animals', 'Animales'],
     ['אוכל', 'Food', 'Comida'],
-    ['אני רואה', 'I see', 'Veo'],
     ['בואי נגיד משפט!', "Let's say a sentence!", '¡Vamos a decir una frase!'],
     ['שימי לפי הסדר', 'Put them in order', 'Ponlos en orden'],
     ['לפי הסדר', 'In order', 'En orden'],

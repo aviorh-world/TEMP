@@ -99,8 +99,7 @@ const LIFE_WEAR = { restaurant: 'wear-chef', doctor: 'wear-doc', cars: 'wear-cap
 const LIFE_STAGE = {
   feelings: { pose: 'think' },
   math: { pose: 'think' },
-  speak: { pose: 'listen' },
-  sentence: { pose: 'talk' }
+  speak: { pose: 'listen' }
 };
 
 const Life = {
