@@ -659,12 +659,12 @@ html[dir="rtl"] .cbtns .tonext{scale:-1 1}
 .ap-pick{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(16px,3vmin,30px);
   background:radial-gradient(ellipse at 50% 40%,#1a1a4e,#0a0a1e);z-index:10;animation:fadeIn .4s}
 .ap-pick h3{color:#fff;font-size:clamp(28px,6vmin,46px);text-shadow:0 0 20px rgba(100,200,255,.5);margin:0}
-.ap-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(10px,2vmin,18px);padding:0 clamp(16px,4vw,40px);max-width:460px;width:100%}
-.ap-pick-btn{background:rgba(255,255,255,.06);border:2px solid rgba(100,200,255,.2);border-radius:clamp(14px,3vmin,22px);padding:clamp(6px,1.5vmin,12px);
-  display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer}
-.ap-pick-btn:active{transform:scale(.92);border-color:rgba(100,200,255,.6);background:rgba(100,200,255,.12)}
-.ap-pick-btn canvas{width:100%;height:auto;max-width:clamp(60px,13vmin,100px);display:block;background:transparent}
-@media (max-width:380px){.ap-pick-grid{grid-template-columns:repeat(2,1fr)}}
+.ap-pick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(12px,2.5vmin,22px);padding:0 clamp(12px,3vw,36px);max-width:420px;width:100%}
+.ap-pick-btn{background:rgba(255,255,255,.06);border:2px solid rgba(100,200,255,.25);border-radius:clamp(16px,3.5vmin,26px);
+  aspect-ratio:1;display:flex;align-items:center;justify-content:center;transition:all .2s;cursor:pointer;
+  box-shadow:0 0 12px rgba(100,200,255,.08)}
+.ap-pick-btn:active{transform:scale(.9);border-color:var(--pc,rgba(100,200,255,.6));background:rgba(100,200,255,.15);box-shadow:0 0 24px var(--pc,rgba(100,200,255,.3))}
+.ap-pick-btn canvas{display:block;max-width:100%;max-height:100%}
 
 /* ================= LETTERS ================= */
 .lt{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;background:linear-gradient(#f3efff,#fff6fb)}

@@ -126,9 +126,17 @@ registerGame({
       const grid = $('.ap-pick-grid', p);
       PLANE_COLORS.forEach((c, i) => {
         const b = el('button', 'ap-pick-btn');
-        const m = document.createElement('canvas'); m.width = 240; m.height = 280;
+        b.style.setProperty('--pc', c);
+        const sz = 160, dpr = 2;
+        const m = document.createElement('canvas'); m.width = sz * dpr; m.height = sz * dpr;
+        m.style.width = sz + 'px'; m.style.height = sz + 'px';
         const mc = m.getContext('2d');
-        drawPlane(mc, 120, 150, 180, 210, c, true, 0);
+        mc.scale(dpr, dpr);
+        const cx = sz / 2, cy = sz / 2 + 4;
+        const glow = mc.createRadialGradient(cx, cy, 10, cx, cy, 55);
+        glow.addColorStop(0, c + '44'); glow.addColorStop(1, 'transparent');
+        mc.fillStyle = glow; mc.beginPath(); mc.arc(cx, cy, 55, 0, 7); mc.fill();
+        drawPlane(mc, cx, cy, 72, 90, c, true, 0);
         b.appendChild(m);
         b.onclick = () => { Sound.vroom(); myColor = c; Store.set('planeColorIdx', i); p.remove(); begin(); };
         grid.appendChild(b);
