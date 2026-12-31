@@ -305,7 +305,6 @@ const STORY = (() => {
     col12a: ['🟢', '😠'], colq3: ['🟢', '❓'], col14: ['🟢', '🤗'], col15: ['🌳', '🟢'], col16: ['🎨', '🌈'], col17: ['🟡', '☀️'], colq4: ['🟡', '❓'], col19: ['☀️', '🎨'], col20: ['⭐', '🎨'], col21: ['🎨', '💕'], col22: ['🌈', '✨'],
     cld1: ['☁️', '🎉'], cld2: ['☁️', '😢'], cld3: ['☁️', '👀'], cldq1: ['☁️', '❓'], cld5: ['💨', '☁️'], cld6: ['🌧️', '🎉'], cld7: ['☁️', '⭐'], cldq2: ['☁️', '❓'], cld9: ['☁️', '🐘'], cld10: ['☁️', '🎂'], cld11: ['🌈', '☁️'],
     cld12a: ['☁️', '☁️'], cldq3: ['☁️', '❓'], cld14: ['☁️', '📚'], cld15: ['☁️', '🎉'], cld16: ['👏', '☁️'], cldq4: ['☁️', '❓'], cld18: ['🌧️', '💎'], cld19: ['🌈', '☁️'], cld20: ['☁️', '👋'], cld21: ['☁️', '😊'],
-    star8: ['⭐', '🎵'], star12: ['🌙', '✨'], star14a: ['⭐', '🎉'], star18: ['⭐', '👋']
   };
   const lines = () => [...STORIES.flatMap(st => Object.values(st.P).flatMap(p => [p[1], ...(Array.isArray(p[2]) ? p[2].map(c => c[1]) : [])])),
     'או', 'בחרי סיפור', 'בואי נקרא סיפור!', 'עוד פעם את הסיפור?', ...STORIES.map(st => st.name)];
@@ -507,9 +506,11 @@ registerGame({
           if (sc === 'kitq') SD.qmarks(c, W * .32, y0 - S * .32, S, t);
           if (sc === 'kite') SD.hearts(c, W, H, t, W * .6, y0 - S * .2);
         } else {
-          SD.sky(c, W, H, '#8fd3ff', '#e6f7ff'); SD.sun(c, W * .84, H * .16, S * .07, t);
-          SD.clouds(c, W, H, t); SD.hills(c, W, H, G, '#9be15d', '#7dd87a');
-          SD.tree(c, W * .12, G + H * .05, S * .36, t, 0); SD.flowers(c, W, H, H * .93, t);
+          const sunset = /^(zoo21|sea21|sea22)$/.test(sc), night = sc === 'col20';
+          if (night) { SD.night(c, W, H, t); SD.hills(c, W, H, G, '#2d5a3d', '#244a32'); }
+          else if (sunset) { SD.sky(c, W, H, '#ff9966', '#ffccaa'); SD.sun(c, W * .5, H * .42, S * .09, t); SD.clouds(c, W, H, t); SD.hills(c, W, H, G, '#7a9e5a', '#5f8a48'); }
+          else { SD.sky(c, W, H, '#8fd3ff', '#e6f7ff'); SD.sun(c, W * .84, H * .16, S * .07, t); SD.clouds(c, W, H, t); SD.hills(c, W, H, G, '#9be15d', '#7dd87a'); }
+          if (!night) { SD.tree(c, W * .12, G + H * .05, S * .36, t, 0); SD.flowers(c, W, H, H * .93, t); }
           drawNoni(c, W * .32, y0, S * .22, { t, happy });
           pics.forEach((e, i) => SD.emo(c, e, W * (.55 + i * .2), y0 - S * .08 + Math.sin(t * 2 + i) * 6, S * .22));
         }
